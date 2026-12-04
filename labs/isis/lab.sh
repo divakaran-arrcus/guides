@@ -53,12 +53,12 @@ mac_of() {  # rN-eI -> 02:00:00:00:0N:0I
 # the other end goes to rB's namespace ($3 = router) or the LAN bridge ($3 = lan name).
 mkveth() {  # <ifA> <routerA> <ifB-or-peername> <macB-or-empty> <dest-ns-name>
   if [ -n "$4" ]; then
-    ip link add "$1" address "$(mac_of "$1")" type veth peer name "$3" address "$4"
+    ip link add "$1" address "$(mac_of "$1")" type veth peer name "$3" address "$4" || die "up: cannot create veth $1 <-> $3"
   else
-    ip link add "$1" address "$(mac_of "$1")" type veth peer name "$3"
+    ip link add "$1" address "$(mac_of "$1")" type veth peer name "$3" || die "up: cannot create veth $1 <-> $3"
   fi
-  ip link set "$1" netns "$(pidof_ns "$2")"
-  ip link set "$3" netns "$(pidof_ns "$5")"
+  ip link set "$1" netns "$(pidof_ns "$2")" || die "up: cannot move $1 into $2"
+  ip link set "$3" netns "$(pidof_ns "$5")" || die "up: cannot move $3 into $5"
 }
 
 cmd_up() {
@@ -66,22 +66,23 @@ cmd_up() {
   for r in $SET; do all_routers | grep -qx "$r" || die "up: unknown router: $r"; done
   if [ -n "$(live_pids)" ]; then die "up: lab already up (run ./lab.sh down first)"; fi
   rm -rf "$RUN"; mkdir -p "$RUN"
+  topo > "$RUN/topo.rows"   # loops read this file so they run in this shell and die() aborts up
 
   for r in $SET; do spawn_ns "$r"; done
-  topo | while IFS='	' read -r kind name a b c rest; do
+  while IFS='	' read -r kind name a b c rest; do
     [ "$kind" = lan ] || continue
     all=1; for m in $a $b $c $rest; do in_set "${m%%:*}" || all=0; done
     [ $all = 1 ] || continue
     echo "$name" >> "$RUN/lans"
-  done
-  [ -f "$RUN/lans" ] && for l in $(cat "$RUN/lans"); do
+  done < "$RUN/topo.rows"
+  if [ -f "$RUN/lans" ]; then for l in $(cat "$RUN/lans"); do
     spawn_ns "$l"
-    nsx "$l" ip link add br0 type bridge
-    nsx "$l" ip link set br0 up
-  done
+    nsx "$l" ip link add br0 type bridge || die "up: cannot create bridge in $l"
+    nsx "$l" ip link set br0 up || die "up: cannot bring up bridge in $l"
+  done; fi
 
   # links and LANs
-  topo | while IFS='	' read -r kind name a b c rest; do
+  while IFS='	' read -r kind name a b c rest; do
     case $kind in
       link)
         ra=${a%%:*}; rb=${b%%:*}; ia=${a#*:}; ib=${b#*:}
@@ -92,11 +93,11 @@ cmd_up() {
         for m in $a $b $c $rest; do
           r=${m%%:*}; i=${m#*:}
           mkveth "$i" "$r" "$name-$r" "" "$name"
-          nsx "$name" ip link set "$name-$r" master br0
-          nsx "$name" ip link set "$name-$r" up
+          nsx "$name" ip link set "$name-$r" master br0 || die "up: cannot attach $name-$r to $name bridge"
+          nsx "$name" ip link set "$name-$r" up || die "up: cannot bring up $name-$r"
         done ;;
     esac
-  done
+  done < "$RUN/topo.rows"
 
   # configs, then FRR (one instance per router, named after it)
   for r in $SET; do
@@ -106,8 +107,10 @@ cmd_up() {
     : > "$d/vtysh.conf"
     cp "$HERE/configs/$r.conf" "$d/frr.conf"
     chown -R frr:frr "$d" "/var/run/frr/$r" "/var/lib/frr/$r"
-    nsx "$r" ip link set lo up
-    for ifn in $(nsx "$r" ip -o link show | awk -F": " '{sub(/@.*/, "", $2); print $2}'); do nsx "$r" ip link set "$ifn" up; done
+    nsx "$r" ip link set lo up || die "up: cannot bring up lo in $r"
+    for ifn in $(nsx "$r" ip -o link show | awk -F": " '{sub(/@.*/, "", $2); print $2}'); do
+      nsx "$r" ip link set "$ifn" up || die "up: cannot bring up $ifn in $r"
+    done
   done
   for r in $SET; do
     nsx "$r" /usr/lib/frr/frrinit.sh start "$r" > "$RUN/$r.init.log" 2>&1 || echo "lab.sh: frrinit start $r failed (see $RUN/$r.init.log)" >&2
@@ -156,20 +159,22 @@ snapshot() {
   done | sort
 }
 
-# How many circuits per router must have an Up adjacency: its links/LANs with another booted member.
+# One line per expected circuit: "<router> <ifname> <neighbors>" for every link/LAN whose members are all booted.
+# A p2p link expects 1 neighbor; a LAN expects members-1.
 want_adj() {
   topo | awk -F'\t' -v set=" $(ls "$RUN" | sed -n 's/\.pid$//p' | tr '\n' ' ') " '
     function up(m) { split(m, x, ":"); return index(set, " " x[1] " ") > 0 }
-    $1=="link" { if (up($3) && up($4)) { split($3,a,":"); split($4,b,":"); w[a[1]]++; w[b[1]]++ } }
+    $1=="link" { if (up($3) && up($4)) { split($3,a,":"); split($4,b,":"); print a[1], a[2], 1; print b[1], b[2], 1 } }
     $1=="lan"  { n=0; for (i=3;i<=NF;i++) if (up($i)) n++
-                 if (n==NF-2) for (i=3;i<=NF;i++) { split($i,a,":"); w[a[1]]++ } }
-    END { for (r in w) print r, w[r] }'
+                 if (n==NF-2) for (i=3;i<=NF;i++) { split($i,a,":"); print a[1], a[2], n-1 } }'
 }
 
+# Prints each "<router> <ifname>" circuit that lacks its expected Up neighbors. Neighbors are counted by
+# distinct system ID on that interface (an L1/L2 neighbor is listed once per level).
 adj_ok() {
-  want_adj | while read -r r n; do
-    have=$(vtysh -N "$r" -c 'show isis neighbor' 2>/dev/null | awk '$4=="Up"{print $2}' | sort -u | wc -l)
-    [ "$have" -ge "$n" ] || echo "$r"
+  want_adj | while read -r r ifn n; do
+    have=$(vtysh -N "$r" -c 'show isis neighbor' 2>/dev/null | awk -v i="$ifn" '$2==i && $4=="Up"{print $1}' | sort -u | wc -l)
+    [ "$have" -ge "$n" ] || echo "$r $ifn"
   done
 }
 
