@@ -1,0 +1,19 @@
+# IS-IS lab topology. Tab-separated.
+#   router <name> <level> <area>              level = level-1 | level-1-2 | level-2-only
+#   link   <name> <rA>:<ifA> <rB>:<ifB> [metric]
+#   lan    <name> <router>:<if> <router>:<if> ...
+# Interface rN-eI has MAC 02:00:00:00:0N:0I. A link or LAN is built only if every member is booted.
+router	r1	level-1	49.0001
+router	r2	level-1	49.0001
+router	r3	level-1-2	49.0001
+router	r7	level-1-2	49.0001
+router	r4	level-1-2	49.0002
+router	r5	level-1	49.0002
+router	r6	level-2-only	49.0003
+lan	lan1	r1:r1-e1	r2:r2-e1	r3:r3-e1
+link	l1	r1:r1-e0	r7:r7-e0	20
+link	l2	r2:r2-e0	r7:r7-e1
+link	l3	r3:r3-e0	r6:r6-e0
+link	l4	r6:r6-e1	r4:r4-e0
+link	l5	r7:r7-e2	r4:r4-e1
+link	l6	r4:r4-e2	r5:r5-e0

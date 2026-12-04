@@ -1,0 +1,4 @@
+# cmd ./lab.sh up r1 >/dev/null && ./lab.sh vtysh r1 'show version' | head -1; tshark --version | head -1; uname -r
+FRRouting 10.7.1_git (isis-lab) on Linux(6.1.0-40-amd64).
+TShark (Wireshark) 4.4.7 (Git commit e8a60fa2ff17).
+6.1.0-40-amd64

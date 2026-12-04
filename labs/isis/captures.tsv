@@ -1,0 +1,3 @@
+# id<TAB>sources (comma-separated, "-" = none)<TAB>shell command, run in /lab by run-capture.sh
+00-env	-	./lab.sh up r1 >/dev/null && ./lab.sh vtysh r1 'show version' | head -1; tshark --version | head -1; uname -r
+00.up	lab.sh,topo.tsv,configs/r1.conf,configs/r7.conf	./lab.sh up && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis neighbor' 'show ip route isis'
