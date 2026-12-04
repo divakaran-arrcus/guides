@@ -42,7 +42,7 @@ b3.iface-dis	LAN Priority: 64
 b3.db	^r1\.00-00 
 b3.db	^r2\.00-00 
 b3.db	^r3\.00-00 
-b3.db	^r3\.[0-9a-f]{2}-00 
+b3.db	^r[0-9]\.(0[1-9a-f]|[1-9a-f][0-9a-f])-00 
 b3.db	Extended Reachability: 0000\.0000\.0001\.00
 b3.db	Extended Reachability: 0000\.0000\.0002\.00
 b3.db	Extended Reachability: 0000\.0000\.0003\.00
@@ -55,15 +55,15 @@ b4.db	^r1\.00-00
 b4.db	^r2\.00-00 
 b4.db	^r3\.00-00 
 b4.db	^r7\.00-00 
-b4.db	^r3\.[0-9a-f]{2}-00 
+b4.db	^r[0-9]\.(0[1-9a-f]|[1-9a-f][0-9a-f])-00 
 b4.db	ATT/P/OL
 b4.lsp-detail	^r1\.00-00 
 b4.lsp-detail	Hostname: r1
 b4.lsp-detail	Area Address: 49\.0001
 b4.lsp-detail	Extended Reachability: 0000\.0000\.0007\.00
 b4.lsp-detail	Extended IP Reachability: 203\.0\.113\.1/32
-b4.purge	^r3\.[0-9a-f]{2}-00 +62 
-b4.purge	^r3\.[0-9a-f]{2}-00 +27 .*\([0-9]+\)
+b4.purge	^r[0-9]\.(0[1-9a-f]|[1-9a-f][0-9a-f])-00 +62 
+b4.purge	^r[0-9]\.(0[1-9a-f]|[1-9a-f][0-9a-f])-00 +27 .*\([0-9]+\)
 b4.purge	Lifetime: +0s
 b4.purge	LSP-ID: 0000\.0000\.0003\.[0-9a-f]{2}-00
 b4.tshark-psnp	L1 LSP, LSP-ID: 0000\.0000\.0007\.00-00

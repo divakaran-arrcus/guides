@@ -1,20 +1,23 @@
 # src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
 # src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r2.conf 871549d5af20f5da1e6ccb67922917560ffc06a1ee6b41043347e69bc0c38381
+# src configs/r3.conf 81c737666a4ea903568e5c10bf264baa09f6968259ff3e39c15a663b20f3838f
 # cmd ./lab.sh up r1 r2 r3 && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis database' && p=$(./lab.sh vtysh r1 'show isis database' | awk '$1 ~ /^r3\./ && $1 !~ /^r3\.00-/ {print $1; exit}') && ./lab.sh vtysh r1 "show isis database detail $p"
 Area LAB:
 IS-IS Level-1 link-state database:
 LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
-r1.00-00             *    402   0x00000006  0x24a1    1164    0/0/0
-r2.00-00                  402   0x00000005  0x08b3    1139    0/0/0
-r3.00-00                  402   0x00000004  0x169c    1172    0/0/0
-r3.26-00                   62   0x00000001  0xcfc5    1160    0/0/0
+r1.00-00             *    402   0x00000006  0x4f65    1189    0/0/0
+r2.00-00                  402   0x00000006  0x7832    1147    0/0/0
+r3.00-00                  402   0x00000005  0xa5f9    1134    0/0/0
+r3.38-00                   62   0x00000001  0x5c27    1152    0/0/0
     4 LSPs
 
 Area LAB:
 IS-IS Level-1 link-state database:
 LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
-r3.26-00                   62   0x00000001  0xcfc5    1160    0/0/0
+r3.38-00                   62   0x00000001  0x5c27    1152    0/0/0
   Extended Reachability: 0000.0000.0003.00 (Metric: 0)
-  Extended Reachability: 0000.0000.0002.00 (Metric: 0)
   Extended Reachability: 0000.0000.0001.00 (Metric: 0)
+  Extended Reachability: 0000.0000.0002.00 (Metric: 0)
 

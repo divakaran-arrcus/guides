@@ -1,25 +1,28 @@
 # src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
 # src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
-# cmd ./lab.sh up r1 r2 r3 && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis database' && (./lab.sh pcap r1 r1-e1 50 isis >/dev/null &) ; sleep 1; ./lab.sh vtysh r3 'conf t' 'interface r3-e1' 'shutdown' >/dev/null; sleep 40; echo '--- r3-e1 shut down on r3, 40 s later, on r1 ---'; ./lab.sh vtysh r1 'show isis database'; sleep 12; echo '--- LSPs on the wire with Remaining Lifetime 0 ---'; tshark -r /tmp/r1-r1-e1.pcap -Y 'isis.type==18 && isis.lsp.remaining_life==0' | sed 's/^ *[0-9]* *[0-9.]* *//'
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r2.conf 871549d5af20f5da1e6ccb67922917560ffc06a1ee6b41043347e69bc0c38381
+# src configs/r3.conf 81c737666a4ea903568e5c10bf264baa09f6968259ff3e39c15a663b20f3838f
+# cmd ./lab.sh up r1 r2 r3 && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis database' && (./lab.sh pcap r1 r1-e1 60 isis >/dev/null &) ; sleep 1; ./lab.sh vtysh r3 'conf t' 'interface r3-e1' 'shutdown' >/dev/null; sleep 45; echo '--- r3-e1 shut down on r3, 45 s later, on r1 ---'; ./lab.sh vtysh r1 'show isis database'; sleep 16; echo '--- LSPs on the wire with Remaining Lifetime 0 ---'; tshark -r /tmp/r1-r1-e1.pcap -Y 'isis.type==18 && isis.lsp.remaining_life==0' | sed 's/^ *[0-9]* *[0-9.]* *//'
 Area LAB:
 IS-IS Level-1 link-state database:
 LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
-r1.00-00             *    402   0x00000006  0x7b2b    1138    0/0/0
-r2.00-00                  395   0x00000005  0x925f    1184    0/0/0
-r3.00-00                  402   0x00000005  0x4c44    1151    0/0/0
-r3.46-00                   62   0x00000001  0xf97b    1153    0/0/0
+r1.00-00             *    402   0x00000005  0x9203    1158    0/0/0
+r2.00-00                  402   0x00000005  0xee9a    1187    0/0/0
+r3.00-00                  402   0x00000005  0xfa84    1199    0/0/0
+r3.58-00                   62   0x00000001  0x70f2    1149    0/0/0
     4 LSPs
 
---- r3-e1 shut down on r3, 40 s later, on r1 ---
+--- r3-e1 shut down on r3, 45 s later, on r1 ---
 Area LAB:
 IS-IS Level-1 link-state database:
 LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
-r1.00-00             *    340   0x00000007  0xd27f    1183    0/0/0
-r2.00-00                  333   0x00000006  0x603f    1168    0/0/0
-r2.44-00                   51   0x00000001  0xa5e2    1187    0/0/0
-r3.00-00                  402   0x00000005  0x4c44    1110    0/0/0
-r3.46-00                   27   0x00000001  0xfcb5     (50)   0/0/0
+r1.00-00             *    340   0x00000006  0x5fe4    1173    0/0/0
+r2.00-00                  340   0x00000006  0x2217    1134    0/0/0
+r2.56-00                   51   0x00000001  0x274f    1142    0/0/0
+r3.00-00                  402   0x00000005  0xfa84    1153    0/0/0
+r3.58-00                   27   0x00000001  0x7e22     (44)   0/0/0
     5 LSPs
 
 --- LSPs on the wire with Remaining Lifetime 0 ---
-02:00:00:00:02:01 → ISIS-all-level-1-IS's ISIS LSP 44 L1 LSP, LSP-ID: 0000.0000.0003.46-00, Sequence: 0x00000001, Lifetime:     0s
+02:00:00:00:02:01 → ISIS-all-level-1-IS's ISIS LSP 44 L1 LSP, LSP-ID: 0000.0000.0003.58-00, Sequence: 0x00000001, Lifetime:     0s

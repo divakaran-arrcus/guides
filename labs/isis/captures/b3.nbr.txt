@@ -1,7 +1,10 @@
 # src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
 # src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r2.conf 871549d5af20f5da1e6ccb67922917560ffc06a1ee6b41043347e69bc0c38381
+# src configs/r3.conf 81c737666a4ea903568e5c10bf264baa09f6968259ff3e39c15a663b20f3838f
 # cmd ./lab.sh up r1 r2 r3 && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis neighbor'
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r2                  r1-e1       1  Up            29       0200.0000.0201
- r3                  r1-e1       1  Up            29       0200.0000.0301
+ r2                  r1-e1       1  Up            27       0200.0000.0201
+ r3                  r1-e1       1  Up            30       0200.0000.0301
