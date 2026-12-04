@@ -1,0 +1,29 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# cmd ./lab.sh up && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show ip route 0.0.0.0/0' && ./lab.sh vtysh r1 'show isis route' | awk '/IPv4 routing table/{p=1} /speak IPv6/{p=0} p'
+Routing entry for 0.0.0.0/0
+  Known via "isis", distance 115, metric 10, best
+  Last update 00:00:07 ago
+  Flags: Selected 
+  Status: Installed 
+  * 198.51.100.3, via r1-e1, weight 1
+
+IS-IS L1 IPv4 routing table:
+
+ Prefix           Metric  Interface  Nexthop       Label(s)       
+ -----------------------------------------------------------------
+ 0.0.0.0/0        10      r1-e1      198.51.100.3  -              
+ 192.0.2.0/31     40      r1-e0      192.0.2.1     -              
+                          r1-e1      198.51.100.2  -              
+ 192.0.2.2/31     20      r1-e1      198.51.100.2  -              
+ 192.0.2.4/31     20      r1-e1      198.51.100.3  -              
+ 192.0.2.8/31     30      r1-e0      192.0.2.1     -              
+                          r1-e1      198.51.100.2  -              
+ 198.51.100.0/24  20      r1-e1      198.51.100.3  -              
+                          r1-e1      198.51.100.2  -              
+ 203.0.113.1/32   0       -          -             -              
+ 203.0.113.2/32   20      r1-e1      198.51.100.2  implicit-null  
+ 203.0.113.3/32   20      r1-e1      198.51.100.3  implicit-null  
+ 203.0.113.7/32   30      r1-e0      192.0.2.1     implicit-null  
+                          r1-e1      198.51.100.2  implicit-null  
+

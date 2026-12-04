@@ -1,0 +1,20 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# cmd ./lab.sh up r1 r2 r3 && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis database' && p=$(./lab.sh vtysh r1 'show isis database' | awk '$1 ~ /^r3\./ && $1 !~ /^r3\.00-/ {print $1; exit}') && ./lab.sh vtysh r1 "show isis database detail $p"
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    402   0x00000006  0x24a1    1164    0/0/0
+r2.00-00                  402   0x00000005  0x08b3    1139    0/0/0
+r3.00-00                  402   0x00000004  0x169c    1172    0/0/0
+r3.26-00                   62   0x00000001  0xcfc5    1160    0/0/0
+    4 LSPs
+
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r3.26-00                   62   0x00000001  0xcfc5    1160    0/0/0
+  Extended Reachability: 0000.0000.0003.00 (Metric: 0)
+  Extended Reachability: 0000.0000.0002.00 (Metric: 0)
+  Extended Reachability: 0000.0000.0001.00 (Metric: 0)
+

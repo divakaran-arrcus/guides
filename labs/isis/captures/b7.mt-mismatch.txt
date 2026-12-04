@@ -1,0 +1,18 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# cmd ./lab.sh up r1 r2 r3 r7 && ./lab.sh wait-converged && ./lab.sh vtysh r1 'conf t' 'router isis LAB' 'topology ipv6-unicast' >/dev/null; sleep 10; ./lab.sh vtysh r1 'show isis database detail r1.00-00' | grep -E 'MT |IPv6 Reach' ; ./lab.sh vtysh r1 'show isis route' | awk '/IPv6 routing table/{p=1} p'
+  MT Router Info: ipv4-unicast
+  MT Router Info: ipv6-unicast
+  MT IPv6 Reachability: fcbb:bb00:1::/48 (Metric: 0) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8::1/128 (Metric: 10) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8:0:100::/64 (Metric: 10) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8:0:1::/64 (Metric: 20) ipv6-unicast
+IS-IS L1 IPv6 routing table:
+
+ Prefix               Metric  Interface  Nexthop  Label(s)  
+ -----------------------------------------------------------
+ 2001:db8::1/128      0       -          -        -         
+ 2001:db8:0:1::/64    0       -          -        -         
+ 2001:db8:0:100::/64  0       -          -        -         
+ fcbb:bb00:1::/48     0       -          -        -         
+

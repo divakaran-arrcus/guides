@@ -1,0 +1,31 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# cmd ./lab.sh up && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis database' && ./lab.sh vtysh r3 'show isis database'
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    536   0x00000007  0xe520    1174    0/0/0
+r2.00-00                  536   0x00000007  0xb458    1155    0/0/0
+r3.00-00                  425   0x00000006  0x1809    1156    1/0/0
+r3.72-00                   62   0x00000001  0xc17f    1161    1/0/0
+r7.00-00                  466   0x00000003  0x73f7    1169    1/0/0
+    5 LSPs
+
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00                  536   0x00000007  0xe520    1175    0/0/0
+r2.00-00                  536   0x00000007  0xb458    1156    0/0/0
+r3.00-00             *    425   0x00000006  0x1809    1157    1/0/0
+r3.72-00             *     62   0x00000001  0xc17f    1162    1/0/0
+r7.00-00                  466   0x00000003  0x73f7    1169    1/0/0
+    5 LSPs
+
+IS-IS Level-2 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r3.00-00             *    345   0x00000007  0xa169    1174    0/0/0
+r4.00-00                  466   0x00000006  0x88ef    1162    0/0/0
+r6.00-00                  443   0x00000003  0x7b41    1185    0/0/0
+r7.00-00                  369   0x00000004  0x799f    1173    0/0/0
+    4 LSPs
+

@@ -8,3 +8,134 @@
 00.up	^ *r7 .*Up
 00.up	^I>\* 0\.0\.0\.0/0 
 00.up	203\.0\.113\.2/32
+b1.tshark-llc	Destination: ISIS-all-level-1-IS's \(01:80:c2:00:00:14\)
+b1.tshark-llc	DSAP: ISO Network Layer \(0xfe\)
+b1.tshark-llc	SSAP: ISO Network Layer \(0xfe\)
+b1.tshark-llc	Frame type: Unnumbered frame
+b1.tshark-llc	Intradomain Routing Protocol Discriminator: ISIS \(0x83\)
+b1.tshark-llc	PDU Type: L1 HELLO \(15\)
+b1.tshark-llc	PDU Type: P2P HELLO \(17\)
+b2.nbr	^ *r7 +r1-e0 +1 +Up
+b2.nbr-detail	Interface: r1-e0, Level: 1, State: Up
+b2.nbr-detail	Area Address\(es\):
+b2.nbr-detail	49\.0001
+b2.nbr-detail	Adjacency-SID
+b2.iface	Interface: r1-e0, State: Up, Active
+b2.iface	Type: p2p
+b2.iface	Hello interval: 3
+b2.iface	Padding: yes
+b2.iface	PSNP interval
+b2.tshark-iih	PDU Type: P2P HELLO \(17\)
+b2.tshark-iih	Point-to-point Adjacency State \(t=240
+b2.tshark-iih	Adjacency State: Up
+b2.tshark-iih	Neighbor SystemID: 0000\.0000\.0007
+b2.tshark-iih	Area address\(es\) \(t=1
+b2.tshark-iih	Protocols Supported \(t=129
+b2.tshark-iih	Padding TLVs
+b3.nbr	^ *r2 +r1-e1 +1 +Up
+b3.nbr	^ *r3 +r1-e1 +1 +Up
+b3.iface-dis	Interface: r3-e1, State: Up
+b3.iface-dis	Type: lan
+b3.iface-dis	is DIS
+b3.iface-dis	is not DIS
+b3.iface-dis	LAN Priority: 64
+b3.db	^r1\.00-00 
+b3.db	^r2\.00-00 
+b3.db	^r3\.00-00 
+b3.db	^r3\.[0-9a-f]{2}-00 
+b3.db	Extended Reachability: 0000\.0000\.0001\.00
+b3.db	Extended Reachability: 0000\.0000\.0002\.00
+b3.db	Extended Reachability: 0000\.0000\.0003\.00
+b3.tshark-csnp	L1 CSNP, Source-ID: 0000\.0000\.0003\.00
+b3.tshark-csnp	PDU Type: L1 CSNP \(24\)
+b3.tshark-csnp	LSP entries \(t=9
+b3.tshark-csnp	LSP-ID: 0000\.0000\.0001\.00-00
+b3.tshark-csnp	LSP-ID: 0000\.0000\.0003\.00-00
+b4.db	^r1\.00-00 
+b4.db	^r2\.00-00 
+b4.db	^r3\.00-00 
+b4.db	^r7\.00-00 
+b4.db	^r3\.[0-9a-f]{2}-00 
+b4.db	ATT/P/OL
+b4.lsp-detail	^r1\.00-00 
+b4.lsp-detail	Hostname: r1
+b4.lsp-detail	Area Address: 49\.0001
+b4.lsp-detail	Extended Reachability: 0000\.0000\.0007\.00
+b4.lsp-detail	Extended IP Reachability: 203\.0\.113\.1/32
+b4.purge	^r3\.[0-9a-f]{2}-00 +62 
+b4.purge	^r3\.[0-9a-f]{2}-00 +27 .*\([0-9]+\)
+b4.purge	Lifetime: +0s
+b4.purge	LSP-ID: 0000\.0000\.0003\.[0-9a-f]{2}-00
+b4.tshark-psnp	L1 LSP, LSP-ID: 0000\.0000\.0007\.00-00
+b4.tshark-psnp	L1 PSNP, Source-ID: 0000\.0000\.0001
+b4.tshark-psnp	PDU Type: L1 PSNP \(26\)
+b4.tshark-psnp	LSP-ID: 0000\.0000\.0007\.00-00
+b5.topology	IS-IS paths to level-1 routers that speak IP$
+b5.topology	pseudo_TE-IS
+b5.topology	^ r7 +TE-IS +20 
+b5.topology	203\.0\.113\.7/32 +IP TE +30 
+b5.route	^IS-IS L1 IPv4 routing table:
+b5.route	^ 203\.0\.113\.7/32 +30 +r1-e0 +192\.0\.2\.1 +implicit-null
+b5.route	^ 203\.0\.113\.2/32 +20 +r1-e1
+b5.route	^ 203\.0\.113\.3/32 +20 +r1-e1
+b5.route	^ 0\.0\.0\.0/0 +10 +r1-e1
+b5.route	^IS-IS L1 IPv6 routing table:
+b6.db-att	^r3\.00-00 .* 1/0/0
+b6.db-att	^r7\.00-00 .* 1/0/0
+b6.db-att	^r1\.00-00 .* 0/0/0
+b6.db-att	IS-IS Level-2 link-state database:
+b6.db-att	^r6\.00-00 
+b6.route-default	Routing entry for 0\.0\.0\.0/0
+b6.route-default	Known via \"isis\"
+b6.route-default	via r1-e1
+b6.route-default	^ 0\.0\.0\.0/0 +10 +r1-e1
+b6.route-default	^ 203\.0\.113\.7/32 
+b6.route-r3-l2	^IS-IS L2 IPv4 routing table:
+b6.route-r3-l2	^ 203\.0\.113\.4/32 +30 +r3-e0 +192\.0\.2\.5 +16004
+b6.route-r3-l2	^ 203\.0\.113\.6/32 +20 
+b6.route-r3-l2	^ 198\.51\.100\.0/24 +0 
+b7.route6	^IS-IS L1 IPv6 routing table:
+b7.route6	^ 2001:db8::7/128 +30 
+b7.route6	^ fcbb:bb00:7::/48 +20 
+b7.route6	^ 2001:db8:0:2::/64 
+b7.mt-db	MT Router Info: ipv6-unicast
+b7.mt-db	MT Reachability: 0000\.0000\.0001\.00 .* ipv6-unicast
+b7.mt-db	MT IPv6 Reachability: 2001:db8::7/128 .* ipv6-unicast
+b7.mt-db	Extended IP Reachability: 203\.0\.113\.7/32
+b7.mt-db	^ 2001:db8::7/128 +30 
+b7.mt-mismatch	MT Router Info: ipv6-unicast
+b7.mt-mismatch	MT IPv6 Reachability: 2001:db8::1/128
+b7.mt-mismatch	^ 2001:db8::1/128 +0 
+b7.mt-mismatch	^ fcbb:bb00:1::/48 +0 
+b8.lsp-sr	Segment Routing: I:1 V:1, Global Block Base: 16000 Range: 8000
+b8.lsp-sr	SR Local Block Base: 15000 Range: 1000
+b8.lsp-sr	SR Algorithm:
+b8.lsp-sr	SR Prefix-SID Index: 1, Algorithm: 0, Flags: NODE PHP
+b8.lsp-sr	Lan-Adjacency-SID: 
+b8.lsp-sr	Adjacency-SID: 
+b8.lsp-sr	SR-Nodes
+b8.lsp-sr	16000 - 23999
+b8.mpls-table	Inbound Label +Type +Nexthop +Outbound Label
+b8.mpls-table	^ 16003 +SR \(IS-IS\)
+b8.mpls-table	^ 16007 +SR \(IS-IS\)
+b8.mpls-table	^ 16002 +SR \(IS-IS\)
+b8.mpls-table	^ 15000 +SR \(IS-IS\)
+b8.fad	Router Capability: 203\.0\.113\.7
+b8.fad	Flex-Algo Definition: 128
+b8.fad	Metric-Type:
+b8.fad	Priority: 128
+b9.lsp-srv6	SRv6: O:0
+b9.lsp-srv6	SRv6 End\.X SID: fcbb:bb00:1:[0-9a-f]+::
+b9.lsp-srv6	SRv6 Lan End\.X SID: 
+b9.lsp-srv6	Endpoint Behavior: uA
+b9.lsp-srv6	SRv6 Locator: fcbb:bb00:1::/48
+b9.lsp-srv6	Endpoint Behavior: uN, SID value: fcbb:bb00:1::
+b9.lsp-srv6	SRv6 SID Structure Locator Block length: 32, Locator Node length: 16
+b9.srv6-node	IS-IS L1 SRv6-Nodes:
+b9.srv6-node	^ 0000\.0000\.0001 +SPF
+b9.srv6-node	^ 0000\.0000\.0007 +SPF
+b9.srv6-node	SRH Max SL
+b9.locator	^MAIN +1 fcbb:bb00:1::/48 +Up
+b9.locator	Block-Bit-Len: 32
+b9.locator	Node-Bit-Len: 16
+b9.locator	Behavior: uSID

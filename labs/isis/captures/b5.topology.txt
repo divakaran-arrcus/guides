@@ -1,0 +1,64 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# cmd ./lab.sh up && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis topology'
+Area LAB:
+IS-IS paths to level-1 routers that speak IP
+ Vertex           Type          Metric  Next-Hop  Interface  Parent  
+ --------------------------------------------------------------------
+ r1                                                                  
+ 203.0.113.1/32   IP internal   0                            r1(4)   
+ 198.51.100.0/24  IP internal   0                            r1(4)   
+ 192.0.2.0/31     IP internal   0                            r1(4)   
+ r3               TE-IS         10      r3        r1-e1      r1(4)   
+ r2               TE-IS         10      r2        r1-e1      r1(4)   
+ 0.0.0.0/0        IP internal   10      r3        r1-e1      r1(4)   
+                                                             r3(4)   
+ r3               pseudo_TE-IS  20      r3        r1-e1      r3(4)   
+                                        r2        r1-e1      r2(4)   
+ r7               TE-IS         20      r7        r1-e0      r1(4)   
+                                        r2        r1-e1      r2(4)   
+ 203.0.113.3/32   IP TE         20      r3        r1-e1      r3(4)   
+ 198.51.100.0/24  IP TE         20      r3        r1-e1      r3(4)   
+                                        r2        r1-e1      r2(4)   
+ 192.0.2.4/31     IP TE         20      r3        r1-e1      r3(4)   
+ 203.0.113.2/32   IP TE         20      r2        r1-e1      r2(4)   
+ 192.0.2.2/31     IP TE         20      r2        r1-e1      r2(4)   
+ 203.0.113.7/32   IP TE         30      r7        r1-e0      r7(4)   
+                                        r2        r1-e1      r7(4)   
+ 192.0.2.8/31     IP TE         30      r7        r1-e0      r7(4)   
+                                        r2        r1-e1      r7(4)   
+ 192.0.2.0/31     IP TE         40      r7        r1-e0      r7(4)   
+                                        r2        r1-e1      r7(4)   
+
+
+IS-IS paths to level-1 routers that speak IPv6
+ Vertex               Type          Metric  Next-Hop  Interface  Parent  
+ ------------------------------------------------------------------------
+ r1                                                                      
+ fcbb:bb00:1::/48     IP6 internal  0                            r1(4)   
+ 2001:db8::1/128      IP6 internal  0                            r1(4)   
+ 2001:db8:0:100::/64  IP6 internal  0                            r1(4)   
+ 2001:db8:0:1::/64    IP6 internal  0                            r1(4)   
+ r3                   TE-IS         10      r3        r1-e1      r1(4)   
+ r2                   TE-IS         10      r2        r1-e1      r1(4)   
+ ::/0                 IP6 internal  10      r3        r1-e1      r1(4)   
+                                                                 r3(4)   
+ fcbb:bb00:3::/48     IP6 internal  10      r3        r1-e1      r3(4)   
+ fcbb:bb00:2::/48     IP6 internal  10      r2        r1-e1      r2(4)   
+ r3                   pseudo_TE-IS  20      r3        r1-e1      r3(4)   
+                                            r2        r1-e1      r2(4)   
+ r7                   TE-IS         20      r7        r1-e0      r1(4)   
+                                            r2        r1-e1      r2(4)   
+ 2001:db8::3/128      IP6 internal  20      r3        r1-e1      r3(4)   
+ 2001:db8:0:3::/64    IP6 internal  20      r3        r1-e1      r3(4)   
+ 2001:db8::2/128      IP6 internal  20      r2        r1-e1      r2(4)   
+ 2001:db8:0:2::/64    IP6 internal  20      r2        r1-e1      r2(4)   
+ fcbb:bb00:7::/48     IP6 internal  20      r7        r1-e0      r7(4)   
+                                            r2        r1-e1      r7(4)   
+ 2001:db8::7/128      IP6 internal  30      r7        r1-e0      r7(4)   
+                                            r2        r1-e1      r7(4)   
+ 2001:db8:0:5::/64    IP6 internal  30      r7        r1-e0      r7(4)   
+                                            r2        r1-e1      r7(4)   
+
+
+

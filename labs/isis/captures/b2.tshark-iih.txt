@@ -1,0 +1,51 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# cmd ./lab.sh up r1 r7 && ./lab.sh wait-converged && f=$(./lab.sh pcap r1 r1-e0 5 isis) && tshark -r $f -Y 'isis.type==17 && eth.src==02:00:00:00:01:00' -V | awk '/^Frame /{n++} n==1' | sed -n '/^ISO 10589/,$p' | awk '/^    Padding/{if(!d)print "    [Padding TLVs (type 8) omitted]"; d=1; s=1; next} s && /^        /{next} {s=0; print}'
+ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 20
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...1 0001 = PDU Type: P2P HELLO (17)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0
+ISIS HELLO
+    .... ..01 = Circuit type: Level 1 only (0x1)
+    0000 00.. = Reserved: 0x00
+    SystemID {Sender of PDU}: 0000.0000.0001
+    Holding timer: 30
+    PDU length: 1497
+    Local circuit ID: 0
+    Protocols Supported (t=129, l=2)
+        Type: 129
+        Length: 2
+        NLPIDs: IP (0xcc), IPv6 (0x8e)
+            NLPID: 0xcc
+            NLPID: 0x8e
+    Area address(es) (t=1, l=4)
+        Type: 1
+        Length: 4
+        Area address (3): 49.0001
+    Point-to-point Adjacency State (t=240, l=15)
+        Type: 240
+        Length: 15
+        Adjacency State: Up (0)
+        Extended Local circuit ID: 0x00000001
+        Neighbor SystemID: 0000.0000.0007
+        Neighbor Extended Local circuit ID: 0x00000001
+    IP Interface address(es) (t=132, l=4)
+        Type: 132
+        Length: 4
+        IPv4 interface address: 192.0.2.0
+    IPv6 Interface address(es) (t=232, l=16)
+        Type: 232
+        Length: 16
+        IPv6 interface address: fe80::ff:fe00:100
+    IPv6 Global Interface Address (t=233, l=16)
+        Type: 233
+        Length: 16
+        IPv6 Global interface address: 2001:db8:0:1::1
+    [Padding TLVs (type 8) omitted]
+
