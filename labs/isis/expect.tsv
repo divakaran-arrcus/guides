@@ -39,6 +39,9 @@ b3.iface-dis	Type: lan
 b3.iface-dis	is DIS
 b3.iface-dis	is not DIS
 b3.iface-dis	LAN Priority: 64
+b3.iface-dis	^--- r3: show isis database \(same boot\) ---$
+b3.iface-dis	^r3\.(0[1-9a-f]|[1-9a-f][0-9a-f])-00 +\* +[0-9]+ 
+b3.iface-dis	Circuit Id: 0x[0-9a-f]+
 b3.db	^r1\.00-00 
 b3.db	^r2\.00-00 
 b3.db	^r3\.00-00 
@@ -131,6 +134,14 @@ b8.mpls-table	^ 16003 +SR \(IS-IS\)
 b8.mpls-table	^ 16007 +SR \(IS-IS\)
 b8.mpls-table	^ 16002 +SR \(IS-IS\)
 b8.mpls-table	^ 15000 +SR \(IS-IS\)
+b8.kernel-mpls	^--- r1: ip -M route \(kernel MPLS table\) ---$
+b8.kernel-mpls	^net\.mpls\.platform_labels = 0$
+b8.kernel-mpls	^r1_kernel_mpls_routes=0$
+b8.kernel-mpls	^r6_kernel_mpls_routes=0$
+b8.kernel-mpls	^203\.0\.113\.4 .*encap mpls +16004 
+b8.kernel-mpls	^3 packets transmitted, 3 packets received
+b8.kernel-mpls	^3 packets transmitted, 0 packets received
+b8.kernel-mpls	^--- r1: ping -c 3 203\.0\.113\.4 ---$
 b8.fad	Router Capability: 203\.0\.113\.7
 b8.fad	Flex-Algo Definition: 128
 b8.fad	Metric-Type:
@@ -156,6 +167,7 @@ t.fresh	^rc=2$
 r1.before.nbr	^r1_neighbors_on_r1-e0=0$
 r1.before.nbr	^ *r1 +r7-e0 +1 +Up 
 r1.before.nbr	^ *r1 +r7-e0 +1 +Initializing 
+r1.before.nbr	^clear_rc=0$
 r1.iface	r1-e0@[^ ]* <[^>]*> mtu 1400$
 r1.iface	r7-e0@[^ ]* <[^>]*> mtu 1500$
 r1.iface	Type: p2p, Level: L1$
@@ -180,6 +192,9 @@ r2.after.nbr	^ *r7 +r2-e0 +1 +Up
 r2.after.nbr	Routing entry for 203\.0\.113\.2/32
 r3.before.nbr	^r7_on_r1=0$
 r3.before.nbr	^r1_on_r7=0$
+r3.before.nbr	Type: p2p, Level: L1
+r3.before.nbr	Net: 49\.0001\.0000\.0000\.0001\.00
+r3.before.nbr	Net: 49\.0001\.0000\.0000\.0007\.00
 r3.log	^N ISIS-Evt \(LAB\) Authentication failure IIH authentication failure from 0000\.0000\.0007$
 r3.log	isis password md5 lab-key-1
 r3.log	isis password md5 lab-key-2
@@ -209,6 +224,11 @@ r5.hostname	^  Hostname: r3$
 r5.hostname	^  Hostname: r7$
 r5.hostname	^  Extended IP Reachability: 203\.0\.113\.3/32
 r5.hostname	^  Extended IP Reachability: 203\.0\.113\.7/32
+r5.nbr	^--- r1: show isis hostname ---$
+r5.nbr	System Id
+r5.nbr	^ r7 +r1-e1 +1 +Up 
+r5.nbr	^ r7 +r1-e0 +1 +Up 
+r5.nbr	0000\.0000\.0003 r7
 r5.after.db	^wait-converged rc=0$
 r5.after.db	^r3\.00-00 
 r5.after.db	^r7\.00-00 
@@ -280,6 +300,9 @@ r9.step3	^  IS Reachability: 0000\.0000\.0001\.00
 r9.step3	^  IP Reachability: 203\.0\.113\.7/32 
 r9.step4	^r3_routes_to_203\.0\.113\.4/32=0$
 r9.step4	^r6\.00-00 .* 0/0/1$
+r9.step4	^r4_in_l2_topology=0$
+r9.step4	^ r6 +TE-IS 
+r9.step4	^ r6 +r3-e0 +2 +Up 
 r9.after	^wait-converged rc=0$
 r9.after	^ *r7 +r2-e0 +1 +Up 
 r9.after	Routing entry for 203\.0\.113\.7/32

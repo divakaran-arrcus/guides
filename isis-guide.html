@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <!--
-  cspell:words ISIS
+  cspell:words ISIS encap nhid
   cspell:ignore sequencenumber
 -->
 <meta charset="UTF-8">
@@ -668,7 +668,7 @@
   <div class="card">
     <h2>How the guide is laid out</h2>
     <ul>
-      <li><strong>Part I, Build the network.</strong> Nine chapters. Each one adds one mechanism to a running seven-router lab and ends with an annotated capture that ties show fields to PDU and TLV fields.</li>
+      <li><strong>Part I, Build the network.</strong> Nine chapters. They build up the seven-router lab one mechanism at a time, and each ends with an annotated capture that ties show fields to PDU and TLV fields.</li>
       <li><strong>Part II, Break it.</strong> Eight faults and a boss level. Each rung runs the same loop: symptom, commands, the fields that matter, the tree branch, the fix, and a re-check.</li>
       <li><strong>Reference.</strong> The two trees as click-through pages, a show-command cheat sheet, a TLV table, the lab kit and a glossary.</li>
     </ul>
@@ -685,9 +685,8 @@
       <li><strong>Addresses</strong> are all from documentation ranges: loopbacks <code>203.0.113.N/32</code> and <code>2001:db8::N/128</code>, links in <code>192.0.2.0/24</code>, the LAN <code>198.51.100.0/24</code>, system IDs <code>0000.0000.000N</code>.</li>
     </ul>
     <p>The versions every capture was taken with:</p>
-    <pre class="term" data-hl="10\.7\.1|4\.4\.7"><code><!--CAP:00-env-->FRRouting 10.7.1_git (isis-lab) on Linux(6.1.0-40-amd64).
+    <pre class="term" data-hl="10\.7\.1|4\.4\.7"><code><!--CAP:00-env-->FRRouting 10.7.1_git (isis-lab) on Linux(6.1).
 TShark (Wireshark) 4.4.7 (Git commit e8a60fa2ff17).
-6.1.0-40-amd64
 <!--/CAP:00-env--></code></pre>
   </div>
 
@@ -698,7 +697,7 @@ TShark (Wireshark) 4.4.7 (Git commit e8a60fa2ff17).
       <li><strong>Each block is a fresh boot.</strong> Every capture starts the routers it needs from scratch, waits for convergence, and then runs its commands. Two blocks in the same chapter come from two different runs.</li>
       <li><strong>Some values change on every run.</strong> Sequence numbers, checksums, remaining lifetimes, hold-time countdowns and the pseudonode number in a LAN's LSP ID (chapter 3) differ between blocks. The prose never relies on them; it relies on their shape.</li>
       <li><strong><code>Area LAB:</code></strong> at the top of FRR's output is the name of the IS-IS instance (<code>router isis LAB</code> in the config). It is not the area address; that is <code>49.0001</code> and friends.</li>
-      <li><strong>Wording.</strong> "The standard says" marks normative behaviour from ISO/IEC 10589 or an RFC. "FRR shows" marks what this implementation prints or does. The mechanisms are the same on any implementation; only the show syntax differs.</li>
+      <li><strong>Wording.</strong> "The standard says" marks normative behaviour from ISO/IEC 10589 or an RFC. "FRR shows" marks what this implementation prints or does. The mechanisms are standard; defaults and show syntax differ between implementations.</li>
     </ul>
   </div>
 
@@ -735,7 +734,7 @@ TShark (Wireshark) 4.4.7 (Git commit e8a60fa2ff17).
       <tr><td>r5</td><td>L1</td><td><code>49.0002.0000.0000.0005.00</code></td><td><code>203.0.113.5</code></td><td>Edge router in the far area</td></tr>
       <tr><td>r6</td><td>L2 only</td><td><code>49.0003.0000.0000.0006.00</code></td><td><code>203.0.113.6</code></td><td>Pure backbone router</td></tr>
     </table>
-    <p>Here is what r1 ends up with once all seven routers are up: three neighbors, and a routing table with every prefix of its own area plus a default route. Chapters 2–5 explain the neighbor lines and the area routes; chapter 6 explains the default route and why r1 sees no prefixes from the other areas.</p>
+    <p>Here is what r1 ends up with once all seven routers are up: three neighbors, and a routing table with every prefix advertised by a router in its own area (including those routers' links out of the area) plus a default route. Chapters 2–5 explain the neighbor lines and the area routes; chapter 6 explains the default route and why r1 sees no prefixes from the other areas.</p>
     <pre class="term" data-hl="Up|0\.0\.0\.0/0"><code><!--CAP:00.up-->Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
  r2                  r1-e1       1  Up            30       0200.0000.0201
@@ -763,7 +762,7 @@ I&gt;* 203.0.113.3/32 [115/20] via 198.51.100.3, r1-e1, label implicit-null, wei
 I&gt;* 203.0.113.7/32 [115/30] via 192.0.2.1, r1-e0, label implicit-null, weight 1, 00:00:08
   *                         via 198.51.100.2, r1-e1, label implicit-null, weight 1, 00:00:08
 <!--/CAP:00.up--></code></pre>
-    <p>The <code>inactive</code> IS-IS entries are r1's own connected subnets: the kernel already has them as connected routes, which win over IS-IS.</p>
+    <p>The <code>inactive</code> IS-IS entries are r1's own connected subnets: the kernel already has them as connected routes, which win over IS-IS. <code>label implicit-null</code> on the loopback routes comes from their Prefix-SIDs (<a onclick="go('b8-sr-mpls')">chapter 8</a>): it means no label is pushed, so these packets travel as plain IP.</p>
   </div>
 
   <div class="card">
@@ -806,7 +805,7 @@ I&gt;* 203.0.113.7/32 [115/30] via 192.0.2.1, r1-e0, label implicit-null, weight
         <h4>Adjacency stuck</h4>
         <p>Start at <code>show isis neighbor</code>.</p>
         <ul>
-          <li>No entry at all: hellos are not arriving or are being dropped before the state machine sees them.</li>
+          <li>No entry at all: hellos are not arriving or are being dropped before the state machine sees them (on a Level-1 link, an area mismatch makes both ends drop them).</li>
           <li><code>Initializing</code>: hellos arrive one way only; the neighbor does not list you yet.</li>
           <li><code>Up</code> on one side only: compare the two ends field by field.</li>
         </ul>
@@ -848,7 +847,7 @@ I&gt;* 203.0.113.7/32 [115/30] via 192.0.2.1, r1-e0, label implicit-null, weight
 
   <div class="card">
     <h2>Levels in one paragraph</h2>
-    <p>IS-IS has two levels of hierarchy. <strong>Level 1</strong> (L1) routes inside one area. <strong>Level 2</strong> (L2) routes between areas; the L2 routers form the backbone. An <strong>L1/L2</strong> router runs both and keeps two separate link-state databases. An L1 adjacency forms only between routers with a common area address. An L2 adjacency forms regardless of area. Unlike OSPF, area borders sit <em>on links</em> between routers, not inside a router. In this lab r1 and r2 are L1, r3 and r7 are L1/L2, and r6 is L2 only (see <a onclick="go('map')">The Map</a>). Chapters 1–5 live entirely inside area <code>49.0001</code> at Level 1; <a onclick="go('b6-levels')">chapter 6</a> covers the rest.</p>
+    <p>IS-IS has two levels of hierarchy. <strong>Level 1</strong> (L1) routes inside one area. <strong>Level 2</strong> (L2) routes between areas; the L2 routers form the backbone. An <strong>L1/L2</strong> router runs both and keeps two separate link-state databases. An L1 adjacency forms only between routers with a common area address. An L2 adjacency forms regardless of area. Unlike OSPF, area borders sit <em>on links</em> between routers, not inside a router. In this lab r1 and r2 are L1, r3 and r7 are L1/L2, and r6 is L2 only (see <a onclick="go('map')">The Map</a>). Chapters 1–5 look only at Level 1 in area <code>49.0001</code> (chapter 5 boots everything but reads r1's Level-1 view); <a onclick="go('b6-levels')">chapter 6</a> covers the rest.</p>
   </div>
 
   <div class="card">
@@ -887,7 +886,7 @@ I&gt;* 203.0.113.7/32 [115/30] via 192.0.2.1, r1-e0, label implicit-null, weight
     <p>Running below IP has consequences you will meet in triage:</p>
     <ul>
       <li><strong>Hellos never leave the link.</strong> There is no IP header to route, so a hello cannot come from a remote host, and IP access lists do not touch it.</li>
-      <li><strong>Adjacencies don't need IP.</strong> IP addresses travel <em>inside</em> the hello as TLVs (132 for IPv4, 232 for IPv6). The handshake itself is pure ISO.</li>
+      <li><strong>Adjacencies don't need IP.</strong> IP addresses travel <em>inside</em> the hello as TLVs (132 for IPv4, 232 for IPv6). The standard doesn't need IP for the handshake. Some implementations still reject a LAN hello that carries no IPv4 address in a shared subnet, so check addressing when a LAN adjacency never appears.</li>
       <li><strong>Multicast is by MAC.</strong> On a LAN, Level-1 PDUs go to <code>01:80:c2:00:00:14</code> (AllL1ISs) and Level-2 PDUs to <code>01:80:c2:00:00:15</code> (AllL2ISs).</li>
     </ul>
   </div>
@@ -976,7 +975,7 @@ ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
 
   <div class="card">
     <h2>A point-to-point circuit on Ethernet</h2>
-    <p>Ethernet is a broadcast medium, so by default IS-IS treats it as a LAN and elects a DIS (chapter 3). When a link only ever has two routers on it, that is wasted work, so the lab configures both ends of r1–r7 as point-to-point:</p>
+    <p>Ethernet is a broadcast medium, so by default IS-IS treats it as a LAN and elects a DIS (chapter 3). When a link only ever has two routers on it, that is wasted work, so the lab configures both ends of r1–r7 as point-to-point (point-to-point operation over a LAN medium is RFC 5309):</p>
     <pre class="term" data-hl="isis network point-to-point|isis metric 20"><code><!--SRC:configs/r1.conf lines=30-37-->interface r1-e0
  ip address 192.0.2.0/31
  ipv6 address 2001:db8:0:1::1/64
@@ -1010,7 +1009,7 @@ exit<!--/SRC:configs/r1.conf--></code></pre>
       <div class="pkt-c bg-seg" style="--w:6"><div class="l">Neighbor system ID</div><div class="v">who I hear</div><div class="b">6 B</div></div>
       <div class="pkt-c bg-seg" style="--w:4"><div class="l">Neighbor ext. circuit ID</div><div class="v">theirs</div><div class="b">4 B</div></div>
     </div>
-    <div class="ann">TLV 240 with all fields present: 1 + 4 + 6 + 4 = 15 bytes, matching <code>(t=240, l=15)</code> in the capture below. Length runs from 5 to 15: the state and the 4-byte extended local circuit ID are always sent, so a router that hears nobody yet sends Down with <code>l=5</code>. Only the two neighbor fields are left out. (A 1-byte TLV 240 with the state alone is the pre-RFC 5303 form.)</div>
+    <div class="ann">TLV 240 with all fields present: 1 + 4 + 6 + 4 = 15 bytes, matching <code>(t=240, l=15)</code> in the capture below. Length runs from 5 to 15: the state and the 4-byte extended local circuit ID are always sent, so a router that hears nobody yet sends Down with <code>l=5</code>. Only the two neighbor fields are left out (<code>l=11</code> is also legal: neighbor system ID without its circuit ID). (A 1-byte TLV 240 with the state alone is the pre-RFC 5303 form.)</div>
   </div>
 
   <div class="card">
@@ -1019,13 +1018,13 @@ exit<!--/SRC:configs/r1.conf--></code></pre>
     <p>Step through it from r1's side. Each button is an IIH arriving from r7 (or the lack of one); the table row that fires is highlighted.</p>
     <div class="fsm" data-mode="p2p"></div>
     <div class="info">
-      <strong>Reading it as a triage rule:</strong> a neighbor stuck in <code>Initializing</code> means "I hear you, but you don't list me". The fault is on the path <em>from you to the neighbor</em>, or in the neighbor's acceptance checks (area, authentication, MTU), not on yours.
+      <strong>Reading it as a triage rule:</strong> a neighbor stuck in <code>Initializing</code> means "I hear you, but you don't list me". The evidence is on the neighbor's side: it is not receiving, or not accepting, your hellos (one-sided authentication, an MTU mismatch that drops your padded hellos before IS-IS sees them). The misconfiguration may be on either end.
     </div>
   </div>
 
   <div class="card">
     <h2>Hold time and padding</h2>
-    <p><strong>Holding time</strong> is set by the <em>sender</em>: it tells the receiver how long to keep the adjacency without another hello. FRR advertises hello interval × multiplier, 3 s × 10 = 30 s by default. The receiver restarts its timer on every accepted hello, so the <code>Holdtime</code> column in <code>show isis neighbor</code> counts down from 30 and jumps back. If it ever reaches 0, the adjacency goes Down.</p>
+    <p><strong>Holding time</strong> is set by the <em>sender</em>: it tells the receiver how long to keep the adjacency without another hello. FRR advertises hello interval × multiplier, 3 s × 10 = 30 s by default. The receiver restarts its timer on every accepted hello, so the <code>Holdtime</code> column in <code>show isis neighbor</code> counts down from 30 and jumps back. If it ever reaches 0, the adjacency goes Down. The 3 s × 10 is FRR's default; 10 s × 3 is common elsewhere. The standard also has the DIS send LAN hellos at one third of the interval, so on many implementations a DIS shows about a 10 s holding time; FRR does not do that here (the DIS r3 advertises <code>Holding timer: 30</code> in chapter 3's capture).</p>
     <p><strong>Hello padding.</strong> ISO/IEC 10589 has each router pad its hellos with Padding TLVs (type 8) up to the link MTU. If one end's MTU is smaller, the other end's full-size hellos never reach it, so a new adjacency cannot finish the handshake: the end with the larger MTU hears the other and sits in Initializing. Without padding, small hellos would pass, the adjacency would come up, and full-size LSPs would later be dropped with no visible error. RFC 3719 collects the interoperability notes on padding. Here the PDU length is 1497: the 1500-byte MTU minus 3 bytes of LLC. <a onclick="go('r1-mtu')">R1</a> breaks exactly this, and shows a wrinkle for an adjacency that was already Up.</p>
   </div>
 
@@ -1117,7 +1116,7 @@ ISIS HELLO
       <li><code>Area address(es) (t=1)</code>: <code>49.0001</code>. A Level-1 adjacency needs at least one area in common.</li>
       <li><code>t=132</code>, <code>t=232</code>, <code>t=233</code>: r1's IPv4 address, IPv6 link-local and IPv6 global addresses on the link. These become next hops on the far end.</li>
     </ul>
-    <p>Now the neighbor table, short and detailed. Every field here was learned from r7's hellos, the mirror image of the one above.</p>
+    <p>Now the neighbor table, short and detailed. Most fields here were learned from r7's hellos, the mirror image of the one above; the table says which were not.</p>
     <pre class="term" data-hl="Up|2020\.2020\.2020"><code><!--CAP:b2.nbr-->Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
  r7                  r1-e0       1  Up            30       2020.2020.2020
@@ -1152,7 +1151,7 @@ ISIS HELLO
       <tr><td><code>Global IPv6 Address(es)</code></td><td>TLV 233, IPv6 Global Interface Address</td></tr>
       <tr><td><code>SNPA</code></td><td>The neighbor's link-layer address. A P2P adjacency doesn't use it, and FRR prints the placeholder <code>2020.2020.2020</code>; on a LAN it is the real MAC (chapter 3)</td></tr>
       <tr><td><code>Adjacency flaps</code></td><td>FRR's own counter; no PDU field</td></tr>
-      <tr><td><code>Adjacency-SID</code></td><td>Segment Routing, <a onclick="go('b8-sr-mpls')">chapter 8</a></td></tr>
+      <tr><td><code>Adjacency-SID</code></td><td>Allocated by r1 for this adjacency, not received from r7; Segment Routing, <a onclick="go('b8-sr-mpls')">chapter 8</a></td></tr>
     </table>
     <p>The link-local <code>fe80::ff:fe00:700</code> is derived from r7's MAC <code>02:00:00:00:07:00</code> (EUI-64, with the universal/local bit flipped), which is why it is stable across runs.</p>
   </div>
@@ -1169,7 +1168,7 @@ ISIS HELLO
 
   <div class="card">
     <h2>The LAN hello</h2>
-    <p>On a broadcast circuit, each router sends separate Level-1 and Level-2 hellos (PDU types 15 and 16) to the AllL1ISs and AllL2ISs MACs. The LAN header is 19 bytes, so the header length is 8 + 19 = 27, the <code>Length Indicator: 27</code> of the LAN hello in chapter 1's capture.</p>
+    <p>On a broadcast circuit, each router sends separate Level-1 and Level-2 hellos (PDU types 15 and 16), one for each level it runs on the circuit, to the AllL1ISs and AllL2ISs MACs. The LAN header is 19 bytes, so the header length is 8 + 19 = 27, the <code>Length Indicator: 27</code> of the LAN hello in chapter 1's capture.</p>
     <div class="pkt wrap">
       <div class="pkt-c bg-srh" style="--w:4"><div class="l">Common header</div><div class="v">type 15 / 16</div><div class="b">8 B</div></div>
       <div class="pkt-c bg-seg" style="--w:1"><div class="l">Circuit type</div><div class="v">6 rsvd + 2 bits</div><div class="b">1 B</div></div>
@@ -1266,7 +1265,7 @@ ISIS HELLO
     <ul>
       <li>Each router on the LAN, the DIS included, advertises <strong>one</strong> link: to the pseudonode, at its own interface metric.</li>
       <li>The DIS originates the pseudonode's LSP. It lists every router on the LAN at <strong>metric 0</strong>, so crossing the LAN costs exactly the sender's interface metric.</li>
-      <li>The pseudonode's ID is the DIS's system ID plus a non-zero byte, so its LSP ID reads <code>rN.xx-00</code>, where rN is the DIS and xx is a non-zero byte the DIS picks for that LAN (FRR uses its local circuit ID for the LAN). That byte is chosen at boot and is <em>not</em> stable: each capture in this chapter comes from its own boot, and each shows a different value.</li>
+      <li>The pseudonode's ID is the DIS's system ID plus a non-zero byte, so its LSP ID reads <code>rN.xx-00</code>, where rN is the DIS and xx is a non-zero byte the DIS picks for that LAN (in FRR it matches the DIS's local circuit ID for the LAN, as the capture below shows). That byte is chosen at boot and is <em>not</em> stable: each capture in this chapter comes from its own boot, and each shows a different value.</li>
       <li>The DIS sends a <strong>CSNP</strong> (complete sequence numbers PDU) every 10 s: a summary of every LSP in its database. Chapter 4 explains how the others use it.</li>
     </ul>
   </div>
@@ -1279,9 +1278,9 @@ ISIS HELLO
  r2                  r1-e1       1  Up            27       0200.0000.0201
  r3                  r1-e1       1  Up            30       0200.0000.0301
 <!--/CAP:b3.nbr--></code></pre>
-    <p>The interface view from r3, then from r1:</p>
-    <pre class="term" data-hl="Type: lan|Circuit Id: 0x[0-9a-f]+|SNPA: 0200\.0000\.0[13]01|LAN Priority: 64, is (not )?DIS|CNSP interval: 10|Active neighbors: \d"><code><!--CAP:b3.iface-dis-->Area LAB:
-  Interface: r3-e1, State: Up, Active, Circuit Id: 0x32
+    <p>The interface view from r3, then from r1, then r3's own database from the same boot:</p>
+    <pre class="term" data-hl="r3\.(?!00)[0-9a-f]{2}-00|Type: lan|Circuit Id: 0x[0-9a-f]+|SNPA: 0200\.0000\.0[13]01|LAN Priority: 64, is (not )?DIS|CNSP interval: 10|Active neighbors: \d"><code><!--CAP:b3.iface-dis-->Area LAB:
+  Interface: r3-e1, State: Up, Active, Circuit Id: 0x8
     Type: lan, Level: L1L2, SNPA: 0200.0000.0301
     Level-1 Information:
       Metric: 10, Active neighbors: 2
@@ -1301,7 +1300,7 @@ ISIS HELLO
       2001:db8:0:100::3/64
 
 Area LAB:
-  Interface: r1-e1, State: Up, Active, Circuit Id: 0x2e
+  Interface: r1-e1, State: Up, Active, Circuit Id: 0x4
     Type: lan, Level: L1, SNPA: 0200.0000.0101
     Level-1 Information:
       Metric: 10, Active neighbors: 2
@@ -1315,11 +1314,26 @@ Area LAB:
     IPv6 Prefixes:
       2001:db8:0:100::1/64
 
+--- r3: show isis database (same boot) ---
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00                  408   0x00000006  0xf07d    1154    0/0/0
+r2.00-00                  408   0x00000004  0xdd86    1149    0/0/0
+r3.00-00             *    408   0x00000004  0x5efb    1140    0/0/0
+r3.08-00             *     62   0x00000001  0xa211    1138    0/0/0
+    4 LSPs
+
+IS-IS Level-2 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r3.00-00             *    223   0x00000004  0x8b98    1153    0/0/0
+    1 LSPs
+
 <!--/CAP:b3.iface-dis--></code></pre>
     <ul>
       <li>r3's Level-1 block says <code>is DIS</code>; r1's says <code>is not DIS</code>. Both show <code>LAN Priority: 64</code>, so the MAC broke the tie.</li>
       <li>r3 runs Level 1 and Level 2 on the LAN, so it has a second election. r1 and r2 are Level-1 only, so FRR shows <code>Active neighbors: 0</code> at Level 2 for r3, and <code>is not DIS</code> there.</li>
-      <li><code>Circuit Id</code> is each router's local number for the LAN circuit. FRR builds the DIS's pseudonode byte from it, but this capture alone can't show that: the database below comes from another boot.</li>
+      <li><code>Circuit Id</code> is each router's local number for the LAN circuit. In r3's database from the same boot, the pseudonode LSP <code>r3.xx-00</code> carries the same number as r3's <code>Circuit Id</code> (both in hex), so in this capture FRR's pseudonode byte is the DIS's circuit ID. The database below comes from another boot, so its byte differs.</li>
     </ul>
     <p>The database from r1, then the pseudonode LSP in detail:</p>
     <pre class="term" data-hl="r3\.(?!00)[0-9a-f]{2}-00|Extended Reachability: 0000\.0000\.000[123]\.00 \(Metric: 0\)"><code><!--CAP:b3.db-->Area LAB:
@@ -1451,7 +1465,7 @@ r7.00-00                  443   0x00000003  0x882c    1146    0/0/0
       <li><code>Holdtime</code> is the remaining lifetime, counting down from 1200.</li>
       <li><code>0/0/0</code>: no ATT, P or OL bit. r3 and r7 are L1/L2, but neither has a Level-2 neighbor in this four-router boot, so neither sets ATT.</li>
     </ul>
-    <p>The body of r1's own LSP, trimmed to the TLVs chapters 1–5 use (<code>⋯</code> marks cut lines; the Segment Routing TLVs are chapter 8's and 9's):</p>
+    <p>The body of r1's own LSP, trimmed to the TLVs chapters 1–5 use (<code>⋯</code> marks cut lines; the Segment Routing TLVs are chapter 8's and 9's). It comes from a separate boot, so its pseudonode byte and sequence number differ from the database above:</p>
     <pre class="term" data-hl="Protocols Supported: IPv4, IPv6|Area Address: 49\.0001|Hostname: r1|Extended Reachability: 0000\.0000\.000[37]\.[0-9a-f]{2} \(Metric: \d+\)|Extended IP Reachability: [0-9./]+ \(Metric: \d+\)|IPv6 Reachability: [0-9a-f:/]+ \(Metric: \d+\)"><code><!--CAP:b4.lsp-detail lines=1-7,15-17,28-30,37-38,41-42,44-46-->Area LAB:
 IS-IS Level-1 link-state database:
 LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
@@ -1491,7 +1505,7 @@ r1.00-00             *    536   0x00000007  0xb178    1193    0/0/0
 
   <div class="card">
     <h2>Flooding: P2P vs LAN</h2>
-    <p>When a router receives an LSP, it compares it with its own copy. If the received one is <strong>newer</strong>, it installs it and sends it on every other circuit. If it is the <strong>same</strong>, it only acknowledges it. If it is <strong>older</strong>, it sends its own newer copy back. The standard tracks this per LSP and per circuit with two flags: SRM (send this LSP) and SSN (send a sequence-number entry for it).</p>
+    <p>When a router receives an LSP, it compares it with its own copy. If the received one is <strong>newer</strong>, it installs it and sends it on every other circuit. If it is the <strong>same</strong>, it only acknowledges it on a point-to-point link, and does nothing on a LAN. If it is <strong>older</strong>, it sends its own newer copy back. The standard tracks this per LSP and per circuit with two flags: SRM (send this LSP) and SSN (send a sequence-number entry for it).</p>
     <div class="cmp">
       <div class="cmp-c"><h4>Point-to-point</h4><ul><li>Every LSP is acknowledged explicitly by a <strong>PSNP</strong> listing it.</li><li>Unacknowledged LSPs are resent after a retransmit interval.</li><li>When the adjacency comes up, each side sends a CSNP so the other can spot what it lacks.</li></ul></div>
       <div class="cmp-c"><h4>LAN</h4><ul><li>An LSP is multicast once. Nobody acknowledges it.</li><li>The DIS's periodic <strong>CSNP</strong> is the safety net: a router that sees a newer entry than it holds sends a <strong>PSNP</strong> to request that LSP.</li><li>A router that holds a newer copy than the CSNP lists floods its copy.</li></ul></div>
@@ -1619,7 +1633,7 @@ r3.58-00                   27   0x00000001  0x7e22     (44)   0/0/0
   <div class="card">
     <h2>Step by step: r1's Level-1 SPF</h2>
     <p>All seven routers booted; r1 is the root, at Level 1, in area <code>49.0001</code>. The Level-1 graph is r1, r2, r3, r7 and the <code>lan1</code> pseudonode (PN). Edges: r1, r2, r3 → PN at 10; PN → each of them at 0; r1–r7 at 20; r2–r7 at 10. Other links are Level 2 only.</p>
-    <p>Step through it below. Each step moves the closest TENT vertex into PATHS and offers its edges; the table at the bottom fills in as the routers that advertise each prefix become final.</p>
+    <p>Step through it below. Each step moves the closest TENT vertex into PATHS and offers its edges; the table at the bottom fills in as the routers that advertise each prefix become final. One display detail, copied from FRR's <code>show isis route</code>: a subnet r1 is attached to <em>and</em> another router also advertises is listed with the best remote advertisement, not with r1's own (so <code>192.0.2.0/31</code> shows 40 and <code>198.51.100.0/24</code> shows 20). r1's own advertisement still exists, and the kernel's connected route carries the traffic either way.</p>
     <div class="spf" id="spf-widget"></div>
     <script type="application/json" id="spf-data">
 {
@@ -1736,6 +1750,7 @@ IS-IS paths to level-1 routers that speak IP
                           r1-e1      198.51.100.2  implicit-null  <!--/CAP:b5.route--></code></pre>
     <ul>
       <li><code>203.0.113.7/32 30</code>: r7 at 20 plus its loopback metric 10, over both next hops.</li>
+      <li><code>192.0.2.0/31 40</code> is r1's own link to r7, listed with r7's advertisement: r7 at 20 plus r7's prefix metric 20, over both next hops. r1 advertises it too, at 20, but FRR's table shows the best remote advertisement for a subnet r1 is attached to; the connected route wins in the kernel (<a onclick="go('map')">The Map</a> shows it <code>inactive</code>).</li>
       <li><code>192.0.2.2/31 20</code> (the r2–r7 link) is reached only via r2, at 10 + 10. r7 advertises the same subnet too, but at 20 + 10 = 30, which loses.</li>
       <li><code>0.0.0.0/0 10</code> via r3: the ATT default from step 2.</li>
       <li><code>203.0.113.1/32 0</code> with no next hop is r1's own loopback. <code>198.51.100.0/24 20</code> is the LAN as advertised by r2 and r3; r1 is attached to it, so the kernel's connected route wins (the <code>inactive</code> entries in <a onclick="go('map')">The Map</a>'s capture).</li>
@@ -1893,7 +1908,8 @@ IS-IS L1 IPv4 routing table:
       <li>From area <code>49.0001</code>, Level 2 carries only what the two L1/L2 routers own: r3's loopback and the <code>lan1</code> subnet at metric 0, and r7's loopback and its link subnets <code>192.0.2.0/31</code> and <code>192.0.2.2/31</code>, learned from r7's Level-2 LSP. Like the Level-1 case above, an L1/L2 router puts its own interface prefixes in both LSPs.</li>
       <li>r1's and r2's loopbacks, <code>203.0.113.1/32</code> and <code>203.0.113.2/32</code>, are missing. Only r1 and r2 advertise them, at Level 1, and nothing carries them up.</li>
       <li>The same holds for area <code>49.0002</code>: r4's loopback is present, r5's <code>203.0.113.5/32</code> is not.</li>
-      <li>So the loopbacks of the Level-1-only routers, r1's and r2's (and r5's in area <code>49.0002</code>), are unknown outside their own area. Only prefixes that the L1/L2 routers themselves own cross between levels. r1 can still reach those: its default route takes traffic to r3, and replies come back to r1's LAN address, because r3 carries <code>198.51.100.0/24</code> into Level 2. Traffic sourced from or addressed to r1's loopback has no route outside the area.</li>
+      <li><code>192.0.2.4/31 20</code> via r6 is r3's own link to r6, listed with r6's advertisement (the same display detail as r1's <code>192.0.2.0/31</code> in <a onclick="go('b5-spf')">chapter 5</a>); the connected route carries the traffic.</li>
+      <li>So the loopbacks of the Level-1-only routers, r1's and r2's (and r5's in area <code>49.0002</code>), are unknown outside their own area. Only prefixes that the L1/L2 routers themselves own cross between levels. By the standard, r1 can still reach those: its default route takes traffic to r3, and replies can come back to r1's LAN address, because r3 carries <code>198.51.100.0/24</code> into Level 2. In this lab, a destination that r3 reaches by pushing a label, such as <code>203.0.113.4/32</code> with <code>16004</code>, is not reachable from r1, while r6's loopback, reached as plain IP, is (<a onclick="go('b8-sr-mpls')">chapter 8</a>'s Deep dive pings both). Traffic sourced from or addressed to r1's loopback has no route outside the area.</li>
       <li>The labels <code>16004</code> and <code>16007</code> are Segment Routing, <a onclick="go('b8-sr-mpls')">chapter 8</a>.</li>
     </ul>
   </div>
@@ -1906,7 +1922,8 @@ IS-IS L1 IPv4 routing table:
       <tr><td><code>ATT/P/OL</code> = <code>1/…</code></td><td>The ATT bits in the LSP header flags byte, set by an attached L1/L2 router in its Level-1 LSP</td></tr>
       <tr><td><code>0.0.0.0/0</code> in <code>show isis route</code></td><td>Not advertised by anyone: computed by r1 from the nearest Level-1 LSP with ATT set</td></tr>
       <tr><td><code>Known via "isis", distance 115</code></td><td>FRR's administrative distance for IS-IS routes; not a PDU field</td></tr>
-      <tr><td>Prefixes in <code>show isis route level-2</code></td><td>TLV 135 / 236 entries in Level-2 LSPs; the up/down bit says whether one was leaked down</td></tr>
+      <tr><td>Prefixes in <code>show isis route level-2</code></td><td>TLV 135 / 236 entries in Level-2 LSPs</td></tr>
+      <tr><td>A prefix leaked down into Level 1</td><td>TLV 135 / 236 in a Level-1 LSP with the up/down bit = 1; such a prefix is never sent back into Level 2</td></tr>
     </table>
   </div>
 </section>
@@ -1943,7 +1960,7 @@ IS-IS L1 IPv4 routing table:
 
 <!--/CAP:b7.route6--></code></pre>
     <ul>
-      <li>The distances match the IPv4 table of chapter 5: <code>2001:db8::7/128</code> at 30 with the same two next hops, r7 directly and r2. One SPF served both.</li>
+      <li>The loopback distances match the IPv4 table of chapter 5: <code>2001:db8::7/128</code> at 30 with the same two next hops, r7 directly and r2. One SPF served both.</li>
       <li>Every next hop is a link-local <code>fe80::</code> address, learned from the neighbor's TLV 232 in its hellos.</li>
       <li>The <code>fcbb:bb00:N::/48</code> entries are the routers' SRv6 locators, carried as ordinary TLV 236 prefixes too (<a onclick="go('b9-srv6')">chapter 9</a>).</li>
     </ul>
@@ -2121,7 +2138,7 @@ Area LAB:
       <li><code>Segment Routing: I:1 V:1</code>: SR-Capabilities. <strong>I</strong> and <strong>V</strong> say r1 handles MPLS-labelled IPv4 and IPv6. <code>Global Block Base: 16000 Range: 8000</code> is the SRGB, 16000–23999.</li>
       <li><code>SR Local Block Base: 15000 Range: 1000</code>: the SRLB, 15000–15999. FRR allocates adjacency labels from it.</li>
       <li><code>SR Algorithm: 0: SPF</code>: r1 computes only algorithm 0, plain shortest path. Flex-Algo numbers (128–255) would be listed here too.</li>
-      <li>The edge to the pseudonode carries one <code>Lan-Adjacency-SID</code> per LAN neighbor, each followed by its <code>Neighbor-ID</code>. The point-to-point edge to r7 carries two <code>Adjacency-SID</code>s: <code>F:0</code> for IPv4 and <code>F:1</code> for IPv6. <code>V:1 L:1</code> means each SID is a local label value. <code>B</code> marks a backup (protected) Adj-SID, <code>S</code> one shared by a set of adjacencies, and <code>P</code> one kept across restarts; all three are 0 here. The numbers are allocated per boot; read them from the capture, not from memory.</li>
+      <li>The edge to the pseudonode carries one <code>Lan-Adjacency-SID</code> per LAN neighbor, each followed by its <code>Neighbor-ID</code>. The point-to-point edge to r7 carries two <code>Adjacency-SID</code>s: <code>F:0</code> for IPv4 and <code>F:1</code> for IPv6. <code>V:1 L:1</code> means each SID is a local label value. <code>B</code> marks an Adj-SID eligible for protection (it has an FRR backup), <code>S</code> one shared by a set of adjacencies, and <code>P</code> one kept across restarts; all three are 0 here. The numbers are allocated per boot; read them from the capture, not from memory.</li>
       <li><code>SR Prefix-SID Index: 1 … Flags: NODE PHP</code> on <code>203.0.113.1/32</code>: index 1, so label 16001. <code>NODE</code> is the N flag. FRR prints <code>PHP</code> when the P (no-PHP) flag is clear: the router before r1 pops the label.</li>
       <li>The SR-Nodes table lists every router in r1's Level-1 database that advertises SR, with its SRGB and SRLB. The blocks must line up for index-based labels to be simple. <code>MSD</code> is the MPLS Base MSD (RFC 8491, MSD type 1), how many labels a node can push; it reads 0 for every node here. It is separate from the SRv6 MSD types of chapter 9.</li>
     </ul>
@@ -2157,8 +2174,29 @@ Area LAB:
 
   <details class="deep">
     <summary>Deep dive: why the kernel's label table is empty in this lab</summary>
-    <p><code>show mpls table</code> is FRR's own table (zebra's), built from what IS-IS computed. The Linux kernel holds a separate one, and in this lab it is empty. The kernel accepts incoming labels only up to <code>net.mpls.platform_labels</code>, and that sysctl is 0 by default: no label is valid on input. Raising it means writing to <code>/proc/sys</code>, which is read-only in the container the lab runs in, and the lab kit makes no host changes. So FRR cannot install the label entries it computed.</p>
-    <p>Two observable consequences. Control plane: every LSP, SID and FRR table in this chapter is real and complete. Data plane: a route that pushes a label, such as r3's route to <code>203.0.113.4/32</code> with <code>16004</code>, sends a labelled packet to a neighbor whose kernel has no table to look it up in, so it is dropped. Routes with <code>implicit-null</code> on every next hop send plain IP, so they work.</p>
+    <p><code>show mpls table</code> is FRR's own table (zebra's), built from what IS-IS computed. The Linux kernel holds a separate one. The kernel accepts incoming labels only up to <code>net.mpls.platform_labels</code>, and that sysctl is 0 by default: no label is valid on input. Raising it means writing to <code>/proc/sys</code>, which a default container mounts read-only, and the lab kit makes no host changes. All seven routers booted; the kernel's view on r1 and on r6, r3's kernel routes to two loopbacks, and a ping from r1 to each:</p>
+    <pre class="term" data-hl="net\.mpls\.platform_labels = 0|r[16]_kernel_mpls_routes=0|encap mpls +16004|3 packets received|0 packets received"><code><!--CAP:b8.kernel-mpls-->--- r1: sysctl net.mpls.platform_labels ---
+net.mpls.platform_labels = 0
+--- r1: ip -M route (kernel MPLS table) ---
+r1_kernel_mpls_routes=0
+--- r6: sysctl net.mpls.platform_labels ---
+net.mpls.platform_labels = 0
+--- r6: ip -M route (kernel MPLS table) ---
+r6_kernel_mpls_routes=0
+--- r3: kernel routes to r6 and r4 loopbacks ---
+203.0.113.6 nhid 28 via 192.0.2.5 dev r3-e0 proto isis metric 20 
+203.0.113.4 nhid 27  encap mpls  16004 via 192.0.2.5 dev r3-e0 proto isis metric 20 
+--- r1: ping -c 3 203.0.113.6 ---
+3 packets transmitted, 3 packets received, 0% packet loss
+--- r1: ping -c 3 203.0.113.4 ---
+3 packets transmitted, 0 packets received, 100% packet loss
+<!--/CAP:b8.kernel-mpls--></code></pre>
+    <ul>
+      <li><code>platform_labels = 0</code> on both, and <code>ip -M route</code> prints nothing: the kernel's label table is empty, although FRR's <code>show mpls table</code> above lists every label.</li>
+      <li>r3's kernel route to r6's loopback is plain IP; its route to r4's loopback pushes <code>16004</code> (<code>encap mpls</code>), toward r6.</li>
+      <li>r1 reaches <code>203.0.113.6</code> through its default route to r3 (3 of 3 replies) but not <code>203.0.113.4</code> (0 of 3). The capture does not show where the labelled packet dies; the expected place is r6, whose kernel has no label table to look <code>16004</code> up in.</li>
+    </ul>
+    <p>So: control plane, every LSP, SID and FRR table in this chapter is real and complete. Data plane, a destination reached through a label push is not delivered (the ping to <code>203.0.113.4</code>), while routes with <code>implicit-null</code> on every next hop send plain IP and work.</p>
   </details>
 
   <div class="card">
@@ -2238,7 +2276,7 @@ Behavior: uSID
 Chunks:
 - prefix: fcbb:bb00:1::/48, owner: system
 <!--/CAP:b9.locator--></code></pre>
-    <p>The status <code>Up</code> and the four lengths are what IS-IS copies into the SID Structure below. This is configuration state, not a PDU.</p>
+    <p>The four lengths are what IS-IS copies into the SID Structure below; the status <code>Up</code> is what lets IS-IS advertise the locator at all. This is configuration state, not a PDU.</p>
   </div>
 
   <div class="card">
@@ -2267,7 +2305,7 @@ Chunks:
     <ul>
       <li><code>SRv6: O:0</code>: the SRv6 Capabilities sub-TLV in TLV 242, with the OAM flag clear.</li>
       <li><code>SRv6 Locator: fcbb:bb00:1::/48 (Metric: 0)</code>: TLV 27. FRR prints <code>standard</code> after it; r1 runs no Flex-Algo, so the locator belongs to algorithm 0. Inside it, the End SID sub-TLV: <code>Endpoint Behavior: uN, SID value: fcbb:bb00:1::</code>, the node's own uSID.</li>
-      <li>Two <code>SRv6 Lan End.X SID</code>s, one per LAN neighbor with its <code>Neighbor-ID</code>, and one <code>SRv6 End.X SID</code> on the point-to-point edge to r7, all <code>uA</code>. Like the MPLS Adj-SIDs, which uA goes to which neighbor is allocated per boot. Flags B (backup), S (part of a set) and P (persistent) are all 0.</li>
+      <li>Two <code>SRv6 Lan End.X SID</code>s, one per LAN neighbor with its <code>Neighbor-ID</code>, and one <code>SRv6 End.X SID</code> on the point-to-point edge to r7, all <code>uA</code>. Like the MPLS Adj-SIDs, which uA goes to which neighbor is allocated per boot. Flags B (eligible for protection: has an FRR backup), S (part of a set) and P (persistent) are all 0.</li>
       <li>Every SID carries the SID Structure sub-sub-TLV: block 32, node 16, function 16, argument 0, the same as the locator's configuration above.</li>
     </ul>
     <p>The locator also appears as an ordinary prefix, <code>IPv6 Reachability: fcbb:bb00:1::/48 (Metric: 0)</code> in chapter 8's capture. RFC 9352 has a router advertise an algorithm-0 locator in TLV 236 (or 237) as well, so routers that don't understand TLV 27 still route to it. That is why the locators showed up in chapter 7's IPv6 table.</p>
@@ -2333,7 +2371,7 @@ Chunks:
       <li><strong>Re-check.</strong> The same commands that showed the symptom, run again. A fix is a hypothesis until the symptom is gone.</li>
     </ol>
     <div class="info">
-      <strong>Change one thing, re-check.</strong> If you change two things and the symptom goes away, you don't know which change fixed it, and the other one is now an untested change in production. If you change one thing and the symptom stays, the next fault may be hiding behind the first. <a onclick="go('r9-boss')">R9</a> plants three faults at once to make that point.
+      <strong>Change one thing, re-check.</strong> If you change two things and the symptom goes away, you don't know which change fixed it, and the other one is now an untested change in production. If you change one thing and the symptom stays, the next fault may be hiding behind the first. <a onclick="go('r9-boss')">R9</a> plants three independent faults at once, to show how to keep their symptoms apart.
     </div>
   </div>
 
@@ -2367,10 +2405,10 @@ Chunks:
               <li><code>adj.one-way</code> One end lists the other (<code>Up</code> or <code>Initializing</code>), the other end lists nothing. Hellos get through in one direction only.
                 <ul><li><code>adj.mtu</code> Compare link MTUs with hello padding on: full-size hellos fit one way only. <a onclick="go('r1-mtu')">R1</a></li></ul>
               </li>
-              <li><code>adj.none</code> Neither end lists the other. Each end drops the other's hellos before the state machine. Check, cheapest first:
+              <li><code>adj.none</code> Neither end lists the other at a level the link should run (they may be Up at another level). Each end drops the other's hellos before the state machine. Check, cheapest first:
                 <ul>
                   <li><code>adj.circuit-type</code> <code>Type:</code> in <code>show isis interface detail</code> differs (p2p vs lan). <a onclick="go('r4-circuit')">R4</a></li>
-                  <li><code>adj.area</code> Level-1 only, and the area in <code>show isis summary</code> <code>Net:</code> differs. <a onclick="go('r2-area')">R2</a></li>
+                  <li><code>adj.area</code> The missing level is Level 1, and the area in <code>show isis summary</code> <code>Net:</code> differs. <a onclick="go('r2-area')">R2</a></li>
                   <li><code>adj.auth</code> Hello authentication keys differ; only a debug log says so. <a onclick="go('r3-auth')">R3</a></li>
                 </ul>
               </li>
@@ -2387,8 +2425,8 @@ Chunks:
                 <ul>
                   <li><code>route.att-default</code> No default. Read the ATT column of the L1/L2 routers' Level-1 LSPs:
                     <ul>
-                      <li>ATT = 1 on at least one: the Level-1 router is ignoring it. <a onclick="go('r7-att')">R7</a></li>
-                      <li>ATT = 0 on all: no exit is attached. Check the L1/L2 routers' Level-2 adjacencies and database (<a onclick="go('b6-levels')">chapter 6</a>).</li>
+                      <li>ATT = 1 on at least one router that is in <code>show isis topology</code>: the Level-1 router is ignoring it. <a onclick="go('r7-att')">R7</a></li>
+                      <li>ATT = 0 on every one that is in <code>show isis topology</code>: no exit is attached or reachable. Check the L1/L2 routers' Level-2 adjacencies and database (<a onclick="go('b6-levels')">chapter 6</a>).</li>
                     </ul>
                   </li>
                   <li><code>route.follow</code> The default is there: go to the router where <code>traceroute</code> stops and start again there.</li>
@@ -2404,7 +2442,7 @@ Chunks:
                 <ul><li><code>route.overload</code> No: the path crosses an LSP with OL = 1. <a onclick="go('r8-overload')">R8</a></li></ul>
               </li>
               <li><code>route.tlv</code> The originator is reachable. Is the prefix in its LSP, in a TLV this router reads?
-                <ul><li><code>route.metric-style</code> It is there, in a narrow TLV, and this router reads wide. <a onclick="go('r6-metric-style')">R6</a></li></ul>
+                <ul><li><code>route.metric-style</code> It is there, in a narrow prefix TLV (128), and this router reads wide. <a onclick="go('r6-metric-style')">R6</a></li></ul>
               </li>
             </ul>
           </li>
@@ -2427,7 +2465,7 @@ rc=2
       <li><strong>Lines like <code>r2_on_r1=0</code></strong> are printed by the capture command, not by FRR. Each one counts the lines matching a pattern, so "absent" is shown as a number rather than as empty space. <code>--- r7 ---</code> lines name the router the next output came from.</li>
       <li><strong>Debug logs are condensed.</strong> Timestamps are cut and identical lines are merged; <code>N</code> stands for how many times a line repeated.</li>
       <li><strong>Re-check captures</strong> apply the fault, then the fix, then wait for convergence: <code>wait-converged rc=0</code> means the databases settled.</li>
-      <li><strong>Traceroute is used only where it carries no label.</strong> The lab forwards IPv4 but not MPLS (<a onclick="go('b8-sr-mpls')">chapter 8</a>, Deep dive), so a destination reached through an SR label push dies one hop past its first router even when IS-IS is healthy. Part II's traceroutes target addresses reached as plain IP.</li>
+      <li><strong>Traceroute is used only where it carries no label.</strong> The lab forwards IPv4 but not MPLS (<a onclick="go('b8-sr-mpls')">chapter 8</a>, Deep dive), so a destination reached through an SR label push is not delivered even when IS-IS is healthy. Part II's traceroutes target addresses reached as plain IP.</li>
     </ul>
     <p>To run a rung yourself, inside the lab container (<a onclick="go('ref-lab-kit')">Lab Kit</a>): <code>./lab.sh up</code>, <code>./lab.sh wait-converged</code>, then <code>faults/&lt;rung&gt;.sh</code>; debug with <code>./lab.sh vtysh rN '&lt;command&gt;'</code>; undo with <code>faults/&lt;rung&gt;.fix.sh</code>; finish with <code>./lab.sh down</code>.</p>
   </div>
@@ -2446,7 +2484,7 @@ rc=2
     <h2>Run</h2>
     <ol>
       <li>On r1 and on r7: <code>show isis neighbor</code>.</li>
-      <li>On the end that still says Up (r7): <code>clear isis neighbor</code>, wait a few seconds, and look again.</li>
+      <li>On the end that still says Up (r7): <code>clear isis neighbor r1</code>, wait a few seconds, and look again. Always name the neighbor (by hostname or system ID): without an argument, <code>clear isis neighbor</code> clears every adjacency on the router, at every level (FRR's documented behaviour, not captured here: r7 has only this one neighbor, so in the lab both forms do the same). On a production router that is an outage caused by a diagnostic step.</li>
       <li>On both: <code>show isis interface detail</code>, and the link MTU from <code>ip link show</code>.</li>
     </ol>
   </div>
@@ -2454,15 +2492,17 @@ rc=2
   <div class="card">
     <h2>Read</h2>
     <p>35 s after the change, then 10 s after clearing the adjacency on r7:</p>
-    <pre class="term" data-hl="r1_neighbors_on_r1-e0=0|r1 +r7-e0 +1 +Up|r1 +r7-e0 +1 +Initializing"><code><!--CAP:r1.before.nbr-->--- 35 s after the MTU change: r1 ---
+    <pre class="term" data-hl="r1_neighbors_on_r1-e0=0|r1 +r7-e0 +1 +Up|r1 +r7-e0 +1 +Initializing|clear_rc=0"><code><!--CAP:r1.before.nbr-->--- 35 s after the MTU change: r1 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
 r1_neighbors_on_r1-e0=0
 --- r7 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r1                  r7-e0       1  Up            30       2020.2020.2020
---- 10 s after clear isis neighbor on r7: r7 ---
+ r1                  r7-e0       1  Up            29       2020.2020.2020
+--- r7: clear isis neighbor r1 (any output follows) ---
+clear_rc=0
+--- 10 s after clear isis neighbor r1 on r7: r7 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
  r1                  r7-e0       1  Initializing  28       2020.2020.2020
@@ -2473,7 +2513,7 @@ Area LAB:
     <ul>
       <li><strong>First stage.</strong> r1 has no neighbor at all; r7 still shows r1 as <code>Up</code>. The two ends disagree, so the problem is one-directional: something r7 sends no longer reaches r1, while r1's hellos still reach r7.</li>
       <li>Why r7 stays <code>Up</code>: each of r1's hellos that arrives restarts r7's hold timer (<a onclick="go('b2-p2p')">chapter 2</a>), so the adjacency never times out on r7's side. By the standard (RFC 5303), r1, which now hears nobody, reports state Down with no neighbor in its TLV 240, and r7 should fall back to Initializing on receiving that. FRR 10.7.1 keeps the adjacency that was already Up. (The contents of r1's TLV 240 at this point are not captured.)</li>
-      <li><strong>Second stage.</strong> After <code>clear isis neighbor</code>, r7 rebuilds the adjacency from scratch. r1's hellos arrive, but they don't name r7, because r1 still hears nothing from r7. So r7 stops at <code>Initializing</code> and stays there: the textbook signature of a one-way link. r1 still lists nobody.</li>
+      <li><strong>Second stage.</strong> FRR 10.7.1 accepts <code>clear isis neighbor r1</code> with no output (<code>clear_rc=0</code>), and r7 rebuilds the adjacency from scratch. r1's hellos arrive, but they don't name r7, because r1 still hears nothing from r7. So r7 stops at <code>Initializing</code> and stays there: the textbook signature of a one-way link. r1 still lists nobody.</li>
     </ul>
     <p>The interfaces. FRR's <code>show isis interface detail</code> has no MTU field, so the capture adds the kernel's view of each link first:</p>
     <pre class="term" data-hl="mtu 1400|mtu 1500|Type: p2p|Padding: yes"><code><!--CAP:r1.iface-->--- r1 ---
@@ -2498,7 +2538,7 @@ r7-e0@if6: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500
   <div class="card">
     <h2>Reason</h2>
     <p>Adjacency tree: <code>adj.start</code> (the ends disagree) → <code>adj.one-way</code> (one end lists the other, the other lists nothing) → <strong><code>adj.mtu</code></strong>. One-way means hellos travel in one direction only. With padding on, the first thing to compare is the MTU at the two ends, because padding turns any MTU difference into exactly that.</p>
-    <p>Padding is doing its job here. Without it, small hellos would pass both ways, the adjacency would come up, and the first LSP longer than 1400 bytes from r7 would be dropped with no error anywhere. Turning padding off (<code>no isis hello padding</code>) would hide this symptom without fixing the link.</p>
+    <p>Padding is doing its job here. Without it, small hellos would pass both ways, the adjacency would come up, and, by the standard, the first LSP from r7 longer than 1400 bytes would be dropped with no error anywhere (how large r7's LSPs get is bounded by its own LSP MTU setting). Turning padding off (<code>no isis hello padding</code>) would hide this symptom without fixing the link.</p>
   </div>
 
   <div class="card">
@@ -2514,16 +2554,16 @@ r7-e0@if6: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500
 
   <div class="card">
     <h2>Re-check</h2>
-    <p>Fault, <code>clear isis neighbor</code> on r7, then the fix and a wait for convergence:</p>
+    <p>Fault, <code>clear isis neighbor r1</code> on r7, then the fix and a wait for convergence:</p>
     <pre class="term" data-hl="wait-converged rc=0|r7 +r1-e0 +1 +Up|r1 +r7-e0 +1 +Up"><code><!--CAP:r1.after.nbr-->wait-converged rc=0
 --- r1 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r7                  r1-e0       1  Up            30       2020.2020.2020
+ r7                  r1-e0       1  Up            28       2020.2020.2020
 --- r7 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r1                  r7-e0       1  Up            30       2020.2020.2020
+ r1                  r7-e0       1  Up            28       2020.2020.2020
 <!--/CAP:r1.after.nbr--></code></pre>
     <p>Both ends list each other as <code>Up</code> again.</p>
   </div>
@@ -2651,14 +2691,14 @@ Routing entry for 203.0.113.2/32
 
   <div class="card">
     <h2>Symptom</h2>
-    <div class="info orange">Hello authentication is configured on the r1–r7 link. After a key change on r7, the r1–r7 adjacency is gone.</div>
+    <div class="info orange">A change was made on r7 during a maintenance window. Since then the r1–r7 adjacency is gone.</div>
   </div>
 
   <div class="card">
     <h2>Run</h2>
     <ol>
       <li>On r1 and r7: <code>show isis neighbor</code>.</li>
-      <li>Walk the cheaper checks first: <code>show isis interface detail</code> and <code>show isis summary</code> on both ends.</li>
+      <li>Walk the cheaper checks first, on both ends: <code>Type:</code> in <code>show isis interface &lt;ifname&gt;</code> (the one-interface form of <code>show isis interface detail</code>) and <code>Net:</code> in <code>show isis summary</code>.</li>
       <li>On r1: <code>debug isis events</code> to a log file, for a few seconds.</li>
       <li>On both: <code>show running-config</code>, the interface's <code>isis password</code> line.</li>
     </ol>
@@ -2666,7 +2706,7 @@ Routing entry for 203.0.113.2/32
 
   <div class="card">
     <h2>Read</h2>
-    <pre class="term" data-hl="r7_on_r1=0|r1_on_r7=0"><code><!--CAP:r3.before.nbr-->--- r1 ---
+    <pre class="term" data-hl="r7_on_r1=0|r1_on_r7=0|Type: p2p|Net: 49\.0001\.[0-9.]+"><code><!--CAP:r3.before.nbr-->--- r1 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
 --- r7 ---
@@ -2674,10 +2714,18 @@ Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
 r7_on_r1=0
 r1_on_r7=0
+--- r1: show isis interface r1-e0 / show isis summary ---
+  Interface: r1-e0, State: Up, Active, Circuit Id: 0x0
+    Type: p2p, Level: L1
+  Net: 49.0001.0000.0000.0001.00
+--- r7: show isis interface r7-e0 / show isis summary ---
+  Interface: r7-e0, State: Up, Active, Circuit Id: 0x0
+    Type: p2p, Level: L1L2
+  Net: 49.0001.0000.0000.0007.00
 <!--/CAP:r3.before.nbr--></code></pre>
     <ul>
       <li>Neither end lists the other. As in R2, each end throws the other's hellos away before its state machine sees them.</li>
-      <li>Nothing else changed: the circuit types and the areas are as in <a onclick="go('b2-p2p')">chapter 2</a>, where this same link came up.</li>
+      <li>The cheaper checks, from the same boot: <code>Type: p2p</code> on both ends, so the circuit types match; <code>Net:</code> starts with <code>49.0001</code> on both, so the areas match.</li>
     </ul>
     <p>No show field says "authentication". The reason is in the debug log, and the keys are in the configuration:</p>
     <pre class="term" data-hl="Authentication failure IIH authentication failure from 0000\.0000\.0007|lab-key-1|lab-key-2"><code><!--CAP:r3.log-->--- r1: debug isis events for 7 s (count, message) ---
@@ -2697,7 +2745,7 @@ interface r7-e0
 
   <div class="card">
     <h2>Reason</h2>
-    <p>Adjacency tree: <code>adj.start</code> → <code>adj.none</code>. <code>adj.circuit-type</code>: both ends p2p, and <code>adj.area</code>: both in <code>49.0001</code>, as configured in the lab's configs and as <a onclick="go('b2-p2p')">chapter 2</a>'s captures of this same link show (<code>Type: p2p</code>, area <code>49.0001</code>); the fault changed only r7's key. That leaves <strong><code>adj.auth</code></strong>, the one check with no show field, which is why it comes last: confirm it from a log, not by guessing.</p>
+    <p>Adjacency tree: <code>adj.start</code> → <code>adj.none</code>. <code>adj.circuit-type</code>: both ends <code>Type: p2p</code>, and <code>adj.area</code>: both <code>Net:</code> values in <code>49.0001</code>, read from the capture above. That leaves <strong><code>adj.auth</code></strong>, the one check with no show field, which is why it comes last: confirm it from a log, not by guessing.</p>
   </div>
 
   <div class="card">
@@ -2866,14 +2914,34 @@ Area LAB:
   <div class="card">
     <h2>Run</h2>
     <ol>
+      <li>On r1: <code>show isis neighbor</code> and <code>show isis hostname</code>.</li>
       <li>On r1: <code>show isis database</code>, twice, 10 s apart.</li>
-      <li>On r1 and on r3: <code>show isis database detail 0000.0000.0003.00-00</code>. Why that ID: step 1 shows no <code>r3.00-00</code> and two <code>r7.00-00</code> rows, so r3's LSP is the one missing, and a hostname can no longer be trusted. Ask for r3's LSP by its raw ID, built from r3's system ID <code>0000.0000.0003</code> (<a onclick="go('map')">The Map</a>) plus pseudonode byte and fragment <code>00-00</code>.</li>
+      <li>On r1 and on r3: <code>show isis database detail 0000.0000.0003.00-00</code>. Why that ID: step 2 shows no <code>r3.00-00</code> and two <code>r7.00-00</code> rows, so r3's LSP is the one missing, and a hostname can no longer be trusted. Ask for r3's LSP by its raw ID, built from r3's system ID <code>0000.0000.0003</code> (<a onclick="go('map')">The Map</a>) plus pseudonode byte and fragment <code>00-00</code>.</li>
       <li>On r3: <code>debug isis update-packets</code> to a log file, for a few seconds.</li>
     </ol>
   </div>
 
   <div class="card">
     <h2>Read</h2>
+    <p>Where a newcomer starts, r1's neighbors and its system-ID-to-hostname map:</p>
+    <pre class="term" data-hl="r7 +r1-e1 +1 +Up +\d+ +0200\.0000\.0301|0000\.0000\.0003 r7"><code><!--CAP:r5.nbr-->--- r1: show isis neighbor ---
+Area LAB:
+ System Id           Interface   L  State         Holdtime SNPA
+ r2                  r1-e1       1  Up            23       0200.0000.0201
+ r7                  r1-e1       1  Up            25       0200.0000.0301
+ r7                  r1-e0       1  Up            29       2020.2020.2020
+--- r1: show isis hostname ---
+vrf     : default
+Level  System ID      Dynamic Hostname
+1      0000.0000.0002 r2             
+2      0000.0000.0007 r7             
+2      0000.0000.0003 r7             
+     * 0000.0000.0001 r1
+<!--/CAP:r5.nbr--></code></pre>
+    <ul>
+      <li>All three adjacencies are <code>Up</code>, but <code>r7</code> is listed twice: on <code>r1-e0</code>, the link to r7, and on <code>r1-e1</code>, lan1, where r7 has no interface. That looks like a cabling fault until you read the SNPA: <code>0200.0000.0301</code> is r3's LAN MAC (the lab's fixed MACs, <a onclick="go('b1-addressing')">chapter 1</a>). The neighbor on lan1 is r3, printed with the wrong name.</li>
+      <li><code>show isis hostname</code> says why: system ID <code>0000.0000.0003</code> maps to <code>r7</code>, and so does <code>0000.0000.0007</code>. Two system IDs with one hostname is the first sign that a name can no longer be trusted. The database shows the rest.</li>
+    </ul>
     <pre class="term" data-hl="r7\.00-00 [^\n]*|seq of [^\n]*|seq_climb=yes"><code><!--CAP:r5.before.db-->--- r1, sample 1 ---
 Area LAB:
 IS-IS Level-1 link-state database:
@@ -2901,7 +2969,7 @@ seq_climb=yes
 <!--/CAP:r5.before.db--></code></pre>
     <ul>
       <li><code>r7.00-00</code> appears <strong>twice</strong> in each sample, and there is no <code>r3.00-00</code> at all. LSP IDs are unique by construction, so two rows with one name are two different system IDs that print with the same hostname.</li>
-      <li>One of the two rows has a <code>SeqNumber</code> that jumped between the two samples; the capture's own count of the jump is printed at the end. A healthy LSP changes only when its router's links or prefixes change (<a onclick="go('b4-lsdb-flooding')">chapter 4</a>). The capture's own check confirms: that LSP is <code>0000.0000.0003.00-00</code>, the one that should be r3's.</li>
+      <li>One of the two rows has a <code>SeqNumber</code> that jumped between the two samples; the capture's own count of the jump is printed at the end (measured by a separate query just after each sample, so it differs slightly from the rows above). A healthy LSP changes only when its router's links or prefixes change, or at its periodic refresh, minutes apart (<a onclick="go('b4-lsdb-flooding')">chapter 4</a>). The capture's own check confirms: that LSP is <code>0000.0000.0003.00-00</code>, the one that should be r3's.</li>
       <li>The other <code>r7.00-00</code> keeps its sequence number while its <code>Holdtime</code> counts down: it is r7's old LSP, <code>0000.0000.0007.00-00</code>. Nobody refreshes it any more, so it will age out.</li>
       <li>The pseudonode row <code>r7.xx-00</code> is lan1's, which r3 originates as DIS (<a onclick="go('b3-lan')">chapter 3</a>). r7 is not even on lan1. FRR prints a system ID as the hostname from the Dynamic Hostname TLV (137) of that ID's LSP, and r1 currently holds a version of <code>0000.0000.0003.00-00</code> that says <code>r7</code>. So every LSP of system ID <code>0000.0000.0003</code> now prints as r7.</li>
     </ul>
@@ -3028,7 +3096,7 @@ Routing entry for 2001:db8::7/128
     <ul>
       <li>The adjacency to r7 is <code>Up</code>, yet there is no IPv4 route to <code>203.0.113.7/32</code>. The loopbacks of r2 and r3 are there.</li>
       <li>The IPv6 loopback of the same router, <code>2001:db8::7/128</code>, <em>is</em> there, at metric 30 with two next hops, exactly as in the healthy network (<a onclick="go('b7-dual-stack')">chapter 7</a>). So r7 is in r1's graph, reachable directly and through r2. What is missing is r7's IPv4 prefixes, not r7.</li>
-      <li>The <code>inactive</code> rows are subnets r1 is connected to itself; the connected route wins over IS-IS. One of them, <code>192.0.2.0/31 [115/40] via 192.0.2.1</code>, has exactly the cost of r7's link plus r7's advertisement of that subnet (20 + 20), as if r1 had used r7's prefix after all. The probe below settles it.</li>
+      <li>The <code>inactive</code> rows are subnets r1 is connected to itself; the connected route wins over IS-IS.</li>
     </ul>
     <p>r7's LSP as r1 holds it, next to r2's:</p>
     <pre class="term" data-hl="IS Reachability: [^\n]*|IP Reachability: [^\n]*|Extended Reachability: [^\n]*|Extended IP Reachability: [^\n]*|metric-style narrow"><code><!--CAP:r6.lsp-->--- r1: r7 LSP ---
@@ -3057,7 +3125,7 @@ r2.00-00                  536   0x00000007  0x7d8b    1150    0/0/0
       <li>r7's IPv6 prefixes are unchanged: <code>IPv6 Reachability</code> (TLV 236) has only one form, with a 32-bit metric. That is why IPv6 survived.</li>
       <li>r7's running config says <code>metric-style narrow</code>. r1's prints no <code>metric-style</code> line: wide is FRR's default, and defaults are not printed.</li>
     </ul>
-    <p>A router configured for wide metrics reads the wide TLVs. To check that against the odd <code>[115/40]</code> row, a second boot with the same fault reads, on r1, IS-IS's own table, the router's table, the topology, r7's entry for <code>192.0.2.0/31</code> and r1's own:</p>
+    <p>A router configured for wide metrics reads the wide TLVs. To see what SPF made of r7's LSP, a second boot with the same fault reads, on r1, IS-IS's own table, the router's table, the topology, r7's entry for <code>192.0.2.0/31</code> and r1's own:</p>
     <pre class="term" data-hl="192\.0\.2\.0/31 +0 [^\n]*|192\.0\.2\.0/31 \[115/40\][^\n]*|192\.0\.2\.0/31 +IP internal +0|r7 +TE-IS +20[^\n]*|Extended IP Reachability: 192\.0\.2\.0/31[^\n]*|IP Reachability: 192\.0\.2\.0/31[^\n]*"><code><!--CAP:r6.isis-route-->--- r1: show isis route, IPv4 ---
 IS-IS L1 IPv4 routing table:
 
@@ -3114,7 +3182,8 @@ r1.00-00             *    524   0x00000008  0xf8c4    1129    0/0/0
     <ul>
       <li>IS-IS's own table has <code>192.0.2.0/31</code> at metric 0 with no next hop: r1's own prefix, from its own <code>Extended IP Reachability</code> (TLV 135, last block). The topology agrees: <code>192.0.2.0/31</code> hangs off r1 as <code>IP internal</code> at 0.</li>
       <li>r7 is in the topology, a <code>TE-IS</code> at 20, directly and through r2. But no IPv4 prefix hangs off r7, although r7's LSP lists <code>IP Reachability: 192.0.2.0/31 (Metric: 20)</code>, and <code>203.0.113.7/32</code> with it. That is the diagnosis, now seen directly: r7 is in the graph, and its narrow IPv4 entries are not used.</li>
-      <li>The router's table still holds <code>192.0.2.0/31 [115/40]</code>, inactive, via r7 and r2: the route r1 had before the fault (<a onclick="go('map')">The Map</a> shows the same row in the healthy network). Its age is older than the fault, which was applied about 10 s before this line was printed, and it is not in IS-IS's own table above, so it was not built from r7's TLV 128. The connected route is the one in use, so it changes nothing here.</li>
+      <li>Why r7 is in the graph at all: r1 and r2 list r7 in wide TLV 22 (r2's entry is in the capture above), and r7 lists them back only in narrow <code>IS Reachability</code> (TLV 2). The standard's two-way check uses a link only if both ends list each other. r7 stays in r1's topology, so FRR 10.7.1 still counted r7's narrow IS entries for the back-link (observed here, not a rule: implementations differ). Only the narrow <em>prefix</em> TLV 128 is ignored.</li>
+      <li>The router's table still lists <code>192.0.2.0/31 [115/40]</code>, inactive, via r7 and r2, while IS-IS's own table above has that prefix only as r1's own at 0: trust <code>show isis route</code> over an inactive zebra row.</li>
     </ul>
     <p>So FRR shows the result: r7's narrow IPv4 entries do not become routes on r1. Nothing logs an error; the routes just are not there. When IS-IS and the router's table disagree, <code>show isis route</code> and <code>show isis topology</code> say what SPF computed now.</p>
   </div>
@@ -3220,6 +3289,7 @@ isis_default_rows=0
 <!--/CAP:r7.db--></code></pre>
     <ul>
       <li>The exits advertise that they are attached: <code>r3.00-00</code> and <code>r7.00-00</code> both read <code>1/0/0</code>, ATT set, as in the healthy network (<a onclick="go('b6-levels')">chapter 6</a>). (The pseudonode's ATT bit is not an exit.)</li>
+      <li>Both exits are reachable: their loopbacks, <code>203.0.113.3/32</code> and <code>203.0.113.7/32</code>, are in r1's IS-IS table. So the bit arrives from routers r1 can reach.</li>
       <li>r1's IS-IS table has every prefix of its area and no <code>0.0.0.0/0</code> row. The ATT bit arrives and nothing is done with it.</li>
       <li>So the problem is on the receiving router: r1's config says <code>attached-bit receive ignore</code>. FRR then installs no default from ATT.</li>
     </ul>
@@ -3229,7 +3299,7 @@ isis_default_rows=0
     <h2>Reason</h2>
     <p>Route tree: <code>route.start</code> → <code>route.default</code> (outside the area, no default) → <strong><code>route.att-default</code></strong>. Two sub-cases, told apart by the ATT column:</p>
     <ul>
-      <li>ATT = 1 on an L1/L2 router's Level-1 LSP but no default on the Level-1 router: the receiver ignores it. This rung.</li>
+      <li>ATT = 1 on an L1/L2 router's Level-1 LSP, that router is reachable (in <code>show isis topology</code>, or its loopback in <code>show isis route</code>), and still no default on the Level-1 router: the receiver ignores it. This rung. If the ATT router is not reachable, its ATT bit cannot give a default either: walk the route tree toward it first.</li>
       <li>ATT = 0 on every L1/L2 router: no exit is attached. An L1/L2 router sets ATT only while it reaches another area at Level 2, so look at its Level-2 adjacencies and Level-2 database (<a onclick="go('b6-levels')">chapter 6</a>).</li>
     </ul>
   </div>
@@ -3459,10 +3529,10 @@ r7.00-00                  281   0x00000004  0x2b0c    1143    1/0/0
   <details class="deep">
     <summary>Step 4: symptom 3, follow the default</summary>
     <p><code>192.0.2.10</code> is outside r1's area. Route tree on r1: <code>route.start</code> → <code>route.default</code>. The capture asks r1 about r4's loopback, which is in the same remote area:</p>
-    <pre class="term" data-hl="Routing entry for 0\.0\.0\.0/0|\* 198\.51\.100\.3, via r1-e1|r3_routes_to_203\.0\.113\.4/32=0|r6\.00-00 [^\n]*0/0/1"><code><!--CAP:r9.step4-->--- r1: show ip route 203.0.113.4 ---
+    <pre class="term" data-hl="Routing entry for 0\.0\.0\.0/0|\* 198\.51\.100\.3, via r1-e1|r3_routes_to_203\.0\.113\.4/32=0|r6\.00-00 [^\n]*0/0/1|r6 +r3-e0 +2 +Up|r6 +TE-IS +10|r4_in_l2_topology=0"><code><!--CAP:r9.step4-->--- r1: show ip route 203.0.113.4 ---
 Routing entry for 0.0.0.0/0
   Known via &quot;isis&quot;, distance 115, metric 10, best
-  Last update 00:00:44 ago
+  Last update 00:00:41 ago
   Flags: Selected 
   Status: Installed 
   * 198.51.100.3, via r1-e1, weight 1
@@ -3471,16 +3541,38 @@ r3_routes_to_203.0.113.4/32=0
 --- r3: show isis database, level 2 ---
 IS-IS Level-2 link-state database:
 LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
-r3.00-00             *    351   0x00000007  0x35f8    1147    0/0/0
-r4.00-00                  466   0x00000006  0x88ef    1127    0/0/0
-r6.00-00                  443   0x00000004  0x7d3a    1122    0/0/1
-r7.00-00                  281   0x00000005  0x73d1    1121    0/0/0
+r3.00-00             *    351   0x00000008  0xb676    1139    0/0/0
+r4.00-00                  466   0x00000006  0x88ef    1113    0/0/0
+r6.00-00                  443   0x00000004  0x7d3a    1142    0/0/1
+r7.00-00                  281   0x00000005  0x73d1    1147    0/0/0
     4 LSPs
 
+--- r3: show isis neighbor ---
+Area LAB:
+ System Id           Interface   L  State         Holdtime SNPA
+ r1                  r3-e1       1  Up            30       0200.0000.0101
+ r2                  r3-e1       1  Up            28       0200.0000.0201
+ r6                  r3-e0       2  Up            28       2020.2020.2020
+--- r3: show isis topology level-2 ---
+Area LAB:
+IS-IS paths to level-2 routers that speak IP
+ Vertex           Type         Metric  Next-Hop  Interface  Parent  
+ -------------------------------------------------------------------
+ r3                                                                 
+ 203.0.113.3/32   IP internal  0                            r3(4)   
+ 198.51.100.0/24  IP internal  0                            r3(4)   
+ 192.0.2.4/31     IP internal  0                            r3(4)   
+ r6               TE-IS        10      r6        r3-e0      r3(4)   
+ 203.0.113.6/32   IP TE        20      r6        r3-e0      r6(4)   
+ 192.0.2.4/31     IP TE        20      r6        r3-e0      r6(4)   
+ 192.0.2.6/31     IP TE        20      r6        r3-e0      r6(4)   
+
+
+r4_in_l2_topology=0
 <!--/CAP:r9.step4--></code></pre>
     <ul>
       <li>On r1 the only match is the default via r3. That is healthy, so <code>route.follow</code>: the traceroute stopped at r3, so continue on r3.</li>
-      <li>On r3: no route to <code>203.0.113.4/32</code>. <code>route.lsp</code>: r4's LSP is in r3's Level-2 database. <code>route.topology</code>: r6's LSP has OL = 1, and r6 is r3's only Level-2 path to r4 (as in <a onclick="go('r8-overload')">R8</a>). Fault 3 is <a onclick="go('r8-overload')">R8</a>'s: <code>route.overload</code>.</li>
+      <li>On r3: no route to <code>203.0.113.4/32</code>. <code>route.lsp</code>: r4's LSP is in r3's Level-2 database. <code>route.topology</code>: r4 is not in r3's Level-2 topology (<code>r4_in_l2_topology=0</code>); the topology stops at r6. r3's only Level-2 adjacency is r6 (<code>L</code> = 2 on <code>r3-e0</code>), and r6's LSP has OL = 1. Fault 3 is <a onclick="go('r8-overload')">R8</a>'s: <code>route.overload</code>.</li>
       <li>Could faults 1 or 2 explain this? No: r1's default via r3 is intact, and the path r3 → r6 → r4 involves neither r2 nor r7.</li>
     </ul>
   </details>
@@ -3586,7 +3678,7 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
       "answers": [
         { "a": "Yes: each end lists the other as Up, at every level the link should run", "end": "The adjacency is not the fault. If a prefix is still unreachable, use the route-missing tree below." },
         { "a": "One end lists the other (Up or Initializing); the other end lists nothing", "next": "adj.one-way" },
-        { "a": "Neither end lists the other", "next": "adj.none" },
+        { "a": "Neither end lists the other at a level the link should run (they may still be Up at another level)", "next": "adj.none" },
         { "a": "Both ends list the other, but not both as Up (both Initializing, or Up on one end and Initializing on the other)", "end": "Hellos cross in both directions, but the handshake does not complete. On a point-to-point link, read the three-way state each end reports in TLV 240; on a LAN, check whether each end finds its own MAC in the other's IS Neighbors TLV 6. None of this guide's rungs plants that.", "see": ["b2-p2p", "b3-lan"] }
       ]
     },
@@ -3610,14 +3702,14 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
     },
     {
       "id": "adj.none",
-      "q": "Each end drops the other's hellos before its state machine sees them. Run the three checks cheapest first. Which is the first that fails?",
+      "q": "At the missing level, each end drops the other's hellos before its state machine sees them. Run the three checks cheapest first. Which is the first that fails?",
       "cmd": "`show isis interface detail`; `show isis summary`; a debug log",
       "field": "`Type:`; `Net:`; an authentication-failure log line",
       "answers": [
         { "a": "`Type:` differs between the two ends (p2p on one, lan on the other)", "next": "adj.circuit-type" },
-        { "a": "`Type:` matches; the link is Level-1 only, and the area in `Net:` differs", "next": "adj.area" },
+        { "a": "`Type:` matches; the missing level is Level 1, and the area in `Net:` differs", "next": "adj.area" },
         { "a": "Type and area match; the debug log shows an authentication failure", "next": "adj.auth" },
-        { "a": "All three match", "end": "Not one of this guide's faults. Another reason both ends drop hellos is that they share no level, for example a Level-1-only router facing a Level-2-only one. Check the `L` column and `Level:` in show isis interface detail on both ends." }
+        { "a": "All three match", "end": "Not one of this guide's faults. Another reason both ends drop hellos is that they share no level, for example a Level-1-only router facing a Level-2-only one. Check `Level:` in show isis interface detail and is-type in the running config on both ends." }
       ]
     },
     {
@@ -3630,8 +3722,8 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
     },
     {
       "id": "adj.area",
-      "fault": "Area mismatch on a Level-1-only link",
-      "why": "A Level-1 adjacency needs at least one area address in common (Area Addresses TLV 1 in the hellos). With none in common the hello is dropped. FRR names the reason only in a debug log (debug isis adj-packets). A Level-2 adjacency does not compare areas.",
+      "fault": "Area mismatch at Level 1",
+      "why": "A Level-1 adjacency needs at least one area address in common (Area Addresses TLV 1 in the hellos). With none in common the hello is dropped. FRR names the reason only in a debug log (debug isis adj-packets). A Level-2 adjacency does not compare areas, so on a link between two L1/L2 routers the Level-2 adjacency stays Up while the Level-1 one never appears.",
       "cmd": "`show isis summary` on both ends; `debug isis adj-packets`",
       "field": "the area part of `Net:` (49.0009 vs 49.0001); `Area mismatch, level 1 IIH`",
       "rung": "r2-area"
@@ -3667,21 +3759,21 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
     {
       "id": "route.default",
       "q": "A Level-1 router reaches other areas through a default route. Is there one?",
-      "cmd": "`show ip route 0.0.0.0/0`",
-      "field": "`Routing entry for 0.0.0.0/0`, `Known via \"isis\"`",
+      "cmd": "`show ip route 0.0.0.0/0`; if there is none, `show isis database` and `show isis topology`",
+      "field": "`Routing entry for 0.0.0.0/0`, `Known via \"isis\"`; if there is none, `ATT/P/OL` of the L1/L2 routers' Level-1 LSPs, and whether those routers are in the topology",
       "answers": [
         { "a": "Yes: the default is there", "next": "route.follow" },
-        { "a": "No default route", "next": "route.att-default" }
+        { "a": "No default route, and an L1/L2 router that is in show isis topology has ATT = 1 (`1/0/0`) in its Level-1 LSP", "next": "route.att-default" },
+        { "a": "No default route, and no L1/L2 router in show isis topology has ATT = 1", "end": "No exit is attached, or none is reachable. An L1/L2 router sets ATT only while it reaches another area at Level 2, so check the L1/L2 routers' Level-2 adjacencies and Level-2 database. If an ATT router is in the database but not in the topology, walk this tree toward it first (route.lsp, then route.topology). None of this guide's rungs plants that.", "see": ["b6-levels"] }
       ]
     },
     {
       "id": "route.att-default",
       "fault": "No default route although an exit sets ATT: the Level-1 router ignores the ATT bit",
-      "why": "A Level-1 router computes 0.0.0.0/0 toward the nearest Level-1 LSP with the ATT bit set (chapter 6); nobody advertises the default. If an L1/L2 router's Level-1 LSP shows ATT = 1 and the Level-1 router still has no default, the receiver is ignoring the bit (in FRR, attached-bit receive ignore).",
-      "note": "If ATT = 0 on every L1/L2 router instead, no exit is attached. An L1/L2 router sets ATT only while it reaches another area at Level 2, so check its Level-2 adjacencies and Level-2 database.",
+      "why": "A Level-1 router computes 0.0.0.0/0 toward the nearest reachable Level-1 LSP with the ATT bit set (chapter 6); nobody advertises the default. You reached this leaf because a reachable L1/L2 router's Level-1 LSP shows ATT = 1 and the Level-1 router still has no default: the receiver is ignoring the bit (in FRR, attached-bit receive ignore).",
       "see": "b6-levels",
       "cmd": "`show isis database` on the Level-1 router",
-      "field": "`ATT/P/OL` of the L1/L2 routers' Level-1 LSPs: `1/0/0`",
+      "field": "`ATT/P/OL` = `1/0/0` on a reachable L1/L2 router's Level-1 LSP; `attached-bit receive ignore` in the Level-1 router's config",
       "rung": "r7-att"
     },
     {
@@ -3727,7 +3819,7 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
       "answers": [
         { "a": "Yes: the originator is in the topology", "next": "route.tlv" },
         { "a": "No, and an LSP on the path shows OL = 1", "next": "route.overload" },
-        { "a": "No, and no LSP on the path has OL set", "end": "SPF uses a link only if both ends list each other (the two-way check). Compare the two ends' IS Reachability entries for each link toward the originator: one missing direction removes the link. With multi-topology, also check that both ends run the same topologies (MT Router Info). None of this guide's rungs plants that.", "see": ["b5-spf", "b7-dual-stack"] }
+        { "a": "No, and no LSP on the path has OL set", "end": "By the standard, SPF uses a link only if both ends list each other (the two-way check); implementations differ in how strictly they apply it (R6 shows FRR accepting a narrow back-link). Compare the two ends' IS Reachability entries for each link toward the originator: a missing direction is the usual cause. With multi-topology, also check that both ends run the same topologies (MT Router Info). None of this guide's rungs plants that.", "see": ["b5-spf", "b7-dual-stack"] }
       ]
     },
     {
@@ -3754,7 +3846,7 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
       "fault": "Metric-style mismatch",
       "why": "The originator advertises its IPv4 prefixes only in narrow IP Reachability (TLV 128) and this router reads only wide Extended IP Reachability (TLV 135), so those prefixes never become routes. During a migration, metric-style transition sends both until every router reads wide.",
       "cmd": "`show isis database detail <LSP ID>`; the `metric-style` line of each router's config",
-      "field": "`IP Reachability` and `IS Reachability` (narrow) where the rest send `Extended …` (wide); `metric-style narrow`",
+      "field": "`IP Reachability` (narrow prefix TLV 128) where the rest send `Extended IP Reachability` (wide, TLV 135); `metric-style narrow`",
       "rung": "r6-metric-style"
     }
   ]
@@ -3782,7 +3874,7 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
       <tr><td><code>IPv6 Address(es)</code> / <code>Global IPv6 Address(es)</code></td><td>Its link-local (the IPv6 next hop) and global addresses</td><td>TLV 232 / TLV 233</td><td>(chapter 2, 7)</td></tr>
       <tr><td><code>Circuit type</code></td><td>Level of the adjacency</td><td>Local level config and the neighbor's IIH circuit type</td><td>(chapter 2)</td></tr>
       <tr><td><code>Adjacency flaps</code></td><td>How often the adjacency went down</td><td>FRR's counter; no PDU field</td><td>—</td></tr>
-      <tr><td><code>IPv4/IPv6 Adjacency-SID</code></td><td>The labels this router allocated for the adjacency</td><td>Local; advertised as sub-TLV 31 / 32 of TLV 22</td><td>(chapter 8)</td></tr>
+      <tr><td><code>IPv4/IPv6 Adjacency-SID</code></td><td>The labels this router allocated for the adjacency</td><td>Local; advertised as sub-TLV 31 (point-to-point) or 32 (LAN) of TLV 22, for either family; the F-flag marks the IPv6 one</td><td>(chapter 8)</td></tr>
     </table>
   </div>
 
@@ -3842,7 +3934,7 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
       <tr><td><code>Hostname</code></td><td>TLV 137, Dynamic Hostname</td><td>4</td><td><code>route.dup-sysid</code></td></tr>
       <tr><td><code>TE Router ID</code></td><td>TLV 134</td><td><a onclick="go('b8-sr-mpls')">8</a></td><td>—</td></tr>
       <tr><td><code>IPv4 Interface Address</code></td><td>TLV 132</td><td>8</td><td>—</td></tr>
-      <tr><td><code>Router Capability</code> and its indented lines</td><td>TLV 242 with sub-TLVs 2, 19, 22, 25, 26 (see <a onclick="go('ref-tlv')">TLV Table</a>)</td><td>8, <a onclick="go('b9-srv6')">9</a></td><td>—</td></tr>
+      <tr><td><code>Router Capability</code> and its indented lines</td><td>TLV 242 with sub-TLVs 2, 19, 22, 23, 25, 26 (see <a onclick="go('ref-tlv')">TLV Table</a>)</td><td>8, <a onclick="go('b9-srv6')">9</a></td><td>—</td></tr>
       <tr><td><code>IS Reachability</code></td><td>TLV 2, narrow</td><td><a onclick="go('r6-metric-style')">R6</a></td><td><code>route.metric-style</code></td></tr>
       <tr><td><code>Extended Reachability</code></td><td>TLV 22, wide: neighbor ID + metric</td><td>4, <a onclick="go('b5-spf')">5</a></td><td>—</td></tr>
       <tr><td><code>Local</code> / <code>Remote Interface IP Address(es)</code></td><td>Sub-TLVs 6 / 8 of TLV 22 (IPv4), 12 / 13 (IPv6)</td><td>8</td><td>—</td></tr>
@@ -3992,7 +4084,7 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
     <ul>
       <li><strong>Docker on an x86-64 Linux host.</strong> No <code>sudo</code>: the user only needs to be able to run containers.</li>
       <li><strong>The image</strong>, built from the pinned FRR 10.7.1 image plus <code>tcpdump</code> and <code>tshark</code>. The Dockerfile copies nothing in, so it needs no build context: <code>docker build -t isis-lab - &lt; Dockerfile</code>.</li>
-      <li><strong>Two capabilities</strong>, and nothing else from the host. They act only on namespaces the container creates.</li>
+      <li><strong>Two capabilities</strong>, and nothing else from the host. The kit uses them only on namespaces it creates. <code>SYS_ADMIN</code> is still a broad capability, so keep Docker's default seccomp and AppArmor profiles (the kit changes neither) and grant it only to this image.</li>
     </ul>
     <p>Start a shell in it, from <code>labs/isis/</code>:</p>
     <pre class="term"><code>docker run -it --rm --hostname isis-lab --cap-add NET_ADMIN --cap-add SYS_ADMIN \
@@ -4012,11 +4104,12 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
     <h2>Control plane only, and why</h2>
     <p>A default container mounts <code>/proc/sys</code> read-only, and the kit adds no option that changes that. Every kernel setting the data plane would need stays at its default:</p>
     <ul>
-      <li><strong>MPLS:</strong> <code>net.mpls.platform_labels</code> is 0, so the kernel accepts no incoming label. FRR computes and shows its label table, but the kernel's is empty, and a route that pushes a label sends a packet the next router drops (<a onclick="go('b8-sr-mpls')">chapter 8</a>, Deep dive).</li>
+      <li><strong>MPLS:</strong> <code>net.mpls.platform_labels</code> is 0, so the kernel accepts no incoming label. FRR computes and shows its label table, but the kernel's is empty, and a destination reached through a label push is not delivered (<a onclick="go('b8-sr-mpls')">chapter 8</a>'s Deep dive captures both).</li>
       <li><strong>IPv6 transit</strong> forwarding is off, so IPv6 captures are control plane (<a onclick="go('b7-dual-stack')">chapter 7</a>).</li>
       <li><strong>SRv6</strong> endpoint behaviors need sysctls too, so the SIDs of <a onclick="go('b9-srv6')">chapter 9</a> are advertised but not forwarded.</li>
     </ul>
-    <p>IPv4 forwarding works, which is what Part II's traceroutes use: each router namespace inherits IPv4 forwarding from the container's settings, which the kit cannot change either, since <code>/proc/sys</code> is read-only; the captures' traceroutes show it on. Adjacencies, flooding, SPF and every IS-IS table are fully real.</p>
+    <p>IPv4 forwarding works, which is what Part II's traceroutes use. A new network namespace copies its IPv4 settings from the host's initial namespace, not from the namespace that created it, while its IPv6 settings start at their defaults. Docker hosts normally run with <code>net.ipv4.ip_forward=1</code>, and the captures' traceroutes show forwarding on. Adjacencies, flooding, SPF and every IS-IS table are fully real.</p>
+    <div class="info orange"><strong>Caveat:</strong> on a host with <code>net.ipv4.ip_forward=0</code>, every router namespace starts with forwarding off, and Part II's traceroutes stop at the first router, marked as unreachable (<code>!H</code> or <code>!N</code>), even when IS-IS is healthy. Check <code>sysctl net.ipv4.ip_forward</code> on the host.</div>
   </div>
 
   <div class="card">
@@ -4066,15 +4159,17 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
     <p><code>remote.sh</code> runs on your workstation and drives a remote x86-64 Linux host with Docker over SSH. The host comes only from the environment; it is never written to a file:</p>
     <pre class="term"><code>LAB_HOST=user@host ./remote.sh                 # every capture
 LAB_HOST=user@host ./remote.sh r1.before.nbr   # one capture
-CAP_TIMEOUT=600 LAB_HOST=user@host ./remote.sh # a longer per-capture timeout</code></pre>
+CAP_TIMEOUT=600 LAB_HOST=user@host ./remote.sh # a longer per-capture timeout
+RUN_TIMEOUT=3600 LAB_HOST=user@host ./remote.sh # cap the build and the whole run (default 10800 s)</code></pre>
     <ol>
       <li>rsync the kit to <code>~/isis-lab/</code> on the host;</li>
-      <li>build the <code>isis-lab</code> image there;</li>
-      <li>run <code>run-capture.sh</code> and <code>check.sh</code> in a container with the flags above;</li>
-      <li>hand the files back to the host user (the container writes as root);</li>
+      <li>build the <code>isis-lab</code> image there, under <code>RUN_TIMEOUT</code>;</li>
+      <li>run <code>run-capture.sh</code> and <code>check.sh</code> in a container named <code>isis-lab-&lt;user&gt;-&lt;pid&gt;</code>, with the flags above, the whole run under <code>RUN_TIMEOUT</code>;</li>
+      <li>remove that container and hand the files back to the host user (the container writes as root). This step also runs when <code>remote.sh</code> stops early (Ctrl-C, TERM or an error), so an interrupted run leaves no container and no root-owned files behind;</li>
       <li>rsync <code>captures/</code> back;</li>
       <li>run the repository's leak gate over every capture, locally.</li>
     </ol>
+    <p>Left on the host on purpose: <code>~/isis-lab/</code> (the kit copy and its captures) and the <code>isis-lab</code> image, so the next build is cached. The image tag is generic; on a shared host, check that no one else uses it. To remove both: <code>ssh user@host 'rm -rf ~/isis-lab; docker rmi isis-lab'</code>.</p>
   </div>
 
   <div class="card">
@@ -4083,8 +4178,8 @@ CAP_TIMEOUT=600 LAB_HOST=user@host ./remote.sh # a longer per-capture timeout</c
       <tr><th>Rule</th><th>Why</th></tr>
       <tr><td>Container only: every link, bridge and namespace lives inside it</td><td>Nothing appears in the host's network; other users see one container</td></tr>
       <tr><td>No <code>sudo</code>, no host sysctls, no <code>--privileged</code></td><td>Host settings are global; the lab works around read-only <code>/proc/sys</code> instead</td></tr>
-      <tr><td>Every run under a <code>timeout</code></td><td>A hung lab cannot hold the host</td></tr>
-      <tr><td><code>--rm</code>; no named volumes or networks</td><td>Nothing is left behind when a run ends or fails</td></tr>
+      <tr><td>Each capture under <code>CAP_TIMEOUT</code>; the build and the whole remote run under <code>RUN_TIMEOUT</code></td><td>A hung lab cannot hold the host</td></tr>
+      <tr><td><code>--rm</code>, a named capture container removed on any exit; no named volumes or networks</td><td>No container, volume or network outlives a run; only <code>~/isis-lab/</code> and the image stay</td></tr>
       <tr><td>Fixed <code>--hostname</code>, documentation addresses only</td><td>Captures carry no trace of the machine or a real network</td></tr>
     </table>
   </div>
@@ -4422,6 +4517,7 @@ for id in ${ids[@]+&quot;${ids[@]}&quot;}; do
   while IFS=$&#39;\t&#39; read -r eid re; do
     [ &quot;$eid&quot; = &quot;$id&quot; ] || continue
     n=$((n + 1))
+    [ -n &quot;$re&quot; ] || { echo &quot;FAIL $id: empty regex in $TSV&quot;; miss=1; continue; }
     printf &#39;%s\n&#39; &quot;$body&quot; | grep -Eq -- &quot;$re&quot; || { echo &quot;FAIL $id: missing /$re/&quot;; miss=1; }
   done &lt; &lt;(exp)
   if [ $n -eq 0 ]; then echo &quot;FAIL $id: no expectations in $TSV&quot;; miss=1; fi
@@ -4433,42 +4529,61 @@ exit $rc
 # remote.sh — run lab captures on a remote x86-64 Linux Docker host. Runs on your workstation.
 # usage: LAB_HOST=user@host ./remote.sh [capture-id ...]   (no ids = every row of captures.tsv)
 #        CAP_TIMEOUT=&lt;s&gt; raises run-capture.sh&#39;s per-capture timeout (default 300 s)
+#        RUN_TIMEOUT=&lt;s&gt; caps the image build and the whole capture run, each (default 10800 s)
 #
 # Capture run, in order:
 #   1. rsync this directory to ~/isis-lab/ on the host
 #   2. docker build -t isis-lab (the Dockerfile copies nothing, so no build context is sent)
-#   3. run-capture.sh &lt;ids&gt; &amp;&amp; check.sh &lt;ids&gt; in the container
-#   4. chown /lab back to the host user (uid/gid expanded by the host&#39;s shell)
+#   3. run-capture.sh &lt;ids&gt; &amp;&amp; check.sh &lt;ids&gt; in a container named isis-lab-&lt;user&gt;-&lt;pid&gt;
+#   4. remove that container and chown /lab back to the host user (uid/gid expanded by the host&#39;s shell)
 #   5. rsync captures/ back
 #   6. leak-gate.sh over every capture, here (the container has no repo, git or term list)
+# Step 4 also runs on any early exit (Ctrl-C, TERM, an error), so an interrupted run leaves no
+# container behind and no root-owned files that would break the next rsync.
+# Left on the host afterwards, on purpose: ~/isis-lab/ (the kit copy and its captures) and the
+# isis-lab image (so the next build is cached). Remove both with: ssh host &#39;rm -rf ~/isis-lab; docker rmi isis-lab&#39;
 # Only the host&#39;s sudo-free Docker is used; nothing on the host is reconfigured. NET_ADMIN and
 # SYS_ADMIN (see README.md) let lab.sh build the router namespaces inside the container.
 set -euo pipefail
 : &quot;${LAB_HOST:?set LAB_HOST=user@host}&quot;
+[[ $LAB_HOST =~ ^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$ ]] || { echo &quot;remote.sh: LAB_HOST must look like user@host&quot; &gt;&amp;2; exit 2; }
 cd &quot;$(dirname &quot;$0&quot;)&quot;
 
 SSH=(ssh -o BatchMode=yes)
 RSH=&quot;ssh -o BatchMode=yes&quot;
 RDIR=isis-lab
+RUN_TIMEOUT=${RUN_TIMEOUT:-10800}
+NAME=&quot;isis-lab-$(id -un | tr -cd &#39;A-Za-z0-9_.-&#39;)-$$&quot;
 # Expanded by the host&#39;s shell after &quot;cd isis-lab&quot;, so $PWD is the host&#39;s lab copy.
-BASE=&#39;--rm --hostname isis-lab --cap-add NET_ADMIN --cap-add SYS_ADMIN -v &quot;$PWD&quot;:/lab -w /lab&#39;
-
-up()    { rsync -az --delete -e &quot;$RSH&quot; ./ &quot;$LAB_HOST:$RDIR/&quot;; }
-build() { &quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &quot;cd $RDIR &amp;&amp; docker build -q -t isis-lab - &lt; Dockerfile&quot;; }
+BASE=&quot;--rm --name $NAME --hostname isis-lab --cap-add NET_ADMIN --cap-add SYS_ADMIN -v \&quot;\$PWD\&quot;:/lab -w /lab&quot;
 
 for id in &quot;$@&quot;; do
   [[ $id =~ ^[A-Za-z0-9._-]+$ ]] || { echo &quot;remote.sh: bad capture id: $id&quot; &gt;&amp;2; exit 2; }
 done
 ids=&quot;$*&quot;
-if [ -n &quot;${CAP_TIMEOUT:-}&quot; ]; then
-  [[ $CAP_TIMEOUT =~ ^[1-9][0-9]*$ ]] || { echo &quot;remote.sh: CAP_TIMEOUT must be a positive integer (seconds), got: $CAP_TIMEOUT&quot; &gt;&amp;2; exit 2; }
-fi
+for v in CAP_TIMEOUT RUN_TIMEOUT; do
+  [ -z &quot;${!v:-}&quot; ] || [[ ${!v} =~ ^[1-9][0-9]*$ ]] || { echo &quot;remote.sh: $v must be a positive integer (seconds), got: ${!v}&quot; &gt;&amp;2; exit 2; }
+done
+
+up()    { rsync -az --delete -e &quot;$RSH&quot; ./ &quot;$LAB_HOST:$RDIR/&quot;; }
+build() { &quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &quot;cd $RDIR &amp;&amp; timeout $RUN_TIMEOUT docker build -q -t isis-lab - &lt; Dockerfile&quot;; }
+
+# Remove the capture container (if still there) and give the files back to the host user.
+cleaned=0
+cleanup() {
+  [ $cleaned -eq 0 ] || return 0
+  cleaned=1
+  &quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &quot;docker rm -f $NAME &gt;/dev/null 2&gt;&amp;1; cd $RDIR 2&gt;/dev/null &amp;&amp; docker image inspect isis-lab &gt;/dev/null 2&gt;&amp;1 &amp;&amp; timeout 300 docker run --rm -v \&quot;\$PWD\&quot;:/lab isis-lab chown -R \&quot;\$(id -u):\$(id -g)\&quot; /lab&quot; || true
+}
+trap cleanup EXIT
+trap &#39;exit 130&#39; INT
+trap &#39;exit 143&#39; TERM
 
 up; build
 set +e
-&quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &quot;cd $RDIR &amp;&amp; docker run $BASE ${CAP_TIMEOUT:+-e CAP_TIMEOUT=$CAP_TIMEOUT} isis-lab bash -c &#39;./run-capture.sh $ids &amp;&amp; ./check.sh $ids&#39;&quot;
+&quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &quot;cd $RDIR &amp;&amp; timeout -k 30 $RUN_TIMEOUT docker run $BASE ${CAP_TIMEOUT:+-e CAP_TIMEOUT=$CAP_TIMEOUT} isis-lab bash -c &#39;./run-capture.sh $ids &amp;&amp; ./check.sh $ids&#39;&quot;
 run_rc=$?
-&quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &#39;cd isis-lab &amp;&amp; docker run --rm -v &quot;$PWD&quot;:/lab isis-lab chown -R &quot;$(id -u):$(id -g)&quot; /lab&#39;
+cleanup
 set -e
 mkdir -p captures
 rsync -az -e &quot;$RSH&quot; &quot;$LAB_HOST:$RDIR/captures/&quot; captures/

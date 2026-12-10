@@ -25,6 +25,7 @@ for id in ${ids[@]+"${ids[@]}"}; do
   while IFS=$'\t' read -r eid re; do
     [ "$eid" = "$id" ] || continue
     n=$((n + 1))
+    [ -n "$re" ] || { echo "FAIL $id: empty regex in $TSV"; miss=1; continue; }
     printf '%s\n' "$body" | grep -Eq -- "$re" || { echo "FAIL $id: missing /$re/"; miss=1; }
   done < <(exp)
   if [ $n -eq 0 ]; then echo "FAIL $id: no expectations in $TSV"; miss=1; fi

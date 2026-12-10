@@ -4,13 +4,13 @@
 # src configs/r7.conf 2ab0c737a0c348e4922a0b4af0f1f0a639f1e1a5ff6d966e471f4b565071a492
 # src faults/r1-mtu.sh fa8e74ebdfe70cedf0b35368e578b00442f32c46fdc3b2240c01e90789e17b4a
 # src faults/r1-mtu.fix.sh a1f56193c3139b11e1f068f57cf29ccebdb79468c27d78875b52c0ea78774b00
-# cmd ./lab.sh up r1 r7 && ./lab.sh wait-converged && faults/r1-mtu.sh && sleep 35; ./lab.sh vtysh r7 'clear isis neighbor' >/dev/null; sleep 5; faults/r1-mtu.fix.sh && ./lab.sh wait-converged 60; echo "wait-converged rc=$?"; for r in r1 r7; do echo "--- $r ---"; ./lab.sh vtysh $r 'show isis neighbor'; done
+# cmd ./lab.sh up r1 r7 && ./lab.sh wait-converged && faults/r1-mtu.sh && sleep 35; ./lab.sh vtysh r7 'clear isis neighbor r1' >/dev/null; sleep 5; faults/r1-mtu.fix.sh && ./lab.sh wait-converged 60; echo "wait-converged rc=$?"; for r in r1 r7; do echo "--- $r ---"; ./lab.sh vtysh $r 'show isis neighbor'; done
 wait-converged rc=0
 --- r1 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r7                  r1-e0       1  Up            30       2020.2020.2020
+ r7                  r1-e0       1  Up            28       2020.2020.2020
 --- r7 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r1                  r7-e0       1  Up            30       2020.2020.2020
+ r1                  r7-e0       1  Up            28       2020.2020.2020

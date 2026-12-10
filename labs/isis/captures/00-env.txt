@@ -1,7 +1,6 @@
 # src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
 # src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
 # src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
-# cmd ./lab.sh up r1 >/dev/null && ./lab.sh vtysh r1 'show version' | head -1; tshark --version | head -1; uname -r
-FRRouting 10.7.1_git (isis-lab) on Linux(6.1.0-40-amd64).
+# cmd ./lab.sh up r1 >/dev/null && ./lab.sh vtysh r1 'show version' | head -1 | sed -E 's/Linux\(([0-9]+\.[0-9]+)[^)]*\)/Linux(\1)/'; tshark --version | head -1
+FRRouting 10.7.1_git (isis-lab) on Linux(6.1).
 TShark (Wireshark) 4.4.7 (Git commit e8a60fa2ff17).
-6.1.0-40-amd64

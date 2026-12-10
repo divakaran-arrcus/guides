@@ -11,11 +11,11 @@
 # src faults/r4-circuit.sh 875eae551f1ca3699ed9e165688ea7370efff27c7c97725f46da7f273b776e4d
 # src faults/r6-metric-style.sh 2c2bf91281646962b28a2511d3e4850cac08074f7a83991dd99cdb52d93aa365
 # src faults/r8-overload.sh dd967fedadf0db4993ad1e09efe9d9f99c2c5188d9ffcbf6deea8a1b57ffc53b
-# cmd ./lab.sh up && ./lab.sh wait-converged && faults/r9-boss.sh && sleep 35; echo '--- r1: show ip route 203.0.113.4 ---'; ./lab.sh vtysh r1 'show ip route 203.0.113.4'; echo "r3_routes_to_203.0.113.4/32=$(./lab.sh vtysh r3 'show ip route 203.0.113.4/32' | grep -c 'Routing entry')"; echo '--- r3: show isis database, level 2 ---'; ./lab.sh vtysh r3 'show isis database' | awk '/Level-2/{p=1} p'
+# cmd ./lab.sh up && ./lab.sh wait-converged && faults/r9-boss.sh && sleep 35; echo '--- r1: show ip route 203.0.113.4 ---'; ./lab.sh vtysh r1 'show ip route 203.0.113.4'; echo "r3_routes_to_203.0.113.4/32=$(./lab.sh vtysh r3 'show ip route 203.0.113.4/32' | grep -c 'Routing entry')"; echo '--- r3: show isis database, level 2 ---'; ./lab.sh vtysh r3 'show isis database' | awk '/Level-2/{p=1} p'; echo '--- r3: show isis neighbor ---'; ./lab.sh vtysh r3 'show isis neighbor'; echo '--- r3: show isis topology level-2 ---'; ./lab.sh vtysh r3 'show isis topology level-2' | awk '/speak IPv6/{exit} 1'; echo "r4_in_l2_topology=$(./lab.sh vtysh r3 'show isis topology level-2' | grep -c '^ r4 ')"
 --- r1: show ip route 203.0.113.4 ---
 Routing entry for 0.0.0.0/0
   Known via "isis", distance 115, metric 10, best
-  Last update 00:00:44 ago
+  Last update 00:00:41 ago
   Flags: Selected 
   Status: Installed 
   * 198.51.100.3, via r1-e1, weight 1
@@ -24,9 +24,31 @@ r3_routes_to_203.0.113.4/32=0
 --- r3: show isis database, level 2 ---
 IS-IS Level-2 link-state database:
 LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
-r3.00-00             *    351   0x00000007  0x35f8    1147    0/0/0
-r4.00-00                  466   0x00000006  0x88ef    1127    0/0/0
-r6.00-00                  443   0x00000004  0x7d3a    1122    0/0/1
-r7.00-00                  281   0x00000005  0x73d1    1121    0/0/0
+r3.00-00             *    351   0x00000008  0xb676    1139    0/0/0
+r4.00-00                  466   0x00000006  0x88ef    1113    0/0/0
+r6.00-00                  443   0x00000004  0x7d3a    1142    0/0/1
+r7.00-00                  281   0x00000005  0x73d1    1147    0/0/0
     4 LSPs
 
+--- r3: show isis neighbor ---
+Area LAB:
+ System Id           Interface   L  State         Holdtime SNPA
+ r1                  r3-e1       1  Up            30       0200.0000.0101
+ r2                  r3-e1       1  Up            28       0200.0000.0201
+ r6                  r3-e0       2  Up            28       2020.2020.2020
+--- r3: show isis topology level-2 ---
+Area LAB:
+IS-IS paths to level-2 routers that speak IP
+ Vertex           Type         Metric  Next-Hop  Interface  Parent  
+ -------------------------------------------------------------------
+ r3                                                                 
+ 203.0.113.3/32   IP internal  0                            r3(4)   
+ 198.51.100.0/24  IP internal  0                            r3(4)   
+ 192.0.2.4/31     IP internal  0                            r3(4)   
+ r6               TE-IS        10      r6        r3-e0      r3(4)   
+ 203.0.113.6/32   IP TE        20      r6        r3-e0      r6(4)   
+ 192.0.2.4/31     IP TE        20      r6        r3-e0      r6(4)   
+ 192.0.2.6/31     IP TE        20      r6        r3-e0      r6(4)   
+
+
+r4_in_l2_topology=0

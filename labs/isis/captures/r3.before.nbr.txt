@@ -4,7 +4,7 @@
 # src configs/r7.conf 2ab0c737a0c348e4922a0b4af0f1f0a639f1e1a5ff6d966e471f4b565071a492
 # src faults/r3-auth.base.sh a5197af846150d9e0a0fd43719966da259185575a497baf5fb65c2499d3a0d65
 # src faults/r3-auth.sh d80db442046b25f0b9568f80444598a0644ca6c567e6bb32ffe1c76a0ab8b59a
-# cmd ./lab.sh up r1 r7 && faults/r3-auth.base.sh && ./lab.sh wait-converged && faults/r3-auth.sh && sleep 35; for r in r1 r7; do echo "--- $r ---"; ./lab.sh vtysh $r 'show isis neighbor'; done; echo "r7_on_r1=$(./lab.sh vtysh r1 'show isis neighbor' | grep -c '^ *r7 ')"; echo "r1_on_r7=$(./lab.sh vtysh r7 'show isis neighbor' | grep -c '^ *r1 ')"
+# cmd ./lab.sh up r1 r7 && faults/r3-auth.base.sh && ./lab.sh wait-converged && faults/r3-auth.sh && sleep 35; for r in r1 r7; do echo "--- $r ---"; ./lab.sh vtysh $r 'show isis neighbor'; done; echo "r7_on_r1=$(./lab.sh vtysh r1 'show isis neighbor' | grep -c '^ *r7 ')"; echo "r1_on_r7=$(./lab.sh vtysh r7 'show isis neighbor' | grep -c '^ *r1 ')"; for r in r1 r7; do echo "--- $r: show isis interface $r-e0 / show isis summary ---"; ./lab.sh vtysh $r "show isis interface $r-e0" | grep -E 'Interface:|Type:'; ./lab.sh vtysh $r 'show isis summary' | grep -E 'Net:'; done
 --- r1 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
@@ -13,3 +13,11 @@ Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
 r7_on_r1=0
 r1_on_r7=0
+--- r1: show isis interface r1-e0 / show isis summary ---
+  Interface: r1-e0, State: Up, Active, Circuit Id: 0x0
+    Type: p2p, Level: L1
+  Net: 49.0001.0000.0000.0001.00
+--- r7: show isis interface r7-e0 / show isis summary ---
+  Interface: r7-e0, State: Up, Active, Circuit Id: 0x0
+    Type: p2p, Level: L1L2
+  Net: 49.0001.0000.0000.0007.00

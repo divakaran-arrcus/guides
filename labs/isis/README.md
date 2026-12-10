@@ -8,8 +8,9 @@ Linux x86-64 inside the `isis-lab` container. The kit covers the control plane o
 
 - Docker on an x86-64 Linux host. No sudo: the user only needs to run containers.
 - The `isis-lab` image: the pinned FRR 10.7.1 image plus `tcpdump` and `tshark`.
-- Two capabilities, `NET_ADMIN` and `SYS_ADMIN`, and nothing else from the host. They act only on
-  namespaces the container creates. Not used: `--privileged`, `--sysctl`, AppArmor or seccomp
+- Two capabilities, `NET_ADMIN` and `SYS_ADMIN`, and nothing else from the host. The kit uses them
+  only on namespaces it creates. `SYS_ADMIN` is still a broad capability, so keep Docker's default
+  seccomp and AppArmor profiles (the kit changes neither) and grant it only to this image. Not used: `--privileged`, `--sysctl`, AppArmor or seccomp
   options, the host network, named volumes or networks.
 
 ## Build the image
@@ -47,8 +48,10 @@ every kernel setting the data plane needs stays at its default:
 - **IPv6 transit forwarding** is off, so IPv6 captures are control plane.
 - **SRv6 endpoint behaviors** need sysctls too, so the SIDs are advertised but not forwarded.
 
-IPv4 forwarding is on in the router namespaces (inherited from the container), which is what the
-traceroutes use. Adjacencies, flooding, SPF and every IS-IS table are fully real.
+IPv4 forwarding is on in the router namespaces, which is what the traceroutes use. A new network
+namespace copies its IPv4 settings from the host's initial namespace (not from the namespace that
+created it), and Docker hosts normally run with `net.ipv4.ip_forward=1`; IPv6 settings start at
+their defaults. Adjacencies, flooding, SPF and every IS-IS table are fully real.
 
 ## Quick start
 
@@ -143,13 +146,21 @@ host comes only from the environment; it is never written to a file.
 LAB_HOST=user@host ./remote.sh                 # every capture
 LAB_HOST=user@host ./remote.sh r1.before.nbr   # one capture
 CAP_TIMEOUT=600 LAB_HOST=user@host ./remote.sh # a longer per-capture timeout
+RUN_TIMEOUT=3600 LAB_HOST=user@host ./remote.sh # cap the build and the whole run (default 10800 s)
 ```
 
 It syncs this directory to `~/isis-lab/`, builds the image, runs `run-capture.sh` and `check.sh` in
-a container with the flags above, hands the files back to the host user (the container writes as
-root), syncs `captures/` back and runs the repository's leak gate over them. Without a leak-term
+a container named `isis-lab-<user>-<pid>` with the flags above (build and run each under
+`RUN_TIMEOUT`), removes that container and hands the files back to the host user (the container
+writes as root), syncs `captures/` back and runs the repository's leak gate over them. Without a leak-term
 list (`$(git rev-parse --git-common-dir)/info/leak-terms` or `$LEAK_TERMS`) the gate exits 2 and
 `remote.sh` fails, by design.
+
+The container removal and the ownership fix also run when `remote.sh` stops early (Ctrl-C, TERM or
+an error), so an interrupted run leaves no container and no root-owned files behind. Left on the
+host on purpose: `~/isis-lab/` (the kit copy and its captures) and the `isis-lab` image, so the next
+build is cached. The image tag is generic; on a shared host, check that no one else uses it. To
+remove both: `ssh user@host 'rm -rf ~/isis-lab; docker rmi isis-lab'`.
 
 ## Shared hosts: the rules this kit follows
 
@@ -157,13 +168,16 @@ list (`$(git rev-parse --git-common-dir)/info/leak-terms` or `$LEAK_TERMS`) the 
 |---|---|
 | Container only: every link, bridge and namespace lives inside it | Nothing appears in the host's network; other users see one container |
 | No `sudo`, no host sysctls, no `--privileged` | Host settings are global; the lab works around read-only `/proc/sys` instead |
-| Every run under a `timeout` | A hung lab cannot hold the host |
-| `--rm`; no named volumes or networks | Nothing is left behind when a run ends or fails |
+| Each capture under `CAP_TIMEOUT`; the build and the whole remote run under `RUN_TIMEOUT` | A hung lab cannot hold the host |
+| `--rm`, a named capture container removed on any exit; no named volumes or networks | No container, volume or network outlives a run; only `~/isis-lab/` and the image stay |
 | Fixed `--hostname`, documentation addresses only | Captures carry no trace of the machine or a real network |
 
 ## Caveats
 
 - **x86-64 Linux only.**
+- **IPv4 forwarding comes from the host.** On a host with `net.ipv4.ip_forward=0`, every router
+  namespace starts with forwarding off, and the traceroutes stop at the first router, marked as
+  unreachable (`!H` or `!N`), even when IS-IS is healthy. Check `sysctl net.ipv4.ip_forward` on the host.
 - **Files made by the container are root-owned on a Linux host.** `remote.sh` fixes that; by hand:
   `docker run --rm -v "$PWD":/lab isis-lab chown -R "$(id -u):$(id -g)" /lab`
 
