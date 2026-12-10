@@ -548,6 +548,42 @@
     .fsm-t td::before { content: attr(data-label) ': '; font-family: 'DM Sans', sans-serif; font-weight: 600; color: var(--text-dim); }
     .fsm-t td:last-child::before { content: none; }
   }
+  /* Triage trees (ref-triage): one question at a time from the tree-adj / tree-route JSON, answer trail, leaf -> rung. */
+  .tree { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 14px 0; }
+  .tree-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .tree-ctl { display: inline-flex; gap: 6px; margin-left: auto; }
+  .tree-ctl button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+  .tree-ctl button:hover:not(:disabled) { border-color: var(--accent); }
+  .tree-ctl button:disabled { color: var(--text-muted); cursor: default; }
+  .tree button:focus-visible, .tree a:focus-visible, .tree-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tree-trail { flex: 1 1 260px; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 12px; color: var(--text-dim); }
+  .tree-trail li { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; overflow-wrap: anywhere; }
+  .tree-trail li::after { content: ' →'; color: var(--text-muted); }
+  .tree-trail li.tree-none { border-style: dashed; color: var(--text-muted); }
+  .tree-trail li.tree-none::after { content: none; }
+  .tree-trail code, .tree-card .tree-id { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--cyan); }
+  .tree-card { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--blue); border-radius: 0 8px 8px 0; padding: 12px 14px; }
+  .tree-card.leaf { border-left-color: var(--orange); }
+  .tree-card.end { border-left-color: var(--text-muted); }
+  .tree-card.jump { border-left-color: var(--purple); }
+  .tree-kind { font-size: 11.5px; font-weight: 600; color: var(--text-dim); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+  .tree-kind .tree-id { text-transform: none; letter-spacing: 0; }
+  .tree-q { font-size: 14px; line-height: 1.6; color: var(--text); margin: 0 0 10px; }
+  .tree-fault { font-size: 15px; font-weight: 700; color: var(--text); margin: 0 0 8px; }
+  .tree-p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .tree-rr { display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; font-size: 13px; line-height: 1.5; margin: 0 0 12px; }
+  .tree-rr dt { font-weight: 600; color: var(--text-dim); }
+  .tree-rr dd { margin: 0; overflow-wrap: anywhere; }
+  .tree-ans { display: grid; gap: 8px; }
+  .tree-ans button, .tree-go { font: inherit; font-size: 13px; text-align: left; padding: 8px 12px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); cursor: pointer; line-height: 1.45; }
+  .tree-ans button:hover, .tree-go:hover { border-color: var(--accent); }
+  .tree-go { display: inline-block; font-weight: 600; text-decoration: none; border-color: var(--accent); }
+  .tree-card code { font-size: 12px; }
+  @media (max-width: 600px) {
+    .tree { padding: 12px; }
+    .tree-rr { grid-template-columns: 1fr; }
+    .tree-rr dd { margin-bottom: 4px; }
+  }
 </style>
 </head>
 <body>
@@ -3515,32 +3551,1035 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
 <!--PART:ref-->
 <section id="ref-triage" class="section">
   <h1>Triage Trees</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">The two trees of <a onclick="go('t0-method')">the method</a>, one question at a time. Each question names the show command to run and the field to read; each leaf names the fault and the rung that breaks it on purpose.</p>
+
+  <div class="card">
+    <h2>How to use them</h2>
+    <ul>
+      <li><strong>Pick the tree by symptom.</strong> A neighbor missing or stuck: <em>adjacency stuck</em>. Everything adjacent but a prefix unreachable: <em>route missing</em>. The route tree sends you to the adjacency tree when an LSP never arrived.</li>
+      <li><strong>Answer from the field, not from memory.</strong> Run the command shown, on the router named, and read the field shown. Words in <code>code</code> are what FRR prints; other implementations name the same fields differently.</li>
+      <li><strong>Back</strong> undoes one answer and <strong>Restart</strong> goes to the first question. The trail above each question is the branch you are on, in the same ID notation the rungs' <strong>Reason</strong> uses.</li>
+      <li>Some answers end outside this guide's eight faults. The tree says so rather than guessing.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Adjacency stuck</h2>
+    <div class="tree" data-tree="adj"><p class="tree-nojs">This tree needs JavaScript. The same questions are listed in outline in <a onclick="go('t0-method')">Method</a>.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Route missing</h2>
+    <div class="tree" data-tree="route"><p class="tree-nojs">This tree needs JavaScript. The same questions are listed in outline in <a onclick="go('t0-method')">Method</a>.</p></div>
+  </div>
+
+<script type="application/json" id="tree-adj">
+{
+  "title": "Adjacency stuck",
+  "start": "adj.start",
+  "nodes": [
+    {
+      "id": "adj.start",
+      "q": "Run it on both ends of the link. Does each end list the other as `Up`?",
+      "cmd": "`show isis neighbor`",
+      "field": "`System Id` and `State`: one row per neighbor, interface and level",
+      "answers": [
+        { "a": "Yes: each end lists the other as Up", "end": "The adjacency is not the fault. If a prefix is still unreachable, use the route-missing tree below." },
+        { "a": "One end lists the other (Up or Initializing); the other end lists nothing", "next": "adj.one-way" },
+        { "a": "Neither end lists the other", "next": "adj.none" }
+      ]
+    },
+    {
+      "id": "adj.one-way",
+      "q": "Hellos get through in one direction only. Is hello padding on at both ends, and do the two ends' link MTUs differ?",
+      "cmd": "`show isis interface detail`; the interface MTU (in the lab: `ip -o link show <ifname>`)",
+      "field": "`Padding: yes` in the IS-IS view; `mtu` in the interface view",
+      "answers": [
+        { "a": "Yes: padding on, and the MTUs differ", "next": "adj.mtu" },
+        { "a": "No: the MTUs match, or padding is off", "end": "Something else loses hellos in one direction, such as a one-way link or a filter on one side. None of this guide's rungs plants that. Capture on both ends (tcpdump) to see which end's hellos never arrive." }
+      ]
+    },
+    {
+      "id": "adj.mtu",
+      "fault": "MTU mismatch with hello padding",
+      "why": "With padding, every hello fills its sender's link MTU (Padding TLV 8). The end with the smaller MTU cannot receive the larger end's full-size hellos, so it never lists that neighbor. The larger end still hears the small hellos and lists the other end.",
+      "cmd": "the interface MTU on both ends (in the lab: `ip -o link show <ifname>`)",
+      "field": "`mtu 1400` on one end, `mtu 1500` on the other",
+      "rung": "r1-mtu"
+    },
+    {
+      "id": "adj.none",
+      "q": "Each end drops the other's hellos before its state machine sees them. Run the three checks cheapest first. Which is the first that fails?",
+      "cmd": "`show isis interface detail`; `show isis summary`; a debug log",
+      "field": "`Type:`; `Net:`; an authentication-failure log line",
+      "answers": [
+        { "a": "`Type:` differs between the two ends (p2p on one, lan on the other)", "next": "adj.circuit-type" },
+        { "a": "`Type:` matches; the link is Level-1 only, and the area in `Net:` differs", "next": "adj.area" },
+        { "a": "Type and area match; the debug log shows an authentication failure", "next": "adj.auth" },
+        { "a": "All three match", "end": "Not one of this guide's faults. Another reason both ends drop hellos is that they share no level, for example a Level-1-only router facing a Level-2-only one. Check the `L` column and `Level:` in show isis interface detail on both ends." }
+      ]
+    },
+    {
+      "id": "adj.circuit-type",
+      "fault": "Circuit-type mismatch: one end point-to-point, the other LAN",
+      "why": "A point-to-point end sends P2P hellos (PDU type 17); a LAN end sends LAN hellos (types 15 and 16). Each end discards the hello type it is not configured for, so neither ever lists the other. FRR counts the discards under the drop counters of show isis summary.",
+      "cmd": "`show isis interface detail` on both ends",
+      "field": "`Type: p2p` on one end, `Type: lan` on the other",
+      "rung": "r4-circuit"
+    },
+    {
+      "id": "adj.area",
+      "fault": "Area mismatch on a Level-1-only link",
+      "why": "A Level-1 adjacency needs at least one area address in common (Area Addresses TLV 1 in the hellos). With none in common the hello is dropped. FRR names the reason only in a debug log (debug isis adj-packets). A Level-2 adjacency does not compare areas.",
+      "cmd": "`show isis summary` on both ends; `debug isis adj-packets`",
+      "field": "the area part of `Net:` (49.0009 vs 49.0001); `Area mismatch, level 1 IIH`",
+      "rung": "r2-area"
+    },
+    {
+      "id": "adj.auth",
+      "fault": "Hello authentication key mismatch",
+      "why": "Each hello carries an Authentication TLV (10) holding an HMAC-MD5 digest of the PDU, computed with the sender's key (RFC 5304). A receiver with a different key computes a different digest and discards the hello, in both directions. No show field says so, which is why this check comes last.",
+      "cmd": "`debug isis events`, logged to a file",
+      "field": "`IIH authentication failure from <system ID>`",
+      "rung": "r3-auth"
+    }
+  ]
+}
+</script>
+
+<script type="application/json" id="tree-route">
+{
+  "title": "Route missing",
+  "start": "route.start",
+  "nodes": [
+    {
+      "id": "route.start",
+      "q": "Run it on the router where the route is missing. Is there a specific route, and if not, where is the destination?",
+      "cmd": "`show ip route <prefix>`",
+      "field": "`Routing entry for …`: the prefix that matched, if any",
+      "answers": [
+        { "a": "No specific route; this is a Level-1 router and the destination is in another area", "next": "route.default" },
+        { "a": "No specific route; the destination is in this router's area, or this router runs Level 2", "next": "route.lsp" },
+        { "a": "A specific route is there", "end": "IS-IS has done its part on this router. If traffic still fails, follow it hop by hop with traceroute and start this tree again on the router where it stops." }
+      ]
+    },
+    {
+      "id": "route.default",
+      "q": "A Level-1 router reaches other areas through a default route. Is there one?",
+      "cmd": "`show ip route 0.0.0.0/0`",
+      "field": "`Routing entry for 0.0.0.0/0`, `Known via \"isis\"`",
+      "answers": [
+        { "a": "Yes: the default is there", "next": "route.follow" },
+        { "a": "No default route", "next": "route.att-default" }
+      ]
+    },
+    {
+      "id": "route.att-default",
+      "fault": "No default route although an exit sets ATT: the Level-1 router ignores the ATT bit",
+      "why": "A Level-1 router computes 0.0.0.0/0 toward the nearest Level-1 LSP with the ATT bit set (chapter 6); nobody advertises the default. If an L1/L2 router's Level-1 LSP shows ATT = 1 and the Level-1 router still has no default, the receiver is ignoring the bit (in FRR, attached-bit receive ignore).",
+      "note": "If ATT = 0 on every L1/L2 router instead, no exit is attached. An L1/L2 router sets ATT only while it reaches another area at Level 2, so check its Level-2 adjacencies and Level-2 database.",
+      "see": "b6-levels",
+      "cmd": "`show isis database` on the Level-1 router",
+      "field": "`ATT/P/OL` of the L1/L2 routers' Level-1 LSPs: `1/0/0`",
+      "rung": "r7-att"
+    },
+    {
+      "id": "route.follow",
+      "q": "The default is there, so this router sends the packet toward an exit. Trace the path and start again on the router where it stops. In this lab, trace only to destinations reached as plain IP (Method, Reading the Part II captures).",
+      "cmd": "`traceroute <destination>`",
+      "field": "the last hop that answers, and `!N` (network unreachable) if it reports one",
+      "jump": "route.start",
+      "label": "Start again on that router"
+    },
+    {
+      "id": "route.lsp",
+      "q": "Is the originator's LSP in the database, once, with a steady sequence number? Read it twice, a few seconds apart.",
+      "cmd": "`show isis database`",
+      "field": "the originator's `LSP ID` row and its `SeqNumber`",
+      "answers": [
+        { "a": "Yes: present once, sequence number steady", "next": "route.topology" },
+        { "a": "No: the LSP is missing", "next": "route.lsp-missing" },
+        { "a": "Present, but the sequence number races and the content depends on where you look", "next": "route.dup-sysid" }
+      ]
+    },
+    {
+      "id": "route.lsp-missing",
+      "q": "Flooding never brought the LSP, so an adjacency between here and the originator is broken. Walk the adjacency tree link by link toward the originator.",
+      "cmd": "`show isis neighbor`, on each router toward the originator",
+      "field": "`State` of the adjacency on each link",
+      "jump": "adj.start",
+      "label": "Open the adjacency tree"
+    },
+    {
+      "id": "route.dup-sysid",
+      "fault": "Duplicate system ID",
+      "why": "Two routers originate the same LSP ID. Each one receives the other's copy as a newer version of its own LSP and re-originates its own with a higher sequence number (ISO/IEC 10589), so the number races and the content flips between the two routers' versions. Every adjacency can stay Up.",
+      "cmd": "`show isis database detail <LSP ID>`, sampled more than once and on two routers",
+      "field": "`SeqNumber` climbing fast; `Hostname` and prefixes that differ between samples or routers",
+      "rung": "r5-dup-sysid"
+    },
+    {
+      "id": "route.topology",
+      "q": "The LSP is fine. Did SPF reach its originator?",
+      "cmd": "`show isis topology` (`level-1` or `level-2`, as the route needs)",
+      "field": "a `Vertex` row for the originator, with a metric and next hop",
+      "answers": [
+        { "a": "Yes: the originator is in the topology", "next": "route.tlv" },
+        { "a": "No: the originator is missing from the topology", "next": "route.overload" }
+      ]
+    },
+    {
+      "id": "route.overload",
+      "fault": "Overload bit left set on a transit router",
+      "why": "SPF does not compute paths through a router whose LSP has OL = 1. The router itself and its own prefixes stay reachable, but routers behind it drop out of the topology, while every adjacency stays Up.",
+      "cmd": "`show isis database` on a router upstream of the gap",
+      "field": "`ATT/P/OL` = `0/0/1` on the router where the path stops",
+      "rung": "r8-overload"
+    },
+    {
+      "id": "route.tlv",
+      "q": "The originator is reachable. Is the prefix in its LSP, in a TLV this router reads?",
+      "cmd": "`show isis database detail <LSP ID>`",
+      "field": "the prefix line: `IP Reachability` (TLV 128, narrow) or `Extended IP Reachability` (TLV 135, wide)",
+      "answers": [
+        { "a": "It is there, but only in a TLV this router does not read (narrow vs wide)", "next": "route.metric-style" },
+        { "a": "It is not in the LSP at all", "end": "The originator does not advertise it. Check on the originator that the interface or redistribution carrying the prefix is in IS-IS at this level. None of this guide's rungs plants that." },
+        { "a": "Yes, in a TLV this router reads", "end": "IS-IS has what it needs. Check that the prefix is in show isis route. If it is there but not selected in show ip route, another source with a lower administrative distance holds the prefix." }
+      ]
+    },
+    {
+      "id": "route.metric-style",
+      "fault": "Metric-style mismatch",
+      "why": "The originator advertises its IPv4 prefixes only in narrow IP Reachability (TLV 128) and this router reads only wide Extended IP Reachability (TLV 135), so those prefixes never become routes. During a migration, metric-style transition sends both until every router reads wide.",
+      "cmd": "`show isis database detail <LSP ID>`; the `metric-style` line of each router's config",
+      "field": "`IP Reachability` and `IS Reachability` (narrow) where the rest send `Extended …` (wide); `metric-style narrow`",
+      "rung": "r6-metric-style"
+    }
+  ]
+}
+</script>
 </section>
 
 <section id="ref-show" class="section">
   <h1>Show Cheat Sheet</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">Every show field this guide reads: what it means, which PDU or TLV it comes from, and which tree node asks about it. Field names are FRR's; the sources are the standard's.</p>
+
+  <div class="card">
+    <h2><code>show isis neighbor [detail]</code></h2>
+    <p>What this router learned from its neighbors' hellos. Taught in <a onclick="go('b2-p2p')">chapter 2</a> and <a onclick="go('b3-lan')">chapter 3</a>.</p>
+    <table class="tbl">
+      <tr><th>Field</th><th>Meaning</th><th>Source</th><th>Tree node</th></tr>
+      <tr><td><code>System Id</code></td><td>The neighbor, by hostname when its LSP has one</td><td>Source ID in the IIH header; the name from TLV 137 in the neighbor's LSP</td><td><code>adj.start</code></td></tr>
+      <tr><td><code>Interface</code>, <code>L</code> / <code>Level</code></td><td>Where the adjacency is, and which level it serves</td><td>Local circuit; the level both ends' hellos agree on</td><td><code>adj.start</code></td></tr>
+      <tr><td><code>State</code></td><td><code>Up</code>, <code>Initializing</code>, or no row at all</td><td>This router's adjacency state machine: TLV 240 in P2P hellos (RFC 5303), TLV 6 in LAN hellos</td><td><code>adj.start</code>, <code>adj.one-way</code>, <code>route.lsp-missing</code></td></tr>
+      <tr><td><code>Holdtime</code> / <code>Expires in</code></td><td>Seconds until the adjacency is dropped without another hello</td><td>Holding time in the neighbor's IIH header, counted down</td><td>(chapter 2)</td></tr>
+      <tr><td><code>SNPA</code></td><td>The neighbor's MAC on a LAN; the placeholder <code>2020.2020.2020</code> on P2P</td><td>The frame's source address</td><td>(chapter 3)</td></tr>
+      <tr><td><code>Area Address(es)</code></td><td>The neighbor's areas</td><td>TLV 1 in its hellos</td><td><code>adj.area</code></td></tr>
+      <tr><td><code>Speaks</code></td><td>Address families the neighbor routes</td><td>TLV 129, Protocols Supported</td><td>(chapter 2)</td></tr>
+      <tr><td><code>IPv4 Address(es)</code></td><td>The neighbor's IPv4 address on the link: the IPv4 next hop</td><td>TLV 132</td><td>(chapter 2)</td></tr>
+      <tr><td><code>IPv6 Address(es)</code> / <code>Global IPv6 Address(es)</code></td><td>Its link-local (the IPv6 next hop) and global addresses</td><td>TLV 232 / TLV 233</td><td>(chapter 2, 7)</td></tr>
+      <tr><td><code>Circuit type</code></td><td>Level of the adjacency</td><td>Local level config and the neighbor's IIH circuit type</td><td>(chapter 2)</td></tr>
+      <tr><td><code>Adjacency flaps</code></td><td>How often the adjacency went down</td><td>FRR's counter; no PDU field</td><td>—</td></tr>
+      <tr><td><code>IPv4/IPv6 Adjacency-SID</code></td><td>The labels this router allocated for the adjacency</td><td>Local; advertised as sub-TLV 31 / 32 of TLV 22</td><td>(chapter 8)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><code>show isis interface detail</code></h2>
+    <p>What this router sends on each circuit. Taught in chapters 2 and 3.</p>
+    <table class="tbl">
+      <tr><th>Field</th><th>Meaning</th><th>Source</th><th>Tree node</th></tr>
+      <tr><td><code>Type: p2p</code> / <code>Type: lan</code></td><td>Which hellos this end sends and accepts</td><td>Local config: P2P IIH (PDU type 17) or LAN IIH (15 / 16)</td><td><code>adj.none</code>, <code>adj.circuit-type</code></td></tr>
+      <tr><td><code>Level</code></td><td>Levels run on the circuit</td><td>Local config; sets the IIH circuit type</td><td><code>adj.none</code></td></tr>
+      <tr><td><code>Circuit Id</code></td><td>Local number of the circuit; on a LAN the DIS builds its pseudonode ID from it</td><td>Local; the LAN ID in LAN hellos</td><td>(chapter 3)</td></tr>
+      <tr><td><code>Metric</code></td><td>Cost of this link in this router's LSP</td><td>TLV 22 (wide) or TLV 2 (narrow) entry for the neighbor</td><td>(chapter 5)</td></tr>
+      <tr><td><code>Active neighbors</code></td><td>Adjacencies on this circuit at this level</td><td>Count of Up adjacencies</td><td><code>adj.circuit-type</code></td></tr>
+      <tr><td><code>Hello interval</code>, <code>Holddown count</code></td><td>Seconds between hellos; their product is the holding time sent</td><td>Holding time field of the IIH header</td><td>(chapter 2)</td></tr>
+      <tr><td><code>Padding</code></td><td>Whether hellos are padded to the MTU</td><td>Padding TLV 8 in the IIH</td><td><code>adj.one-way</code></td></tr>
+      <tr><td><code>CNSP interval</code>, <code>PSNP interval</code></td><td>CSNP cadence (FRR's spelling) and PSNP pacing</td><td>Local timers for PDU types 24 / 25 and 26 / 27</td><td>(chapter 3, 4)</td></tr>
+      <tr><td><code>LAN Priority</code>, <code>is DIS</code> / <code>is not DIS</code></td><td>DIS election input and result</td><td>Priority field of the LAN IIH; highest priority, then highest MAC</td><td>(chapter 3)</td></tr>
+      <tr><td><code>SNPA</code></td><td>This router's MAC on the LAN</td><td>Interface</td><td>(chapter 3)</td></tr>
+      <tr><td><code>IP Prefix(es)</code>, <code>IPv6 Link-Locals</code>, <code>IPv6 Prefixes</code></td><td>Addresses on the circuit</td><td>Sent as TLV 132 / 232 in hellos; prefixes as TLV 135 / 236 in the LSP</td><td>(chapter 2, 7)</td></tr>
+    </table>
+    <p>The interface MTU is not in this output; read it from the interface itself (<code>ip -o link show</code> in the lab).</p>
+  </div>
+
+  <div class="card">
+    <h2><code>show isis summary</code></h2>
+    <table class="tbl">
+      <tr><th>Field</th><th>Meaning</th><th>Source</th><th>Tree node</th></tr>
+      <tr><td><code>System Id</code></td><td>This router's 6-byte ID</td><td>Local NET</td><td>(chapter 1)</td></tr>
+      <tr><td><code>Net:</code></td><td>Area + system ID + NSEL 00</td><td>Local config; the area travels as TLV 1</td><td><code>adj.none</code>, <code>adj.area</code></td></tr>
+      <tr><td>Drop counters (<code>L1 IIH</code>, <code>L2 IIH</code>, <code>P2P IIH</code>, …)</td><td>PDUs discarded since boot, router-wide, by PDU type</td><td>FRR's counters; no PDU field</td><td><code>adj.circuit-type</code></td></tr>
+    </table>
+    <p>Drop counters are totals for the whole router and are not zero on a healthy LAN. Read them twice and look for the one that climbs (<a onclick="go('r4-circuit')">R4</a>).</p>
+  </div>
+
+  <div class="card">
+    <h2><code>show isis database</code></h2>
+    <p>One row per LSP, one table per level. Taught in <a onclick="go('b4-lsdb-flooding')">chapter 4</a> and <a onclick="go('b6-levels')">chapter 6</a>.</p>
+    <table class="tbl">
+      <tr><th>Field</th><th>Meaning</th><th>Source</th><th>Tree node</th></tr>
+      <tr><td><code>LSP ID</code></td><td><code>sysid.pn-frag</code>: originator (by hostname), pseudonode byte, fragment</td><td>LSP header; hostname from TLV 137</td><td><code>route.lsp</code></td></tr>
+      <tr><td><code>*</code></td><td>This router's own LSP</td><td>Local</td><td><code>route.dup-sysid</code></td></tr>
+      <tr><td><code>PduLen</code></td><td>LSP length in bytes; 27 for a purged, header-only LSP</td><td>PDU length</td><td>(chapter 4)</td></tr>
+      <tr><td><code>SeqNumber</code></td><td>Version of the LSP; higher is newer</td><td>Sequence number</td><td><code>route.lsp</code>, <code>route.dup-sysid</code></td></tr>
+      <tr><td><code>Chksum</code></td><td>Fletcher checksum from the LSP ID onward</td><td>Checksum</td><td>—</td></tr>
+      <tr><td><code>Holdtime</code></td><td>Remaining lifetime, counting down from 1200 s</td><td>Remaining lifetime</td><td>(chapter 4)</td></tr>
+      <tr><td><code>ATT/P/OL</code></td><td>Attached, partition repair, overload</td><td>Flags byte of the LSP header</td><td><code>route.att-default</code>, <code>route.overload</code></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><code>show isis database detail [LSP ID]</code></h2>
+    <p>The same rows with each LSP's TLVs decoded, one line per entry.</p>
+    <table class="tbl">
+      <tr><th>Line</th><th>Source</th><th>Chapter</th><th>Tree node</th></tr>
+      <tr><td><code>Protocols Supported</code></td><td>TLV 129</td><td><a onclick="go('b4-lsdb-flooding')">4</a></td><td>—</td></tr>
+      <tr><td><code>Area Address</code></td><td>TLV 1</td><td>4</td><td>—</td></tr>
+      <tr><td><code>Hostname</code></td><td>TLV 137, Dynamic Hostname</td><td>4</td><td><code>route.dup-sysid</code></td></tr>
+      <tr><td><code>TE Router ID</code></td><td>TLV 134</td><td><a onclick="go('b8-sr-mpls')">8</a></td><td>—</td></tr>
+      <tr><td><code>IPv4 Interface Address</code></td><td>TLV 132</td><td>8</td><td>—</td></tr>
+      <tr><td><code>Router Capability</code> and its indented lines</td><td>TLV 242 with sub-TLVs 2, 19, 22, 25, 26 (see <a onclick="go('ref-tlv')">TLV Table</a>)</td><td>8, <a onclick="go('b9-srv6')">9</a></td><td>—</td></tr>
+      <tr><td><code>IS Reachability</code></td><td>TLV 2, narrow</td><td><a onclick="go('r6-metric-style')">R6</a></td><td><code>route.metric-style</code></td></tr>
+      <tr><td><code>Extended Reachability</code></td><td>TLV 22, wide: neighbor ID + metric</td><td>4, <a onclick="go('b5-spf')">5</a></td><td>—</td></tr>
+      <tr><td><code>Local</code> / <code>Remote Interface IP Address(es)</code></td><td>Sub-TLVs 6 / 8 of TLV 22 (IPv4), 12 / 13 (IPv6)</td><td>8</td><td>—</td></tr>
+      <tr><td><code>Adjacency-SID</code> / <code>Lan-Adjacency-SID</code></td><td>Sub-TLVs 31 / 32 of TLV 22</td><td>8</td><td>—</td></tr>
+      <tr><td><code>SRv6 End.X SID</code> / <code>SRv6 Lan End.X SID</code></td><td>Sub-TLVs 43 / 44 of TLV 22</td><td>9</td><td>—</td></tr>
+      <tr><td><code>IP Reachability</code></td><td>TLV 128, narrow</td><td>R6</td><td><code>route.tlv</code>, <code>route.metric-style</code></td></tr>
+      <tr><td><code>Extended IP Reachability</code></td><td>TLV 135, wide</td><td>4, 6</td><td><code>route.tlv</code></td></tr>
+      <tr><td><code>SR Prefix-SID Index</code></td><td>Sub-TLV 3 of TLV 135</td><td>8</td><td>—</td></tr>
+      <tr><td><code>IPv6 Reachability</code></td><td>TLV 236</td><td><a onclick="go('b7-dual-stack')">7</a></td><td>—</td></tr>
+      <tr><td><code>MT Router Info</code></td><td>TLV 229</td><td>7</td><td>—</td></tr>
+      <tr><td><code>MT Reachability … ipv6-unicast</code></td><td>TLV 222</td><td>7</td><td>—</td></tr>
+      <tr><td><code>MT IPv6 Reachability</code></td><td>TLV 237</td><td>7</td><td>—</td></tr>
+      <tr><td><code>SRv6 Locator</code>, <code>SRv6 End SID</code></td><td>TLV 27 with sub-TLV 5</td><td>9</td><td>—</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><code>show isis topology</code> and <code>show isis route</code></h2>
+    <p>What SPF made of the database. Taught in <a onclick="go('b5-spf')">chapter 5</a>. In FRR, <code>show isis route</code> prints the SPF paths first and then the routing table.</p>
+    <table class="tbl">
+      <tr><th>Field</th><th>Meaning</th><th>Source</th><th>Tree node</th></tr>
+      <tr><td><code>Vertex</code></td><td>A router (by hostname), a LAN pseudonode, or a prefix hanging off one</td><td>Nodes from LSP IDs; prefixes from TLV 135 / 236 (or 128 for a narrow reader)</td><td><code>route.topology</code></td></tr>
+      <tr><td><code>Type</code></td><td><code>TE-IS</code>: router via a wide edge; <code>pseudo_TE-IS</code>: LAN pseudonode; <code>IP TE</code>: an IPv4 prefix from a wide TLV 135; <code>IP internal</code>: in these captures, this router's own prefixes and the computed default; <code>IP6 internal</code>: an IPv6 prefix</td><td>Which TLV the vertex came from</td><td><code>route.topology</code></td></tr>
+      <tr><td><code>Metric</code></td><td>Total cost from this router</td><td>Sum of TLV 22 metrics on the path, plus the prefix metric</td><td>—</td></tr>
+      <tr><td><code>Next-Hop</code>, <code>Interface</code></td><td>First hop(s); more than one row is ECMP</td><td>SPF</td><td>—</td></tr>
+      <tr><td><code>Parent</code></td><td>The vertex this one was reached from</td><td>SPF</td><td>—</td></tr>
+      <tr><td><code>Prefix</code>, <code>Nexthop</code> (route table)</td><td>The route IS-IS offers the routing table; the next hop is the neighbor's interface address</td><td>SPF plus TLV 132 / 232 from hellos</td><td><code>route.tlv</code></td></tr>
+      <tr><td><code>0.0.0.0/0</code></td><td>Default toward the nearest attached L1/L2 router</td><td>Computed from the ATT bit; not advertised</td><td><code>route.default</code></td></tr>
+      <tr><td><code>Label(s)</code></td><td>Outgoing label for SR; <code>implicit-null</code> means plain IP</td><td>Computed from the Prefix-SID and SRGB</td><td>(chapter 8)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><code>show ip route [prefix]</code>, <code>show ip route isis</code>, <code>show ipv6 route</code></h2>
+    <p>The router's own table, which forwarding uses. Longest match applies, so an address may be covered only by the default.</p>
+    <table class="tbl">
+      <tr><th>Field</th><th>Meaning</th><th>Source</th><th>Tree node</th></tr>
+      <tr><td><code>Routing entry for</code></td><td>The prefix that matched</td><td>Routing table</td><td><code>route.start</code>, <code>route.default</code></td></tr>
+      <tr><td><code>Known via "isis", distance 115</code></td><td>Who installed it, with which administrative distance</td><td>FRR's default distance for IS-IS; not a PDU field</td><td><code>route.default</code></td></tr>
+      <tr><td><code>I&gt;*</code></td><td>IS-IS route, selected, installed</td><td>Routing table</td><td>—</td></tr>
+      <tr><td><code>[115/40]</code></td><td>Distance / IS-IS metric</td><td>Metric from SPF</td><td>—</td></tr>
+      <tr><td><code>inactive</code></td><td>Known but not used for forwarding, for example because a connected route wins</td><td>Routing table</td><td><code>route.tlv</code></td></tr>
+    </table>
+    <p>When IS-IS and the routing table disagree, trust <code>show isis route</code> and <code>show isis topology</code> for what IS-IS computed (<a onclick="go('r6-metric-style')">R6</a>).</p>
+  </div>
+
+  <div class="card">
+    <h2>Segment Routing views</h2>
+    <table class="tbl">
+      <tr><th>Command</th><th>Shows</th><th>Source</th></tr>
+      <tr><td><code>show isis segment-routing node</code></td><td>Every SR router in the database: SRGB, SRLB, algorithms, MPLS MSD</td><td>TLV 242 sub-TLVs 2, 22, 19; Node MSD sub-TLV 23 (<a onclick="go('b8-sr-mpls')">chapter 8</a>)</td></tr>
+      <tr><td><code>show mpls table</code></td><td>FRR's label table: inbound label, next hop, outbound label</td><td>Computed from the SIDs plus SPF; the kernel's own table is empty in this lab</td></tr>
+      <tr><td><code>show isis segment-routing srv6 node</code></td><td>SRv6 routers and their <code>SRH Max …</code> limits</td><td>Node MSD sub-TLV 23, MSD types 41, 42, 44, 45 (<a onclick="go('b9-srv6')">chapter 9</a>)</td></tr>
+      <tr><td><code>show segment-routing srv6 locator</code></td><td>This router's locators</td><td>Local configuration; advertised in TLV 27</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Debug logs</h2>
+    <p>For hellos dropped before the state machine, the reason is only in a debug log. Send it to a file, read it, and switch it off.</p>
+    <table class="tbl">
+      <tr><th>Command</th><th>Line to look for</th><th>Tree node</th></tr>
+      <tr><td><code>debug isis adj-packets</code></td><td><code>Area mismatch, level 1 IIH on &lt;ifname&gt;</code></td><td><code>adj.area</code></td></tr>
+      <tr><td><code>debug isis events</code></td><td><code>IIH authentication failure from &lt;system ID&gt;</code></td><td><code>adj.auth</code></td></tr>
+      <tr><td><code>debug isis update-packets</code></td><td><code>re-originating LSP &lt;LSP ID&gt; new seq …</code>, many times a second for the same LSP</td><td><code>route.dup-sysid</code></td></tr>
+    </table>
+  </div>
 </section>
 
 <section id="ref-tlv" class="section">
   <h1>TLV Table</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">Every TLV and sub-TLV this guide decodes, with the PDUs that carry it and the document that defines it. RFCs are cited as whole documents.</p>
+
+  <div class="card">
+    <h2>Top-level TLVs</h2>
+    <table class="tbl">
+      <tr><th>Type</th><th>Name</th><th>Carried in</th><th>Defined in</th><th>In this guide</th></tr>
+      <tr><td>1</td><td>Area Addresses</td><td>IIH, LSP</td><td>ISO/IEC 10589</td><td><a onclick="go('b2-p2p')">2</a>, <a onclick="go('r2-area')">R2</a></td></tr>
+      <tr><td>2</td><td>IS Reachability (narrow)</td><td>LSP</td><td>ISO/IEC 10589</td><td><a onclick="go('r6-metric-style')">R6</a></td></tr>
+      <tr><td>6</td><td>IS Neighbors (LAN: MACs heard)</td><td>LAN IIH</td><td>ISO/IEC 10589</td><td><a onclick="go('b3-lan')">3</a></td></tr>
+      <tr><td>8</td><td>Padding</td><td>IIH</td><td>ISO/IEC 10589</td><td><a onclick="go('b2-p2p')">2</a>, <a onclick="go('r1-mtu')">R1</a></td></tr>
+      <tr><td>9</td><td>LSP Entries</td><td>CSNP, PSNP</td><td>ISO/IEC 10589</td><td><a onclick="go('b3-lan')">3</a>, <a onclick="go('b4-lsdb-flooding')">4</a></td></tr>
+      <tr><td>10</td><td>Authentication</td><td>IIH, LSP, CSNP, PSNP</td><td>ISO/IEC 10589; HMAC-MD5 in RFC 5304</td><td><a onclick="go('r3-auth')">R3</a></td></tr>
+      <tr><td>22</td><td>Extended IS Reachability (wide)</td><td>LSP</td><td>RFC 5305</td><td><a onclick="go('b3-lan')">3</a>, <a onclick="go('b4-lsdb-flooding')">4</a>, <a onclick="go('b5-spf')">5</a></td></tr>
+      <tr><td>27</td><td>SRv6 Locator</td><td>LSP</td><td>RFC 9352</td><td><a onclick="go('b9-srv6')">9</a></td></tr>
+      <tr><td>128</td><td>IP Internal Reachability (narrow)</td><td>LSP</td><td>RFC 1195</td><td><a onclick="go('r6-metric-style')">R6</a></td></tr>
+      <tr><td>129</td><td>Protocols Supported</td><td>IIH, LSP</td><td>RFC 1195</td><td><a onclick="go('b2-p2p')">2</a>, <a onclick="go('b4-lsdb-flooding')">4</a></td></tr>
+      <tr><td>130</td><td>IP External Reachability (narrow)</td><td>LSP</td><td>RFC 1195; up/down bit in RFC 5302</td><td><a onclick="go('b6-levels')">6</a></td></tr>
+      <tr><td>132</td><td>IP Interface Address</td><td>IIH, LSP</td><td>RFC 1195</td><td><a onclick="go('b2-p2p')">2</a>, <a onclick="go('b8-sr-mpls')">8</a></td></tr>
+      <tr><td>134</td><td>Traffic Engineering Router ID</td><td>LSP</td><td>RFC 5305</td><td><a onclick="go('b8-sr-mpls')">8</a></td></tr>
+      <tr><td>135</td><td>Extended IP Reachability (wide)</td><td>LSP</td><td>RFC 5305</td><td><a onclick="go('b4-lsdb-flooding')">4</a>, <a onclick="go('b6-levels')">6</a>, <a onclick="go('b8-sr-mpls')">8</a></td></tr>
+      <tr><td>137</td><td>Dynamic Hostname</td><td>LSP</td><td>RFC 5301</td><td><a onclick="go('b4-lsdb-flooding')">4</a>, <a onclick="go('r5-dup-sysid')">R5</a></td></tr>
+      <tr><td>222</td><td>MT IS Reachability</td><td>LSP</td><td>RFC 5120</td><td><a onclick="go('b7-dual-stack')">7</a></td></tr>
+      <tr><td>229</td><td>Multi-Topology</td><td>IIH, LSP</td><td>RFC 5120</td><td><a onclick="go('b7-dual-stack')">7</a></td></tr>
+      <tr><td>232</td><td>IPv6 Interface Address</td><td>IIH, LSP</td><td>RFC 5308</td><td><a onclick="go('b2-p2p')">2</a>, <a onclick="go('b7-dual-stack')">7</a></td></tr>
+      <tr><td>233</td><td>IPv6 Global Interface Address</td><td>IIH</td><td>RFC 6119</td><td><a onclick="go('b2-p2p')">2</a></td></tr>
+      <tr><td>235</td><td>MT IP Reachability</td><td>LSP</td><td>RFC 5120</td><td><a onclick="go('b7-dual-stack')">7</a></td></tr>
+      <tr><td>236</td><td>IPv6 Reachability</td><td>LSP</td><td>RFC 5308</td><td><a onclick="go('b4-lsdb-flooding')">4</a>, <a onclick="go('b7-dual-stack')">7</a></td></tr>
+      <tr><td>237</td><td>MT IPv6 Reachability</td><td>LSP</td><td>RFC 5120</td><td><a onclick="go('b7-dual-stack')">7</a></td></tr>
+      <tr><td>240</td><td>Point-to-Point Three-Way Adjacency</td><td>P2P IIH</td><td>RFC 5303</td><td><a onclick="go('b2-p2p')">2</a>, <a onclick="go('r1-mtu')">R1</a></td></tr>
+      <tr><td>242</td><td>Router Capability</td><td>LSP</td><td>RFC 7981</td><td><a onclick="go('b8-sr-mpls')">8</a>, <a onclick="go('b9-srv6')">9</a></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Sub-TLVs</h2>
+    <table class="tbl">
+      <tr><th>Type</th><th>Name</th><th>Inside</th><th>Defined in</th><th>In this guide</th></tr>
+      <tr><td>2</td><td>SR-Capabilities (SRGB)</td><td>242</td><td>RFC 8667</td><td><a onclick="go('b8-sr-mpls')">8</a></td></tr>
+      <tr><td>19</td><td>SR-Algorithm</td><td>242</td><td>RFC 8667</td><td>8</td></tr>
+      <tr><td>22</td><td>SR Local Block (SRLB)</td><td>242</td><td>RFC 8667</td><td>8</td></tr>
+      <tr><td>23</td><td>Node MSD</td><td>242</td><td>RFC 8491; SRv6 MSD types in RFC 9352</td><td>8, <a onclick="go('b9-srv6')">9</a></td></tr>
+      <tr><td>25</td><td>SRv6 Capabilities</td><td>242</td><td>RFC 9352</td><td>9</td></tr>
+      <tr><td>26</td><td>Flexible Algorithm Definition (FAD)</td><td>242</td><td>RFC 9350</td><td>8</td></tr>
+      <tr><td>3</td><td>Prefix-SID</td><td>135 (also 235, 236, 237)</td><td>RFC 8667</td><td>8</td></tr>
+      <tr><td>6 / 8</td><td>IPv4 Interface / Neighbor Address</td><td>22</td><td>RFC 5305</td><td>8 (capture only)</td></tr>
+      <tr><td>12 / 13</td><td>IPv6 Interface / Neighbor Address</td><td>22</td><td>RFC 6119</td><td>8 (capture only)</td></tr>
+      <tr><td>31</td><td>Adj-SID</td><td>22 (also 222)</td><td>RFC 8667</td><td>8</td></tr>
+      <tr><td>32</td><td>LAN-Adj-SID</td><td>22 (also 222)</td><td>RFC 8667</td><td>8</td></tr>
+      <tr><td>43</td><td>SRv6 End.X SID</td><td>22 (also 222)</td><td>RFC 9352</td><td>9</td></tr>
+      <tr><td>44</td><td>SRv6 LAN End.X SID</td><td>22 (also 222)</td><td>RFC 9352</td><td>9</td></tr>
+      <tr><td>5</td><td>SRv6 End SID</td><td>27</td><td>RFC 9352</td><td>9</td></tr>
+      <tr><td>1 (sub-sub-TLV)</td><td>SRv6 SID Structure</td><td>SRv6 End, End.X and LAN End.X SID sub-TLVs</td><td>RFC 9352</td><td>9</td></tr>
+    </table>
+    <p>The uN and uA behaviors those SIDs name are defined in RFC 9800. Sub-TLV numbers are per parent: 22 inside TLV 242 (SRLB) and the TLV 22 itself are unrelated.</p>
+  </div>
+
+  <div class="card">
+    <h2>PDU types</h2>
+    <table class="tbl">
+      <tr><th>Type</th><th>PDU</th><th>Chapter</th></tr>
+      <tr><td>15 / 16</td><td>L1 / L2 LAN hello (IIH)</td><td><a onclick="go('b3-lan')">3</a></td></tr>
+      <tr><td>17</td><td>Point-to-point hello</td><td><a onclick="go('b2-p2p')">2</a></td></tr>
+      <tr><td>18 / 20</td><td>L1 / L2 LSP</td><td><a onclick="go('b4-lsdb-flooding')">4</a></td></tr>
+      <tr><td>24 / 25</td><td>L1 / L2 CSNP</td><td><a onclick="go('b3-lan')">3</a>, <a onclick="go('b4-lsdb-flooding')">4</a></td></tr>
+      <tr><td>26 / 27</td><td>L1 / L2 PSNP</td><td><a onclick="go('b4-lsdb-flooding')">4</a></td></tr>
+    </table>
+  </div>
 </section>
 
 <section id="ref-lab-kit" class="section">
   <h1>Lab Kit</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">How to run <code>labs/isis/</code> yourself: seven FRR routers in network namespaces inside one container, the fault scripts for every rung, and the pipeline that produced every capture in this guide.</p>
+
+  <div class="card">
+    <h2>What you need</h2>
+    <ul>
+      <li><strong>Docker on an x86-64 Linux host.</strong> No <code>sudo</code>: the user only needs to be able to run containers.</li>
+      <li><strong>The image</strong>, built from the pinned FRR 10.7.1 image plus <code>tcpdump</code> and <code>tshark</code>. The Dockerfile copies nothing in, so it needs no build context: <code>docker build -t isis-lab - &lt; Dockerfile</code>.</li>
+      <li><strong>Two capabilities</strong>, and nothing else from the host. They act only on namespaces the container creates.</li>
+    </ul>
+    <p>Start a shell in it, from <code>labs/isis/</code>:</p>
+    <pre class="term"><code>docker run -it --rm --hostname isis-lab --cap-add NET_ADMIN --cap-add SYS_ADMIN \
+  -v "$PWD":/lab -w /lab isis-lab bash</code></pre>
+    <table class="tbl">
+      <tr><th>Flag</th><th>Why</th></tr>
+      <tr><td><code>--rm</code></td><td>The container, its namespaces, veths and bridges, and every FRR process die with it. Nothing is left on the host.</td></tr>
+      <tr><td><code>--hostname isis-lab</code></td><td>A fixed, neutral hostname, so captures never show the real machine's name.</td></tr>
+      <tr><td><code>--cap-add NET_ADMIN</code></td><td>Create veth pairs and bridges, set MACs and MTUs, add addresses and routes inside the container's namespaces.</td></tr>
+      <tr><td><code>--cap-add SYS_ADMIN</code></td><td>Only for <code>unshare</code> and <code>nsenter</code>: one network and UTS namespace per router, entered to run FRR and commands there.</td></tr>
+      <tr><td><code>-v "$PWD":/lab -w /lab</code></td><td>Work on the kit in place; captures land in <code>captures/</code>.</td></tr>
+    </table>
+    <p>Not used: <code>--privileged</code>, <code>--sysctl</code>, AppArmor or seccomp options, the host network, named volumes or networks.</p>
+  </div>
+
+  <div class="card">
+    <h2>Control plane only, and why</h2>
+    <p>A default container mounts <code>/proc/sys</code> read-only, and the kit adds no option that changes that. Every kernel setting the data plane would need stays at its default:</p>
+    <ul>
+      <li><strong>MPLS:</strong> <code>net.mpls.platform_labels</code> is 0, so the kernel accepts no incoming label. FRR computes and shows its label table, but the kernel's is empty, and a route that pushes a label sends a packet the next router drops (<a onclick="go('b8-sr-mpls')">chapter 8</a>, Deep dive).</li>
+      <li><strong>IPv6 transit</strong> forwarding is off, so IPv6 captures are control plane (<a onclick="go('b7-dual-stack')">chapter 7</a>).</li>
+      <li><strong>SRv6</strong> endpoint behaviors need sysctls too, so the SIDs of <a onclick="go('b9-srv6')">chapter 9</a> are advertised but not forwarded.</li>
+    </ul>
+    <p>IPv4 forwarding works, which is what Part II's traceroutes use. Adjacencies, flooding, SPF and every IS-IS table are fully real.</p>
+  </div>
+
+  <div class="card">
+    <h2><code>lab.sh</code></h2>
+    <p>Run inside the container, from <code>/lab</code>. The topology is <code>topo.tsv</code>; each router's config is <code>configs/rN.conf</code>.</p>
+    <table class="tbl">
+      <tr><th>Command</th><th>Does</th></tr>
+      <tr><td><code>./lab.sh up [rN …]</code></td><td>Boot the routers named (default: all seven) plus every link and LAN whose members are all booted. Interfaces get fixed MACs <code>02:00:00:00:0N:0I</code>. Refuses to start on top of a running lab (exit 2).</td></tr>
+      <tr><td><code>./lab.sh wait-converged [secs]</code></td><td>Wait until every expected adjacency is up and the databases are stable for 5 s; timeout 90 s by default (exit 3).</td></tr>
+      <tr><td><code>./lab.sh vtysh rN 'cmd' ['cmd' …]</code></td><td>Run FRR commands on rN; <code>'conf t' '…'</code> works as a sequence.</td></tr>
+      <tr><td><code>./lab.sh sh rN cmd …</code></td><td>Run a shell command in rN's namespace (<code>ip</code>, <code>ping</code>, <code>traceroute</code>).</td></tr>
+      <tr><td><code>./lab.sh pcap rN ifname secs [filter]</code></td><td>Capture on one interface for <code>secs</code> seconds; prints the pcap path, for <code>tshark -r</code>.</td></tr>
+      <tr><td><code>./lab.sh down</code></td><td>Stop every FRR instance and remove the namespaces.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Faults</h2>
+    <p>Each fault is one config change, applied with <code>vtysh</code> or <code>ip</code>; each has a matching <code>.fix.sh</code>. Boot and converge first: <code>./lab.sh up &amp;&amp; ./lab.sh wait-converged</code>.</p>
+    <table class="tbl">
+      <tr><th>Script</th><th>Change</th><th>Rung</th></tr>
+      <tr><td><code>faults/r1-mtu.sh</code></td><td>r1-e0's MTU to 1400; r7-e0 stays at 1500</td><td><a onclick="go('r1-mtu')">R1</a></td></tr>
+      <tr><td><code>faults/r2-area.sh</code></td><td>r2 (Level-1 only) into area 49.0009</td><td><a onclick="go('r2-area')">R2</a></td></tr>
+      <tr><td><code>faults/r3-auth.base.sh</code>, then <code>faults/r3-auth.sh</code></td><td>Hello authentication on r1-e0 and r7-e0 with one key, then r7-e0's key changed</td><td><a onclick="go('r3-auth')">R3</a></td></tr>
+      <tr><td><code>faults/r4-circuit.sh</code></td><td>r7-e1 made a LAN circuit; r2-e0 stays point-to-point</td><td><a onclick="go('r4-circuit')">R4</a></td></tr>
+      <tr><td><code>faults/r5-dup-sysid.sh</code></td><td>r7 given r3's system ID</td><td><a onclick="go('r5-dup-sysid')">R5</a></td></tr>
+      <tr><td><code>faults/r6-metric-style.sh</code></td><td>r7 to narrow metrics</td><td><a onclick="go('r6-metric-style')">R6</a></td></tr>
+      <tr><td><code>faults/r7-att.sh</code></td><td>r1 ignores the ATT bit</td><td><a onclick="go('r7-att')">R7</a></td></tr>
+      <tr><td><code>faults/r8-overload.sh</code></td><td>Overload bit set on r6</td><td><a onclick="go('r8-overload')">R8</a></td></tr>
+      <tr><td><code>faults/r9-boss.sh</code></td><td>The R4, R6 and R8 faults at once; undo with their three fix scripts</td><td><a onclick="go('r9-boss')">R9</a></td></tr>
+    </table>
+    <p>Adjacency faults take up to the 30 s hold time to show: the old adjacency has to time out first.</p>
+  </div>
+
+  <div class="card">
+    <h2>Captures</h2>
+    <ul>
+      <li><code>captures.tsv</code>: one row per capture, <code>id</code>, the source files it depends on, and the shell command. Every command boots a fresh lab, so no capture inherits an earlier fault.</li>
+      <li><code>./run-capture.sh [id …]</code> (in the container) runs rows under a per-capture <code>timeout</code> (300 s; <code>CAP_TIMEOUT</code> changes it) and writes <code>captures/&lt;id&gt;.txt</code>. Each file starts with a <code># src &lt;file&gt; &lt;sha256&gt;</code> line per source and the <code># cmd</code> line.</li>
+      <li><code>./check.sh [id …]</code> matches each capture against its regexes in <code>expect.tsv</code>. They check shape (states, LSP IDs, routes present or absent), never sequence numbers, checksums or timers.</li>
+      <li>On the repository side, <code>node scripts/sync-labs.mjs isis --check</code> fails when a capture or source embedded in this page differs from <code>labs/isis/</code>, or when a source changed after its capture was taken (the <code># src</code> hash no longer matches); <code>--write</code> refreshes the page.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Running on a remote host</h2>
+    <p><code>remote.sh</code> runs on your workstation and drives a remote x86-64 Linux host with Docker over SSH. The host comes only from the environment; it is never written to a file:</p>
+    <pre class="term"><code>LAB_HOST=user@host ./remote.sh                 # every capture
+LAB_HOST=user@host ./remote.sh r1.before.nbr   # one capture
+CAP_TIMEOUT=600 LAB_HOST=user@host ./remote.sh # a longer per-capture timeout</code></pre>
+    <ol>
+      <li>rsync the kit to <code>~/isis-lab/</code> on the host;</li>
+      <li>build the <code>isis-lab</code> image there;</li>
+      <li>run <code>run-capture.sh</code> and <code>check.sh</code> in a container with the flags above;</li>
+      <li>hand the files back to the host user (the container writes as root);</li>
+      <li>rsync <code>captures/</code> back;</li>
+      <li>run the repository's leak gate over every capture, locally.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Shared-host rules</h2>
+    <table class="tbl">
+      <tr><th>Rule</th><th>Why</th></tr>
+      <tr><td>Container only: every link, bridge and namespace lives inside it</td><td>Nothing appears in the host's network; other users see one container</td></tr>
+      <tr><td>No <code>sudo</code>, no host sysctls, no <code>--privileged</code></td><td>Host settings are global; the lab works around read-only <code>/proc/sys</code> instead</td></tr>
+      <tr><td>Every run under a <code>timeout</code></td><td>A hung lab cannot hold the host</td></tr>
+      <tr><td><code>--rm</code>; no named volumes or networks</td><td>Nothing is left behind when a run ends or fails</td></tr>
+      <tr><td>Fixed <code>--hostname</code>, documentation addresses only</td><td>Captures carry no trace of the machine or a real network</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>The kit's scripts</h2>
+    <details class="src"><summary>Dockerfile</summary><button class="copy">Copy</button><pre><code><!--SRC:Dockerfile--># isis-lab: FRR 10.7.1 plus packet tools. Build: docker build -t isis-lab - &lt; Dockerfile
+# The base is pinned by digest. Its entrypoint would start FRR&#39;s default daemons, so
+# replace it with plain tini (zombie reaping); lab.sh starts one FRR instance per router.
+FROM quay.io/frrouting/frr:10.7.1@sha256:e995beaa50fdc9edb35eadcfefa29b7f062cc06f2b812613789b68fa541554d2
+
+RUN apk add --no-cache tcpdump tshark
+
+ENTRYPOINT [&quot;/sbin/tini&quot;, &quot;--&quot;]
+CMD [&quot;sh&quot;]
+<!--/SRC:Dockerfile--></code></pre></details>
+    <details class="src"><summary>topo.tsv</summary><button class="copy">Copy</button><pre><code><!--SRC:topo.tsv--># IS-IS lab topology. Tab-separated.
+#   router &lt;name&gt; &lt;level&gt; &lt;area&gt;              level = level-1 | level-1-2 | level-2-only
+#   link   &lt;name&gt; &lt;rA&gt;:&lt;ifA&gt; &lt;rB&gt;:&lt;ifB&gt; [metric]
+#   lan    &lt;name&gt; &lt;router&gt;:&lt;if&gt; &lt;router&gt;:&lt;if&gt; ...
+# Interface rN-eI has MAC 02:00:00:00:0N:0I. A link or LAN is built only if every member is booted.
+router	r1	level-1	49.0001
+router	r2	level-1	49.0001
+router	r3	level-1-2	49.0001
+router	r7	level-1-2	49.0001
+router	r4	level-1-2	49.0002
+router	r5	level-1	49.0002
+router	r6	level-2-only	49.0003
+lan	lan1	r1:r1-e1	r2:r2-e1	r3:r3-e1
+link	l1	r1:r1-e0	r7:r7-e0	20
+link	l2	r2:r2-e0	r7:r7-e1
+link	l3	r3:r3-e0	r6:r6-e0
+link	l4	r6:r6-e1	r4:r4-e0
+link	l5	r7:r7-e2	r4:r4-e1
+link	l6	r4:r4-e2	r5:r5-e0
+<!--/SRC:topo.tsv--></code></pre></details>
+    <details class="src"><summary>lab.sh</summary><button class="copy">Copy</button><pre><code><!--SRC:lab.sh-->#!/bin/sh
+# lab.sh — build and drive the IS-IS lab: one network namespace per router, in one container.
+# Run it inside the isis-lab container (see README.md); it needs NET_ADMIN and SYS_ADMIN.
+#
+#   ./lab.sh up [rN ...]                 boot routers (default: all) plus the links/LANs whose members are all booted
+#   ./lab.sh down                        stop everything and remove the namespaces
+#   ./lab.sh vtysh rN &#39;cmd&#39; [&#39;cmd&#39; ...]  run vtysh commands on rN; prints the output only
+#   ./lab.sh sh rN cmd [args ...]        run a command inside rN&#39;s namespace
+#   ./lab.sh wait-converged [secs]       wait until LSDBs are stable for 5 s (default timeout 90 s)
+#   ./lab.sh pcap rN ifname secs [filter]  capture on rN&#39;s ifname for secs seconds; prints the pcap path
+#
+# Exit codes: 0 ok, 2 usage / lab already up, 3 wait-converged timeout.
+# Router PIDs live in /run/isis-lab/&lt;name&gt;.pid (the holder process of each namespace).
+set -u
+HERE=$(cd &quot;$(dirname &quot;$0&quot;)&quot; &amp;&amp; pwd)
+TOPO=$HERE/topo.tsv
+RUN=/run/isis-lab
+STABLE=5
+
+die() { echo &quot;lab.sh: $*&quot; &gt;&amp;2; exit 2; }
+topo() { grep -v -e &#39;^#&#39; -e &#39;^[[:space:]]*$&#39; &quot;$TOPO&quot;; }
+all_routers() { topo | awk -F&#39;\t&#39; &#39;$1==&quot;router&quot;{print $2}&#39;; }
+pidof_ns() { cat &quot;$RUN/$1.pid&quot; 2&gt;/dev/null; }
+nsx() { n=$1; shift; nsenter -t &quot;$(pidof_ns &quot;$n&quot;)&quot; -n -u &quot;$@&quot;; }
+in_set() { case &quot; $SET &quot; in *&quot; $1 &quot;*) return 0;; esac; return 1; }
+
+live_pids() {  # holder PIDs that are still alive
+  for f in &quot;$RUN&quot;/*.pid; do
+    [ -f &quot;$f&quot; ] || continue
+    p=$(cat &quot;$f&quot;); [ -d &quot;/proc/$p&quot; ] &amp;&amp; echo &quot;$p&quot;
+  done
+}
+
+# Start a holder process in fresh net+uts namespaces; record its PID.
+spawn_ns() {
+  mine=$(readlink /proc/self/ns/net)
+  unshare -n -u sh -c &quot;hostname $1; exec sleep 100000000&quot; &gt;/dev/null 2&gt;&amp;1 &lt;/dev/null &amp;
+  p=$!
+  echo &quot;$p&quot; &gt; &quot;$RUN/$1.pid&quot;
+  i=0
+  while [ &quot;$(readlink &quot;/proc/$p/ns/net&quot;)&quot; = &quot;$mine&quot; ]; do
+    i=$((i + 1)); [ $i -gt 100 ] &amp;&amp; die &quot;namespace for $1 did not appear&quot;
+    sleep 0.05
+  done
+}
+
+mac_of() {  # rN-eI -&gt; 02:00:00:00:0N:0I
+  n=${1#r}; n=${n%%-*}; i=${1##*-e}
+  printf &#39;02:00:00:00:%02x:%02x&#39; &quot;$n&quot; &quot;$i&quot;
+}
+
+# Create a veth pair in the container namespace and move one end into rA&#39;s namespace;
+# the other end goes to rB&#39;s namespace ($3 = router) or the LAN bridge ($3 = lan name).
+mkveth() {  # &lt;ifA&gt; &lt;routerA&gt; &lt;ifB-or-peername&gt; &lt;macB-or-empty&gt; &lt;dest-ns-name&gt;
+  if [ -n &quot;$4&quot; ]; then
+    ip link add &quot;$1&quot; address &quot;$(mac_of &quot;$1&quot;)&quot; type veth peer name &quot;$3&quot; address &quot;$4&quot; || die &quot;up: cannot create veth $1 &lt;-&gt; $3&quot;
+  else
+    ip link add &quot;$1&quot; address &quot;$(mac_of &quot;$1&quot;)&quot; type veth peer name &quot;$3&quot; || die &quot;up: cannot create veth $1 &lt;-&gt; $3&quot;
+  fi
+  ip link set &quot;$1&quot; netns &quot;$(pidof_ns &quot;$2&quot;)&quot; || die &quot;up: cannot move $1 into $2&quot;
+  ip link set &quot;$3&quot; netns &quot;$(pidof_ns &quot;$5&quot;)&quot; || die &quot;up: cannot move $3 into $5&quot;
+}
+
+cmd_up() {
+  SET=${*:-$(all_routers | tr &quot;\n&quot; &quot; &quot;)}
+  for r in $SET; do all_routers | grep -qx &quot;$r&quot; || die &quot;up: unknown router: $r&quot;; done
+  if [ -n &quot;$(live_pids)&quot; ]; then die &quot;up: lab already up (run ./lab.sh down first)&quot;; fi
+  rm -rf &quot;$RUN&quot;; mkdir -p &quot;$RUN&quot;
+  topo &gt; &quot;$RUN/topo.rows&quot;   # loops read this file so they run in this shell and die() aborts up
+
+  for r in $SET; do spawn_ns &quot;$r&quot;; done
+  while IFS=&#39;	&#39; read -r kind name a b c rest; do
+    [ &quot;$kind&quot; = lan ] || continue
+    all=1; for m in $a $b $c $rest; do in_set &quot;${m%%:*}&quot; || all=0; done
+    [ $all = 1 ] || continue
+    echo &quot;$name&quot; &gt;&gt; &quot;$RUN/lans&quot;
+  done &lt; &quot;$RUN/topo.rows&quot;
+  if [ -f &quot;$RUN/lans&quot; ]; then for l in $(cat &quot;$RUN/lans&quot;); do
+    spawn_ns &quot;$l&quot;
+    nsx &quot;$l&quot; ip link add br0 type bridge || die &quot;up: cannot create bridge in $l&quot;
+    nsx &quot;$l&quot; ip link set br0 up || die &quot;up: cannot bring up bridge in $l&quot;
+  done; fi
+
+  # links and LANs
+  while IFS=&#39;	&#39; read -r kind name a b c rest; do
+    case $kind in
+      link)
+        ra=${a%%:*}; rb=${b%%:*}; ia=${a#*:}; ib=${b#*:}
+        in_set &quot;$ra&quot; &amp;&amp; in_set &quot;$rb&quot; || continue
+        mkveth &quot;$ia&quot; &quot;$ra&quot; &quot;$ib&quot; &quot;$(mac_of &quot;$ib&quot;)&quot; &quot;$rb&quot; ;;
+      lan)
+        grep -qx &quot;$name&quot; &quot;$RUN/lans&quot; 2&gt;/dev/null || continue
+        for m in $a $b $c $rest; do
+          r=${m%%:*}; i=${m#*:}
+          mkveth &quot;$i&quot; &quot;$r&quot; &quot;$name-$r&quot; &quot;&quot; &quot;$name&quot;
+          nsx &quot;$name&quot; ip link set &quot;$name-$r&quot; master br0 || die &quot;up: cannot attach $name-$r to $name bridge&quot;
+          nsx &quot;$name&quot; ip link set &quot;$name-$r&quot; up || die &quot;up: cannot bring up $name-$r&quot;
+        done ;;
+    esac
+  done &lt; &quot;$RUN/topo.rows&quot;
+
+  # configs, then FRR (one instance per router, named after it)
+  for r in $SET; do
+    d=/etc/frr/$r
+    mkdir -p &quot;$d&quot; &quot;/var/run/frr/$r&quot; &quot;/var/lib/frr/$r&quot;
+    printf &#39;zebra=yes\nmgmtd=yes\nisisd=yes\nstaticd=no\nvtysh_enable=yes\nwatchfrr_options=&quot;&quot;\n&#39; &gt; &quot;$d/daemons&quot;
+    : &gt; &quot;$d/vtysh.conf&quot;
+    cp &quot;$HERE/configs/$r.conf&quot; &quot;$d/frr.conf&quot;
+    chown -R frr:frr &quot;$d&quot; &quot;/var/run/frr/$r&quot; &quot;/var/lib/frr/$r&quot;
+    nsx &quot;$r&quot; ip link set lo up || die &quot;up: cannot bring up lo in $r&quot;
+    for ifn in $(nsx &quot;$r&quot; ip -o link show | awk -F&quot;: &quot; &#39;{sub(/@.*/, &quot;&quot;, $2); print $2}&#39;); do
+      nsx &quot;$r&quot; ip link set &quot;$ifn&quot; up || die &quot;up: cannot bring up $ifn in $r&quot;
+    done
+  done
+  for r in $SET; do
+    nsx &quot;$r&quot; /usr/lib/frr/frrinit.sh start &quot;$r&quot; &gt; &quot;$RUN/$r.init.log&quot; 2&gt;&amp;1 || echo &quot;lab.sh: frrinit start $r failed (see $RUN/$r.init.log)&quot; &gt;&amp;2
+  done
+}
+
+cmd_down() {
+  [ -d &quot;$RUN&quot; ] || return 0
+  for f in &quot;$RUN&quot;/*.pid; do
+    [ -f &quot;$f&quot; ] || continue
+    p=$(cat &quot;$f&quot;); [ -d &quot;/proc/$p&quot; ] || continue
+    ns=$(readlink &quot;/proc/$p/ns/net&quot;)
+    for q in /proc/[0-9]*; do   # every process in that namespace, FRR daemons included
+      [ &quot;$(readlink &quot;$q/ns/net&quot; 2&gt;/dev/null)&quot; = &quot;$ns&quot; ] &amp;&amp; kill -9 &quot;${q#/proc/}&quot; 2&gt;/dev/null
+    done
+  done
+  for f in &quot;$RUN&quot;/*.pid; do [ -f &quot;$f&quot; ] &amp;&amp; wait &quot;$(cat &quot;$f&quot;)&quot; 2&gt;/dev/null; done
+  rm -rf &quot;$RUN&quot; /etc/frr/r[0-9]* /var/run/frr/r[0-9]* /var/lib/frr/r[0-9]* 2&gt;/dev/null
+  return 0
+}
+
+cmd_vtysh() {
+  [ $# -ge 2 ] || die &quot;usage: lab.sh vtysh rN &#39;cmd&#39; [&#39;cmd&#39; ...]&quot;
+  r=$1; shift
+  [ -f &quot;$RUN/$r.pid&quot; ] || die &quot;vtysh: $r is not up&quot;
+  n=$#; i=0
+  while [ $i -lt $n ]; do c=$1; shift; set -- &quot;$@&quot; -c &quot;$c&quot;; i=$((i + 1)); done
+  vtysh -N &quot;$r&quot; &quot;$@&quot;
+}
+
+cmd_sh() {
+  [ $# -ge 2 ] || die &quot;usage: lab.sh sh rN cmd [args ...]&quot;
+  [ -f &quot;$RUN/$1.pid&quot; ] || die &quot;sh: $1 is not up&quot;
+  nsx &quot;$@&quot;
+}
+
+# Sorted &quot;router level lsp-id seq&quot; lines for every booted router.
+snapshot() {
+  for f in &quot;$RUN&quot;/r*.pid; do
+    [ -f &quot;$f&quot; ] || continue
+    r=$(basename &quot;$f&quot; .pid)
+    vtysh -N &quot;$r&quot; -c &#39;show isis database&#39; 2&gt;/dev/null | awk -v r=&quot;$r&quot; &#39;
+      /Level-1/ {lv=1} /Level-2/ {lv=2}
+      $1 ~ /\.[0-9a-f][0-9a-f]-[0-9a-f][0-9a-f]$/ {
+        for (i = 2; i &lt;= NF; i++) if ($i ~ /^0x[0-9a-f]+$/) { print r, &quot;L&quot; lv, $1, $i; break } }&#39;
+  done | sort
+}
+
+# One line per expected circuit: &quot;&lt;router&gt; &lt;ifname&gt; &lt;neighbors&gt;&quot; for every link/LAN whose members are all booted.
+# A p2p link expects 1 neighbor; a LAN expects members-1.
+want_adj() {
+  topo | awk -F&#39;\t&#39; -v set=&quot; $(ls &quot;$RUN&quot; | sed -n &#39;s/\.pid$//p&#39; | tr &#39;\n&#39; &#39; &#39;) &quot; &#39;
+    function up(m) { split(m, x, &quot;:&quot;); return index(set, &quot; &quot; x[1] &quot; &quot;) &gt; 0 }
+    $1==&quot;link&quot; { if (up($3) &amp;&amp; up($4)) { split($3,a,&quot;:&quot;); split($4,b,&quot;:&quot;); print a[1], a[2], 1; print b[1], b[2], 1 } }
+    $1==&quot;lan&quot;  { n=0; for (i=3;i&lt;=NF;i++) if (up($i)) n++
+                 if (n==NF-2) for (i=3;i&lt;=NF;i++) { split($i,a,&quot;:&quot;); print a[1], a[2], n-1 } }&#39;
+}
+
+# Prints each &quot;&lt;router&gt; &lt;ifname&gt;&quot; circuit that lacks its expected Up neighbors. Neighbors are counted by
+# distinct system ID on that interface (an L1/L2 neighbor is listed once per level).
+adj_ok() {
+  want_adj | while read -r r ifn n; do
+    have=$(vtysh -N &quot;$r&quot; -c &#39;show isis neighbor&#39; 2&gt;/dev/null | awk -v i=&quot;$ifn&quot; &#39;$2==i &amp;&amp; $4==&quot;Up&quot;{print $1}&#39; | sort -u | wc -l)
+    [ &quot;$have&quot; -ge &quot;$n&quot; ] || echo &quot;$r $ifn&quot;
+  done
+}
+
+cmd_wait() {
+  limit=${1:-90}
+  case $limit in &#39;&#39;|*[!0-9]*) die &quot;wait-converged: bad timeout: $limit&quot;;; esac
+  [ -d &quot;$RUN&quot; ] || die &quot;wait-converged: lab is not up&quot;
+  start=$(date +%s); last=&quot;&quot;; since=$start
+  while :; do
+    now=$(date +%s)
+    cur=$(snapshot | cksum)
+    if [ -n &quot;$(snapshot)&quot; ] &amp;&amp; [ -z &quot;$(adj_ok)&quot; ]; then
+      if [ &quot;$cur&quot; != &quot;$last&quot; ]; then last=$cur; since=$now; fi
+      [ $((now - since)) -ge $STABLE ] &amp;&amp; return 0
+    else
+      last=&quot;&quot;; since=$now
+    fi
+    if [ $((now - start)) -ge &quot;$limit&quot; ]; then
+      echo &quot;wait-converged: timeout after ${limit}s (LSDBs not stable for ${STABLE}s with all adjacencies up)&quot; &gt;&amp;2
+      exit 3
+    fi
+    sleep 1
+  done
+}
+
+cmd_pcap() {
+  [ $# -ge 3 ] || die &quot;usage: lab.sh pcap rN ifname secs [filter]&quot;
+  r=$1; ifn=$2; secs=$3; shift 3
+  [ -f &quot;$RUN/$r.pid&quot; ] || die &quot;pcap: $r is not up&quot;
+  out=/tmp/$r-$ifn.pcap
+  nsx &quot;$r&quot; timeout -s INT &quot;$secs&quot; tcpdump -nn -i &quot;$ifn&quot; -w &quot;$out&quot; &quot;$@&quot; &gt;/dev/null 2&gt;&amp;1
+  echo &quot;$out&quot;
+}
+
+[ $# -ge 1 ] || die &quot;usage: lab.sh up|down|vtysh|sh|wait-converged|pcap ...&quot;
+sub=$1; shift
+case $sub in
+  up) cmd_up &quot;$@&quot; ;;
+  down) cmd_down ;;
+  vtysh) cmd_vtysh &quot;$@&quot; ;;
+  sh) cmd_sh &quot;$@&quot; ;;
+  wait-converged) cmd_wait &quot;$@&quot; ;;
+  pcap) cmd_pcap &quot;$@&quot; ;;
+  *) die &quot;unknown command: $sub&quot; ;;
+esac
+<!--/SRC:lab.sh--></code></pre></details>
+    <details class="src"><summary>run-capture.sh</summary><button class="copy">Copy</button><pre><code><!--SRC:run-capture.sh-->#!/bin/bash
+# run-capture.sh — run rows of captures.tsv and write captures/&lt;id&gt;.txt (inside the isis-lab container).
+# usage: ./run-capture.sh [id ...]        (no ids = every row)
+#
+# Each capture file is:
+#   # src &lt;file&gt; &lt;sha256&gt;     one line per source listed in the row (&quot;-&quot; = none)
+#   # cmd &lt;command&gt;
+#   &lt;combined stdout+stderr of the command&gt;
+# C0 control bytes other than \t \n \r are stripped, so ANSI colour and stray
+# binary bytes never reach the guide. The command&#39;s exit status is ignored:
+# check.sh decides whether a capture is good.
+set -u
+cd &quot;$(dirname &quot;$0&quot;)&quot; || exit 2
+
+TSV=captures.tsv
+TIMEOUT=${CAP_TIMEOUT:-300}   # seconds per capture, so a hung lab cannot stall a run
+
+rows() { grep -v -e &#39;^#&#39; -e &#39;^[[:space:]]*$&#39; &quot;$TSV&quot;; }
+
+# Reject unknown ids before running anything.
+for want in &quot;$@&quot;; do
+  rows | cut -f1 | grep -qxF -- &quot;$want&quot; || { echo &quot;run-capture: unknown id: $want&quot; &gt;&amp;2; exit 2; }
+done
+
+mkdir -p captures
+while IFS=$&#39;\t&#39; read -r id srcs cmd; do
+  if [ $# -gt 0 ]; then
+    hit=0; for want in &quot;$@&quot;; do [ &quot;$want&quot; = &quot;$id&quot; ] &amp;&amp; hit=1; done
+    [ $hit -eq 1 ] || continue
+  fi
+  out=captures/$id.txt
+  ./lab.sh down   # every capture boots a fresh lab
+  if [ &quot;$srcs&quot; != &quot;-&quot; ]; then
+    IFS=&#39;,&#39; read -ra files &lt;&lt;&lt; &quot;$srcs&quot;
+    for f in &quot;${files[@]}&quot;; do
+      [ -f &quot;$f&quot; ] || { echo &quot;run-capture: $id: source not found: $f&quot; &gt;&amp;2; exit 2; }
+    done
+  fi
+  {
+    if [ &quot;$srcs&quot; != &quot;-&quot; ]; then
+      IFS=&#39;,&#39; read -ra files &lt;&lt;&lt; &quot;$srcs&quot;
+      for f in &quot;${files[@]}&quot;; do
+        echo &quot;# src $f $(sha256sum &quot;$f&quot; | cut -d&#39; &#39; -f1)&quot;
+      done
+    fi
+    echo &quot;# cmd $cmd&quot;
+    timeout -k 5 &quot;$TIMEOUT&quot; bash -c &quot;$cmd&quot; &lt; /dev/null 2&gt;&amp;1 | tr -d &#39;\000-\010\013\014\016-\037&#39;
+  } &gt; &quot;$out&quot; || exit 2
+  echo &quot;captured $id&quot;
+done &lt; &lt;(rows)
+<!--/SRC:run-capture.sh--></code></pre></details>
+    <details class="src"><summary>check.sh</summary><button class="copy">Copy</button><pre><code><!--SRC:check.sh-->#!/bin/bash
+# check.sh — match captures/&lt;id&gt;.txt against expect.tsv (inside the isis-lab container).
+# usage: ./check.sh [id ...]              (no ids = every id in expect.tsv)
+# Prints PASS &lt;id&gt; or FAIL &lt;id&gt;: &lt;reason&gt; per id; exits 1 on any miss.
+# Regexes are POSIX ERE and see only the capture body, never the # src / # cmd header.
+set -u
+cd &quot;$(dirname &quot;$0&quot;)&quot; || exit 2
+
+TSV=expect.tsv
+exp() { grep -v -e &#39;^#&#39; -e &#39;^[[:space:]]*$&#39; &quot;$TSV&quot;; }
+
+if [ $# -eq 0 ]; then
+  ids=()  # bash 3.2 (macOS) has no mapfile
+  while IFS= read -r id; do ids+=(&quot;$id&quot;); done &lt; &lt;(exp | cut -f1 | awk &#39;!seen[$0]++&#39;)
+else
+  ids=(&quot;$@&quot;)
+fi
+
+rc=0
+for id in ${ids[@]+&quot;${ids[@]}&quot;}; do
+  f=captures/$id.txt
+  if [ ! -f &quot;$f&quot; ]; then echo &quot;FAIL $id: no captures/$id.txt&quot;; rc=1; continue; fi
+  body=$(awk &#39;h &amp;&amp; /^# (src|cmd) /{next} {h=0; print}&#39; h=1 &quot;$f&quot;)
+  n=0; miss=0
+  while IFS=$&#39;\t&#39; read -r eid re; do
+    [ &quot;$eid&quot; = &quot;$id&quot; ] || continue
+    n=$((n + 1))
+    printf &#39;%s\n&#39; &quot;$body&quot; | grep -Eq -- &quot;$re&quot; || { echo &quot;FAIL $id: missing /$re/&quot;; miss=1; }
+  done &lt; &lt;(exp)
+  if [ $n -eq 0 ]; then echo &quot;FAIL $id: no expectations in $TSV&quot;; miss=1; fi
+  if [ $miss -eq 0 ]; then echo &quot;PASS $id&quot;; else rc=1; fi
+done
+exit $rc
+<!--/SRC:check.sh--></code></pre></details>
+    <details class="src"><summary>remote.sh</summary><button class="copy">Copy</button><pre><code><!--SRC:remote.sh-->#!/usr/bin/env bash
+# remote.sh — run lab captures on a remote x86-64 Linux Docker host. Runs on your workstation.
+# usage: LAB_HOST=user@host ./remote.sh [capture-id ...]   (no ids = every row of captures.tsv)
+#        CAP_TIMEOUT=&lt;s&gt; raises run-capture.sh&#39;s per-capture timeout (default 300 s)
+#
+# Capture run, in order:
+#   1. rsync this directory to ~/isis-lab/ on the host
+#   2. docker build -t isis-lab (the Dockerfile copies nothing, so no build context is sent)
+#   3. run-capture.sh &lt;ids&gt; &amp;&amp; check.sh &lt;ids&gt; in the container
+#   4. chown /lab back to the host user (uid/gid expanded by the host&#39;s shell)
+#   5. rsync captures/ back
+#   6. leak-gate.sh over every capture, here (the container has no repo, git or term list)
+# Only the host&#39;s sudo-free Docker is used; nothing on the host is reconfigured. NET_ADMIN and
+# SYS_ADMIN (see README.md) let lab.sh build the router namespaces inside the container.
+set -euo pipefail
+: &quot;${LAB_HOST:?set LAB_HOST=user@host}&quot;
+cd &quot;$(dirname &quot;$0&quot;)&quot;
+
+SSH=(ssh -o BatchMode=yes)
+RSH=&quot;ssh -o BatchMode=yes&quot;
+RDIR=isis-lab
+# Expanded by the host&#39;s shell after &quot;cd isis-lab&quot;, so $PWD is the host&#39;s lab copy.
+BASE=&#39;--rm --hostname isis-lab --cap-add NET_ADMIN --cap-add SYS_ADMIN -v &quot;$PWD&quot;:/lab -w /lab&#39;
+
+up()    { rsync -az --delete -e &quot;$RSH&quot; ./ &quot;$LAB_HOST:$RDIR/&quot;; }
+build() { &quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &quot;cd $RDIR &amp;&amp; docker build -q -t isis-lab - &lt; Dockerfile&quot;; }
+
+for id in &quot;$@&quot;; do
+  [[ $id =~ ^[A-Za-z0-9._-]+$ ]] || { echo &quot;remote.sh: bad capture id: $id&quot; &gt;&amp;2; exit 2; }
+done
+ids=&quot;$*&quot;
+if [ -n &quot;${CAP_TIMEOUT:-}&quot; ]; then
+  [[ $CAP_TIMEOUT =~ ^[1-9][0-9]*$ ]] || { echo &quot;remote.sh: CAP_TIMEOUT must be a positive integer (seconds), got: $CAP_TIMEOUT&quot; &gt;&amp;2; exit 2; }
+fi
+
+up; build
+set +e
+&quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &quot;cd $RDIR &amp;&amp; docker run $BASE ${CAP_TIMEOUT:+-e CAP_TIMEOUT=$CAP_TIMEOUT} isis-lab bash -c &#39;./run-capture.sh $ids &amp;&amp; ./check.sh $ids&#39;&quot;
+run_rc=$?
+&quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &#39;cd isis-lab &amp;&amp; docker run --rm -v &quot;$PWD&quot;:/lab isis-lab chown -R &quot;$(id -u):$(id -g)&quot; /lab&#39;
+set -e
+mkdir -p captures
+rsync -az -e &quot;$RSH&quot; &quot;$LAB_HOST:$RDIR/captures/&quot; captures/
+
+gate=$(git rev-parse --show-toplevel)/scripts/leak-gate.sh
+set +e
+&quot;$gate&quot; captures/*.txt
+leak_rc=$?
+set -e
+[ $leak_rc -eq 0 ] || { echo &quot;remote.sh: leak gate failed (exit $leak_rc)&quot; &gt;&amp;2; exit 1; }
+exit $run_rc
+<!--/SRC:remote.sh--></code></pre></details>
+  </div>
 </section>
 
 <section id="ref-glossary" class="section">
   <h1>Glossary</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <div class="card">
+    <table class="tbl">
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Adjacency</td><td>A neighbor relationship on one circuit at one level, kept alive by hellos; LSPs flood only over adjacencies in state Up</td></tr>
+      <tr><td>Adj-SID / LAN-Adj-SID</td><td>A Segment Routing label for one adjacency (sub-TLV 31 / 32 of TLV 22)</td></tr>
+      <tr><td>Area address</td><td>The leading part of the NET (<code>49.0001</code>); Level-1 routers in one area share it</td></tr>
+      <tr><td>ATT bit</td><td>Set by an L1/L2 router in its Level-1 LSP while it reaches another area; Level-1 routers compute a default route toward it</td></tr>
+      <tr><td>Circuit</td><td>An interface as IS-IS sees it: point-to-point or LAN (broadcast)</td></tr>
+      <tr><td>CSNP</td><td>Complete Sequence Numbers PDU: a summary of every LSP in a range; the DIS sends one every 10 s on a LAN</td></tr>
+      <tr><td>DIS</td><td>Designated Intermediate System: the router that speaks for a LAN, originating its pseudonode LSP and sending CSNPs; highest priority, then highest MAC; no backup</td></tr>
+      <tr><td>ECMP</td><td>Equal-cost multipath: more than one first hop at the same total metric</td></tr>
+      <tr><td>End SID / End.X SID</td><td>SRv6 SIDs for a node and for an adjacency; uN and uA in uSID form</td></tr>
+      <tr><td>Flex-Algo / FAD</td><td>A user-defined SPF variant (algorithm 128–255) described by a Flexible Algorithm Definition</td></tr>
+      <tr><td>Fragment</td><td>The last byte of an LSP ID; a router whose TLVs don't fit one LSP sends fragments 00, 01, …</td></tr>
+      <tr><td>Hello padding</td><td>Padding TLVs that fill a hello to the link MTU, so an MTU mismatch shows up as a stuck adjacency rather than as large LSPs dropped later</td></tr>
+      <tr><td>Holding time</td><td>How long a neighbor keeps the adjacency without a hello; sent in every IIH</td></tr>
+      <tr><td>IIH</td><td>IS-IS Hello: the LAN hello (L1, L2) or the point-to-point hello</td></tr>
+      <tr><td>L1, L2, L1/L2</td><td>Level 1 routes within an area; Level 2 between areas; an L1/L2 router runs both and joins its area to the backbone</td></tr>
+      <tr><td>Leaking</td><td>Advertising selected Level-2 prefixes into Level 1, with the up/down bit set</td></tr>
+      <tr><td>Locator</td><td>An SRv6 prefix (<code>fcbb:bb00:N::/48</code> here) that a router's SIDs sit under; TLV 27</td></tr>
+      <tr><td>LSDB</td><td>Link-state database: every LSP a router holds, one per level</td></tr>
+      <tr><td>LSP</td><td>Link State PDU: a router's description of its links and prefixes, flooded to every router of the level</td></tr>
+      <tr><td>LSP ID</td><td>System ID + pseudonode byte + fragment number, written <code>sysid.pn-frag</code></td></tr>
+      <tr><td>MSD</td><td>Maximum SID Depth: how many labels or SIDs a router can push or process</td></tr>
+      <tr><td>MT</td><td>Multi-topology: a separate graph per address family (RFC 5120)</td></tr>
+      <tr><td>Narrow / wide metrics</td><td>The original 6-bit metric TLVs (2, 128) and the 24/32-bit ones (22, 135) with room for sub-TLVs</td></tr>
+      <tr><td>NET</td><td>Network Entity Title: area + system ID + NSEL 00, the router's IS-IS address</td></tr>
+      <tr><td>NLPID</td><td>Network Layer Protocol ID: <code>0xcc</code> IPv4, <code>0x8e</code> IPv6, in TLV 129</td></tr>
+      <tr><td>NSEL</td><td>The last byte of an NSAP; 00 in a NET</td></tr>
+      <tr><td>Overload bit (OL)</td><td>An LSP flag asking others not to route transit traffic through this router</td></tr>
+      <tr><td>Prefix-SID</td><td>A Segment Routing index for a prefix; label = SRGB base + index</td></tr>
+      <tr><td>PSNP</td><td>Partial Sequence Numbers PDU: acknowledges LSPs on P2P links, requests them on LANs</td></tr>
+      <tr><td>Pseudonode</td><td>The LAN as a vertex in the graph, described by the DIS's LSP with a non-zero pseudonode byte; its edges to the LAN's routers cost 0</td></tr>
+      <tr><td>Purge</td><td>Flooding an LSP with remaining lifetime 0 to remove it everywhere</td></tr>
+      <tr><td>Remaining lifetime</td><td>Seconds an LSP copy stays valid (1200 at origination by default); <code>Holdtime</code> in FRR's database view</td></tr>
+      <tr><td>Sequence number</td><td>An LSP's version; the higher number wins</td></tr>
+      <tr><td>SNPA</td><td>Subnetwork point of attachment: the link-layer (MAC) address</td></tr>
+      <tr><td>SPF</td><td>Shortest path first (Dijkstra) over the graph built from the LSDB</td></tr>
+      <tr><td>SRGB / SRLB</td><td>Segment Routing Global / Local Block: label ranges for Prefix-SIDs and for local SIDs such as Adj-SIDs</td></tr>
+      <tr><td>SRM / SSN</td><td>Per-LSP, per-circuit flags: send this LSP / send a sequence-number entry for it</td></tr>
+      <tr><td>System ID</td><td>The 6-byte router identifier inside the NET (<code>0000.0000.000N</code> here)</td></tr>
+      <tr><td>Three-way handshake</td><td>RFC 5303's point-to-point adjacency check: each end reports the neighbor it hears in TLV 240</td></tr>
+      <tr><td>TLV</td><td>Type, length, value: the encoding of everything after a PDU's fixed header</td></tr>
+      <tr><td>Two-way check</td><td>SPF uses an edge only if both ends list each other</td></tr>
+      <tr><td>Up/down bit</td><td>Marks a prefix leaked from Level 2 into Level 1, so it is never advertised back up</td></tr>
+      <tr><td>uSID, uN, uA</td><td>Compressed SRv6 SIDs (RFC 9800); uN is a node's End SID, uA an adjacency's End.X SID</td></tr>
+      <tr><td>ZeroAgeLifetime</td><td>How long a purged LSP header is kept after reaching lifetime 0 (60 s), so the purge finishes flooding</td></tr>
+    </table>
+  </div>
 </section>
 
 <section id="ref-reading" class="section">
   <h1>Further Reading</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">The standards cited in this guide, the sibling guides, and FRR's own documentation.</p>
+
+  <div class="card">
+    <h2>Standards</h2>
+    <ul>
+      <li><strong>ISO/IEC 10589:2002</strong>, the IS-IS base specification: PDUs, adjacencies, flooding, SPF, levels. RFC 1142 republished an earlier draft of it.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc1195" target="_blank" rel="noopener">RFC 1195</a>: Use of OSI IS-IS for Routing in TCP/IP and Dual Environments (TLVs 128, 129, 130, 132).</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc3719" target="_blank" rel="noopener">RFC 3719</a>: Recommendations for Interoperable Networks using IS-IS.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc5120" target="_blank" rel="noopener">RFC 5120</a>: Multi Topology Routing in IS-IS.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc5301" target="_blank" rel="noopener">RFC 5301</a>: Dynamic Hostname Exchange Mechanism for IS-IS.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc5302" target="_blank" rel="noopener">RFC 5302</a>: Domain-Wide Prefix Distribution with Two-Level IS-IS.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc5303" target="_blank" rel="noopener">RFC 5303</a>: Three-Way Handshake for IS-IS Point-to-Point Adjacencies.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc5304" target="_blank" rel="noopener">RFC 5304</a>: IS-IS Cryptographic Authentication.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc5305" target="_blank" rel="noopener">RFC 5305</a>: IS-IS Extensions for Traffic Engineering (wide metrics, TLVs 22, 134, 135).</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc5308" target="_blank" rel="noopener">RFC 5308</a>: Routing IPv6 with IS-IS.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc6119" target="_blank" rel="noopener">RFC 6119</a>: IPv6 Traffic Engineering in IS-IS (TLV 233).</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc6232" target="_blank" rel="noopener">RFC 6232</a>: Purge Originator Identification TLV for IS-IS.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc7981" target="_blank" rel="noopener">RFC 7981</a>: IS-IS Extensions for Advertising Router Information.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc8491" target="_blank" rel="noopener">RFC 8491</a>: Signaling Maximum SID Depth (MSD) Using IS-IS.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank" rel="noopener">RFC 8667</a>: IS-IS Extensions for Segment Routing.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9350" target="_blank" rel="noopener">RFC 9350</a>: IGP Flexible Algorithm.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9352" target="_blank" rel="noopener">RFC 9352</a>: IS-IS Extensions to Support Segment Routing over the IPv6 Data Plane.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9800" target="_blank" rel="noopener">RFC 9800</a>: Compressed SRv6 Segment List Encoding (uSID).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>In this collection</h2>
+    <div class="see-also">
+      <a href="sr-mpls-guide.html">SR-MPLS guide</a>
+      <a href="srv6-complete-guide.html">SRv6 complete guide</a>
+      <a href="srv6-network-programming-guide.html">SRv6 network programming</a>
+    </div>
+    <p>They pick up where chapters 8 and 9 stop: what the SIDs IS-IS carries do in the data plane, TI-LFA and Flex-Algo.</p>
+  </div>
+
+  <div class="card">
+    <h2>The implementation</h2>
+    <ul>
+      <li><a href="https://docs.frrouting.org/en/latest/isisd.html" target="_blank" rel="noopener">FRR user guide: IS-IS</a>: every command this guide's configs and show commands use.</li>
+      <li><a href="https://docs.frrouting.org/en/latest/" target="_blank" rel="noopener">FRR documentation</a>: zebra, vtysh and the other daemons the lab runs.</li>
+    </ul>
+  </div>
 </section>
 <!--/PART:ref-->
 
@@ -3837,6 +4876,105 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
     }
     stepTo(0);
   })();
+  // Triage trees (ref-triage): <div class="tree" data-tree="adj|route"> walks <script type="application/json" id="tree-adj|tree-route">.
+  // Nodes: question {id, q, cmd, field, answers: [{a, next} | {a, end}]}, leaf {id, fault, why, cmd, field, rung, note?, see?},
+  // jump {id, q, cmd, field, jump, label}. A jump restarts the walk: route.follow on the next router (same tree),
+  // route.lsp-missing in the adjacency tree. Text between backticks renders as <code>; everything else is textContent.
+  // scripts/test/isis-lab.test.mjs checks the data: reachability, no cycles, leaves -> rungs, IDs = Part II's.
+  const TREES = {};
+  document.querySelectorAll('.tree[data-tree]').forEach(box => {
+    const name = box.dataset.tree;
+    let data;
+    try { data = JSON.parse(document.getElementById('tree-' + name).textContent); } catch (e) { return; }
+    const nodes = new Map(data.nodes.map(n => [n.id, n]));
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const rich = (tag, cls, text) => {
+      const e = el(tag, cls);
+      String(text).split('`').forEach((part, i) => { if (part) e.append(i % 2 ? el('code', null, part) : document.createTextNode(part)); });
+      return e;
+    };
+    const button = (label, fn) => { const b = rich('button', null, label); b.type = 'button'; b.addEventListener('click', fn); return b; };
+    const sectionLink = (id, text, cls) => {
+      const a = el('a', cls, text);
+      a.href = '#' + id;
+      a.addEventListener('click', e => { e.preventDefault(); go(id); });
+      return a;
+    };
+    let trail = [];          // answers so far: [{id, a}]
+    let cur = data.start;    // a node id, or {end} for an answer that leaves the tree
+
+    box.replaceChildren();
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', data.title + ' tree');
+    const top = el('div', 'tree-top');
+    const ctl = el('div', 'tree-ctl');
+    const back = button('Back', () => { if (!trail.length) return; cur = trail.pop().id; render(); });
+    const restart = button('Restart', () => { trail = []; cur = data.start; render(); });
+    ctl.append(back, restart);
+    const crumbs = el('ol', 'tree-trail');
+    crumbs.setAttribute('aria-label', 'Answers so far');
+    top.append(crumbs, ctl);
+    const card = el('div', 'tree-card');
+    card.tabIndex = -1;
+    card.setAttribute('aria-live', 'polite');
+    box.append(top, card);
+
+    function answer(label, to) { trail.push({ id: typeof cur === 'string' ? cur : '', a: label }); cur = to; render(true); }
+    function runRead(n) {
+      const dl = el('dl', 'tree-rr');
+      dl.append(el('dt', null, 'Run'), rich('dd', null, n.cmd), el('dt', null, 'Read'), rich('dd', null, n.field));
+      return dl;
+    }
+    function render(focus) {
+      back.disabled = restart.disabled = !trail.length;
+      crumbs.replaceChildren();
+      trail.forEach(t => { const li = rich('li', null, ' ' + t.a); li.prepend(el('code', null, t.id)); crumbs.append(li); });
+      if (!trail.length) crumbs.append(el('li', 'tree-none', 'No answers yet'));
+      card.replaceChildren();
+      if (typeof cur !== 'string') {
+        card.className = 'tree-card end';
+        card.append(el('div', 'tree-kind', 'Outside this guide\'s faults'), rich('p', 'tree-p', cur.end));
+      } else {
+        const n = nodes.get(cur);
+        const kind = n.rung ? 'leaf' : n.jump ? 'jump' : 'question';
+        card.className = 'tree-card ' + kind;
+        const k = el('div', 'tree-kind', (kind === 'leaf' ? 'Fault' : kind === 'jump' ? 'Start again' : 'Question') + ' · ');
+        k.append(el('span', 'tree-id', n.id));
+        card.append(k);
+        if (kind === 'question') {
+          card.append(rich('p', 'tree-q', n.q), runRead(n));
+          const ans = el('div', 'tree-ans');
+          n.answers.forEach(a => ans.append(button(a.a, () => answer(a.a, a.next || { end: a.end }))));
+          card.append(ans);
+        } else if (kind === 'jump') {
+          card.append(rich('p', 'tree-q', n.q), runRead(n));
+          const ans = el('div', 'tree-ans');
+          ans.append(button(n.label, () => {
+            const other = TREES[n.jump.split('.')[0]];
+            if (other === api) return answer(n.label, n.jump);
+            other.restart();
+            other.box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            other.focus();
+          }));
+          card.append(ans);
+        } else {
+          card.append(rich('p', 'tree-fault', n.fault), rich('p', 'tree-p', n.why), runRead(n));
+          if (n.note) {
+            const p = rich('p', 'tree-p', n.note + ' ');
+            if (n.see) p.append(sectionLink(n.see, (document.querySelector('#' + n.see + ' h1')?.textContent || n.see) + ' →'));
+            card.append(p);
+          }
+          const title = document.querySelector('#' + n.rung + ' h1')?.textContent || n.rung;
+          card.append(sectionLink(n.rung, 'Go to ' + title + ' →', 'tree-go'));
+        }
+      }
+      if (focus) card.focus({ preventScroll: true });
+    }
+    const api = { box, restart() { trail = []; cur = data.start; render(); }, focus() { card.focus({ preventScroll: true }); } };
+    TREES[name] = api;
+    render();
+  });
+
   // Section id a nav entry or in-content link opens, read from its onclick="go('id')".
   function navTarget(el) {
     return (el.getAttribute('onclick') || '').match(/go\('([^']+)'/)?.[1];

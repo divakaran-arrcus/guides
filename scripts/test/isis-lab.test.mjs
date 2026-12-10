@@ -67,3 +67,84 @@ test('only documentation address ranges appear in configs', () => {
     for (const m of c.matchAll(/ipv6 address (\S+?)\//g)) assert.match(m[1], /^2001:db8:/, `${name}: ${m[1]}`);
   }
 });
+
+// Triage trees (ref-triage): <script type="application/json" id="tree-adj|tree-route"> in isis-guide.html.
+// Node kinds: question {id, q, cmd, field, answers: [{a, next} | {a, end}]}, leaf {id, fault, cmd, field, rung},
+// jump {id, q, cmd, field, jump}. A jump restarts a walk (on another router, or in the other tree), so it is not
+// an edge for the reachability/cycle checks; its target must exist.
+const GUIDE = readFileSync(join(LAB, '..', '..', 'isis-guide.html'), 'utf8');
+const RUNGS = ['r1-mtu', 'r2-area', 'r3-auth', 'r4-circuit', 'r5-dup-sysid', 'r6-metric-style', 'r7-att', 'r8-overload'];
+function treeData(name) {
+  const m = GUIDE.match(new RegExp(`<script type="application/json" id="tree-${name}">([\\s\\S]*?)</script>`));
+  assert.ok(m, `no <script id="tree-${name}"> in isis-guide.html`);
+  return JSON.parse(m[1]);
+}
+const sectionIds = new Set([...GUIDE.matchAll(/<section id="([^"]+)" class="section/g)].map((m) => m[1]));
+// Branch IDs named in Part II's prose (t0-method .. r9-boss), outside any <script>.
+function partTwoIds() {
+  const start = GUIDE.indexOf('<section id="t0-method"'), end = GUIDE.indexOf('<section id="ref-');
+  assert.ok(start > 0 && end > start, 'Part II sections not found');
+  const text = GUIDE.slice(start, end).replace(/<script[\s\S]*?<\/script>/g, '');
+  return new Set([...text.matchAll(/<code>((?:adj|route)\.[a-z][a-z-]*)<\/code>/g)].map((m) => m[1]));
+}
+
+test('triage trees: well-formed, every node reachable from start, no dangling refs, no cycles', () => {
+  const all = new Map();
+  for (const name of ['adj', 'route']) for (const n of treeData(name).nodes) {
+    assert.ok(!all.has(n.id), `duplicate node ${n.id}`);
+    all.set(n.id, n);
+  }
+  for (const name of ['adj', 'route']) {
+    const t = treeData(name);
+    assert.ok(t.title && t.start === `${name}.start`, `${name}: title and start`);
+    const nodes = new Map(t.nodes.map((n) => [n.id, n]));
+    for (const n of t.nodes) {
+      assert.ok(n.id.startsWith(`${name}.`), `${n.id} is in tree ${name}`);
+      assert.ok(n.cmd && n.field, `${n.id}: names a command and a field`);
+      assert.match(n.cmd, /`[^`]+`/, `${n.id}: the command is in backticks (rendered as code)`);
+      const kinds = [n.answers, n.rung, n.jump].filter((x) => x !== undefined).length;
+      assert.equal(kinds, 1, `${n.id}: exactly one of answers / rung / jump`);
+      if (n.answers) {
+        assert.ok(n.q && n.answers.length >= 2, `${n.id}: question with 2+ answers`);
+        for (const a of n.answers) {
+          assert.ok(a.a && (a.next === undefined) !== (a.end === undefined), `${n.id}: answer has a label and one of next / end`);
+          if (a.next) assert.ok(nodes.has(a.next), `${n.id} -> ${a.next}: dangling`);
+        }
+      }
+      if (n.rung) assert.ok(n.fault, `${n.id}: leaf names its fault`);
+      if (n.jump) assert.ok(n.q && all.has(n.jump), `${n.id}: jump target ${n.jump} exists`);
+      if (n.see) assert.ok(sectionIds.has(n.see), `${n.id}: see ${n.see} is a section`);
+    }
+    // DFS from start: reachability and cycles (grey = on the current path).
+    const colour = new Map();
+    const visit = (id, path) => {
+      assert.notEqual(colour.get(id), 'grey', `cycle: ${[...path, id].join(' -> ')}`);
+      if (colour.get(id) === 'black') return;
+      colour.set(id, 'grey');
+      for (const a of nodes.get(id).answers || []) if (a.next) visit(a.next, [...path, id]);
+      colour.set(id, 'black');
+    };
+    visit(t.start, []);
+    for (const id of nodes.keys()) assert.ok(colour.has(id), `${name}: ${id} unreachable from ${t.start}`);
+  }
+});
+
+test('triage trees: every leaf rung is a section, and every rung r1-r8 is a leaf', () => {
+  const leaves = ['adj', 'route'].flatMap((name) => treeData(name).nodes.filter((n) => n.rung));
+  for (const l of leaves) {
+    assert.ok(RUNGS.includes(l.rung), `${l.id}: rung ${l.rung} is one of r1-r8`);
+    assert.ok(sectionIds.has(l.rung), `${l.id}: no <section id="${l.rung}">`);
+  }
+  for (const r of RUNGS) assert.ok(leaves.some((l) => l.rung === r), `no leaf reaches ${r}`);
+});
+
+test('triage trees: node IDs are exactly the branch IDs Part II names', () => {
+  const ids = new Set(['adj', 'route'].flatMap((name) => treeData(name).nodes.map((n) => n.id)));
+  const prose = partTwoIds();
+  assert.equal(prose.size, 18);
+  for (const id of prose) assert.ok(ids.has(id), `Part II names ${id}; the tree data does not`);
+  for (const id of ids) assert.ok(prose.has(id), `tree node ${id} is not named in Part II`);
+  // Any branch ID written anywhere else on the page must exist too.
+  const elsewhere = GUIDE.replace(/<script[\s\S]*?<\/script>/g, '');
+  for (const m of elsewhere.matchAll(/<code>((?:adj|route)\.[a-z][a-z-]*)<\/code>/g)) assert.ok(ids.has(m[1]), `page names unknown ID ${m[1]}`);
+});
