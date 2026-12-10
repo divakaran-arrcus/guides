@@ -755,13 +755,12 @@ I&gt;* 203.0.113.7/32 [115/30] via 192.0.2.1, r1-e0, label implicit-null, weight
     <h2>One address per router: the NET</h2>
     <p>An OSPF router is identified by a 32-bit router ID and talks over IP. An IS-IS router is identified by a <strong>Network Entity Title</strong> (NET), an ISO address configured once per router. r1's is <code>net 49.0001.0000.0000.0001.00</code>:</p>
     <div class="sid-fmt">
-      <div class="sid-p bg-ipv6" style="flex:1;"><div class="n">AFI</div><div class="val">49</div><div class="bits">1 byte</div></div>
-      <div class="sid-p bg-srh" style="flex:1.5;"><div class="n">Area</div><div class="val">0001</div><div class="bits">2 bytes here</div></div>
+      <div class="sid-p bg-srh" style="flex:2.5;"><div class="n">Area address</div><div class="val">49.0001</div><div class="bits">AFI 49 + 0001: 3 bytes here</div></div>
       <div class="sid-p bg-seg" style="flex:3;"><div class="n">System ID</div><div class="val">0000.0000.0001</div><div class="bits">6 bytes</div></div>
       <div class="sid-p bg-mpls" style="flex:1;"><div class="n">NSEL</div><div class="val">00</div><div class="bits">1 byte</div></div>
     </div>
     <ul>
-      <li><strong>Area address</strong> = everything before the system ID, here <code>49.0001</code>. It can be 1 to 13 bytes long. <code>49</code> is the AFI for privately administered addresses, the ISO counterpart of RFC 1918 space.</li>
+      <li><strong>Area address</strong> = everything before the system ID, here <code>49.0001</code>. It can be 1 to 13 bytes long. Its first byte, <code>49</code>, is the AFI for privately administered addresses, the ISO counterpart of RFC 1918 space.</li>
       <li><strong>System ID</strong> = the 6 bytes that name the router. It must be unique among every router that shares a link-state database. Every LSP ID, neighbor entry and SPF vertex is keyed on it. A duplicate breaks the database (<a onclick="go('r5-dup-sysid')">R5</a>).</li>
       <li><strong>NSEL</strong> = the selector byte. <code>00</code> means "the router itself"; an ISO address with NSEL 00 is what makes it a NET.</li>
     </ul>
@@ -932,7 +931,7 @@ exit<!--/SRC:configs/r1.conf--></code></pre>
       <div class="pkt-c bg-seg" style="--w:6"><div class="l">Neighbor system ID</div><div class="v">who I hear</div><div class="b">6 B</div></div>
       <div class="pkt-c bg-seg" style="--w:4"><div class="l">Neighbor ext. circuit ID</div><div class="v">theirs</div><div class="b">4 B</div></div>
     </div>
-    <div class="ann">TLV 240 with all fields present: 1 + 4 + 6 + 4 = 15 bytes, matching <code>(t=240, l=15)</code> in the capture below. A router that hears nobody yet sends only the state, Down.</div>
+    <div class="ann">TLV 240 with all fields present: 1 + 4 + 6 + 4 = 15 bytes, matching <code>(t=240, l=15)</code> in the capture below. Length runs from 5 to 15: the state and the 4-byte extended local circuit ID are always sent, so a router that hears nobody yet sends Down with <code>l=5</code>. Only the two neighbor fields are left out. (A 1-byte TLV 240 with the state alone is the pre-RFC 5303 form.)</div>
   </div>
 
   <div class="card">
@@ -1094,21 +1093,77 @@ ISIS HELLO
     <p>On a broadcast circuit, each router sends separate Level-1 and Level-2 hellos (PDU types 15 and 16) to the AllL1ISs and AllL2ISs MACs. The LAN header is 19 bytes, so the header length is 8 + 19 = 27, the <code>Length Indicator: 27</code> of the LAN hello in chapter 1's capture.</p>
     <div class="pkt wrap">
       <div class="pkt-c bg-srh" style="--w:4"><div class="l">Common header</div><div class="v">type 15 / 16</div><div class="b">8 B</div></div>
-      <div class="pkt-c bg-seg" style="--w:1"><div class="l">Circuit type</div><div class="v">2 bits</div><div class="b">1 B</div></div>
-      <div class="pkt-c bg-seg" style="--w:6"><div class="l">Source ID</div><div class="v">sender</div><div class="b">6 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:1"><div class="l">Circuit type</div><div class="v">6 rsvd + 2 bits</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:6"><div class="l">Source ID</div><div class="v">0000.0000.0003</div><div class="b">6 B</div></div>
       <div class="pkt-c bg-seg" style="--w:2"><div class="l">Holding time</div><div class="v">30 s</div><div class="b">2 B</div></div>
-      <div class="pkt-c bg-seg" style="--w:2"><div class="l">PDU length</div><div class="v">padded</div><div class="b">2 B</div></div>
-      <div class="pkt-c bg-seg" style="--w:1"><div class="l">Priority</div><div class="v">1 rsvd + 7 bits</div><div class="b">1 B</div></div>
-      <div class="pkt-c bg-seg" style="--w:7"><div class="l">LAN ID</div><div class="v">DIS system ID + pseudonode ID</div><div class="b">7 B</div></div>
-      <div class="pkt-c bg-vpn" style="--w:8"><div class="l">TLVs</div><div class="v">1, 6 (IS Neighbors), 129, 132, 232, 8…</div><div class="b">to PDU length</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">PDU length</div><div class="v">1497</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:1"><div class="l">Priority</div><div class="v">1 rsvd + 7 bits: 64</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:7"><div class="l">LAN ID</div><div class="v">DIS system ID + pseudonode byte</div><div class="b">7 B</div></div>
+      <div class="pkt-c bg-vpn" style="--w:8"><div class="l">TLVs</div><div class="v">129, 1, 6 (IS Neighbors), 132, 232, 233, 8…</div><div class="b">to PDU length</div></div>
     </div>
-    <div class="ann">LAN IIH (ISO/IEC 10589). The field layout is from the standard; only the 27-byte header length is checked against a capture here (chapter 1). Not captured in full.</div>
+    <div class="ann">LAN IIH (ISO/IEC 10589), checked against the decode below: <code>Length Indicator: 27</code> = 8 + 1 + 6 + 2 + 2 + 1 + 7. tshark labels the LAN ID <code>SystemID {Designated IS}</code>.</div>
     <p>The LAN version of "you must name me" is the <strong>IS Neighbors TLV (6)</strong>: a list of the MAC addresses this router has heard hellos from on the LAN. When r1 finds its own MAC in r3's TLV 6, it knows r3 hears it. That is the LAN two-way check.</p>
+    <p>r1, r2 and r3 booted; tshark decodes one Level-1 LAN hello that r3 sends on <code>lan1</code>, captured on <code>r1-e1</code>. The padding TLVs are cut from the output.</p>
+    <pre class="term" data-hl="Length Indicator: 27|L1 HELLO \(15\)|Circuit type: Level 1 and 2 \(0x3\)|SystemID \{Sender of PDU\}: 0000\.0000\.0003|Holding timer: 30|PDU length: 1497|Priority: 64|SystemID \{Designated IS\}: 0000\.0000\.0003\.[0-9a-f]{2}|IS Neighbor\(s\) \(t=6, l=12\)|IS Neighbor: 02:00:00:00:0[12]:01"><code><!--CAP:b3.tshark-lan-iih-->ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 27
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...0 1111 = PDU Type: L1 HELLO (15)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0
+ISIS HELLO
+    .... ..11 = Circuit type: Level 1 and 2 (0x3)
+    0000 00.. = Reserved: 0x00
+    SystemID {Sender of PDU}: 0000.0000.0003
+    Holding timer: 30
+    PDU length: 1497
+    .100 0000 = Priority: 64
+    0... .... = Reserved: 0
+    SystemID {Designated IS}: 0000.0000.0003.08
+    Protocols Supported (t=129, l=2)
+        Type: 129
+        Length: 2
+        NLPIDs: IP (0xcc), IPv6 (0x8e)
+            NLPID: 0xcc
+            NLPID: 0x8e
+    Area address(es) (t=1, l=4)
+        Type: 1
+        Length: 4
+        Area address (3): 49.0001
+    IS Neighbor(s) (t=6, l=12)
+        Type: 6
+        Length: 12
+        IS Neighbor: 02:00:00:00:01:01 (02:00:00:00:01:01)
+        IS Neighbor: 02:00:00:00:02:01 (02:00:00:00:02:01)
+    IP Interface address(es) (t=132, l=4)
+        Type: 132
+        Length: 4
+        IPv4 interface address: 198.51.100.3
+    IPv6 Interface address(es) (t=232, l=16)
+        Type: 232
+        Length: 16
+        IPv6 interface address: fe80::ff:fe00:301
+    IPv6 Global Interface Address (t=233, l=16)
+        Type: 233
+        Length: 16
+        IPv6 Global interface address: 2001:db8:0:100::3
+    [Padding TLVs (type 8) omitted]
+
+<!--/CAP:b3.tshark-lan-iih--></code></pre>
+    <ul>
+      <li><code>Circuit type: Level 1 and 2</code>: r3 is L1/L2, so it offers both levels. With r1 and r2 Level-1 only, only the Level-1 adjacencies form.</li>
+      <li><code>Priority: 64</code> sits in the low 7 bits of its byte; the top bit is reserved.</li>
+      <li><code>SystemID {Designated IS}</code> is the 7-byte LAN ID: r3's system ID plus the pseudonode byte, so r3 names itself DIS. The pseudonode byte changes between boots (see below).</li>
+      <li><code>IS Neighbor(s) (t=6, l=12)</code>: two 6-byte MACs, r1's and r2's LAN ports. Each of them finds its own MAC here, so both adjacencies to r3 are two-way.</li>
+    </ul>
   </div>
 
   <div class="card">
     <h2>The LAN adjacency state machine</h2>
-    <p>Same widget, LAN mode, from r1's side looking at r3. The state names match the P2P ones, but the trigger is "my MAC is in your TLV 6", not TLV 240 (ISO/IEC 10589 §8.4.2).</p>
+    <p>Same widget, LAN mode, from r1's side looking at r3. The state names match the P2P ones, but the trigger is "my MAC is in your TLV 6", not TLV 240 (ISO/IEC 10589).</p>
     <div class="fsm" data-mode="lan"></div>
   </div>
 
@@ -1132,7 +1187,7 @@ ISIS HELLO
     <ul>
       <li>Each router on the LAN, the DIS included, advertises <strong>one</strong> link: to the pseudonode, at its own interface metric.</li>
       <li>The DIS originates the pseudonode's LSP. It lists every router on the LAN at <strong>metric 0</strong>, so crossing the LAN costs exactly the sender's interface metric.</li>
-      <li>The pseudonode's ID is the DIS's system ID plus a non-zero byte, so its LSP ID reads <code>rN.xx-00</code>, where rN is the DIS and xx is the DIS's local circuit ID for that LAN. That byte is chosen at boot and is <em>not</em> stable: the three captures below come from three boots and show three different values.</li>
+      <li>The pseudonode's ID is the DIS's system ID plus a non-zero byte, so its LSP ID reads <code>rN.xx-00</code>, where rN is the DIS and xx is a non-zero byte the DIS picks for that LAN (FRR uses its local circuit ID for the LAN). That byte is chosen at boot and is <em>not</em> stable: each capture in this chapter comes from its own boot, and each shows a different value.</li>
       <li>The DIS sends a <strong>CSNP</strong> (complete sequence numbers PDU) every 10 s: a summary of every LSP in its database. Chapter 4 explains how the others use it.</li>
     </ul>
   </div>
@@ -1184,8 +1239,8 @@ Area LAB:
 <!--/CAP:b3.iface-dis--></code></pre>
     <ul>
       <li>r3's Level-1 block says <code>is DIS</code>; r1's says <code>is not DIS</code>. Both show <code>LAN Priority: 64</code>, so the MAC broke the tie.</li>
-      <li>r3 runs Level 1 and Level 2 on the LAN, so it has a second election. r1 and r2 are Level-1 only, so r3 has <code>Active neighbors: 0</code> at Level 2 and is <code>not DIS</code> there.</li>
-      <li><code>Circuit Id</code> is each router's local number for the LAN circuit; on r3, the DIS, it becomes the pseudonode byte.</li>
+      <li>r3 runs Level 1 and Level 2 on the LAN, so it has a second election. r1 and r2 are Level-1 only, so FRR shows <code>Active neighbors: 0</code> at Level 2 for r3, and <code>is not DIS</code> there.</li>
+      <li><code>Circuit Id</code> is each router's local number for the LAN circuit. FRR builds the DIS's pseudonode byte from it, but this capture alone can't show that: the database below comes from another boot.</li>
     </ul>
     <p>The database from r1, then the pseudonode LSP in detail:</p>
     <pre class="term" data-hl="r3\.(?!00)[0-9a-f]{2}-00|Extended Reachability: 0000\.0000\.000[123]\.00 \(Metric: 0\)"><code><!--CAP:b3.db-->Area LAB:
@@ -1454,13 +1509,14 @@ r3.58-00                   27   0x00000001  0x7e22     (44)   0/0/0
       <li>After: r3 has left the LAN, so r1 and r2 elect r2 as DIS and r2 originates a new pseudonode, <code>r2.xx-00</code>. r1 and r2 re-originate their own LSPs with a higher sequence number to point at it.</li>
       <li>The old pseudonode is still listed, but with <code>PduLen 27</code> (header only) and its Holdtime in parentheses. FRR shows the ZeroAgeLifetime countdown in parentheses for a purged LSP.</li>
       <li>The wire line shows who purged it: source MAC <code>02:00:00:00:02:01</code>, r2's LAN port. r3 was cut off from the LAN and could not purge its own pseudonode, so the new DIS did, rather than leave it to age out over most of 1200 s.</li>
-      <li><code>r3.00-00</code>, r3's own LSP, stays at its old sequence number and simply ages: r3 can no longer reach anyone to refresh it. SPF already ignores it, because no other router lists an adjacency to r3 any more (two-way check, <a onclick="go('b5-spf')">chapter 5</a>).</li>
+      <li><code>r3.00-00</code>, r3's own LSP, stays at its old sequence number and simply ages: r3 can no longer reach anyone to refresh it. The standard's two-way check (<a onclick="go('b5-spf')">chapter 5</a>) means SPF does not use it: no other router lists an adjacency to r3 any more.</li>
     </ul>
   </div>
 
   <details class="deep">
     <summary>Deep dive: sequence-number wrap and who may purge</summary>
-    <p>A 32-bit sequence number that grows by one per change will not wrap in practice. If it ever reached the maximum, the standard has the originator purge the LSP, wait for the purge to age out (MaxAge + ZeroAgeLifetime), and restart at 1. The same "wait it out" rule is why a router that reboots and comes back with sequence 1 is not stuck: its neighbors flood back its old, higher-numbered LSP, and the router then re-originates with a sequence number above that one.</p>
+    <p>A 32-bit sequence number that grows by one per change will not wrap in practice. If it ever reached the maximum, the standard has the originator purge the LSP, wait for the purge to age out (MaxAge + ZeroAgeLifetime), and restart at 1.</p>
+    <p>A router that reboots and starts again at sequence 1 is a different case, handled by a different rule (ISO/IEC 10589 §7.3.16.1). Its neighbors still hold its old, higher-numbered LSP and flood it back. When a router receives its <em>own</em> LSP with a higher sequence number than the one it holds, it immediately re-originates the LSP with a sequence number one above the received one. Nothing waits for anything to age out.</p>
     <p>Purges by anyone other than the originator are hard to trace, because the purged LSP carries no body. RFC 6232 adds a Purge Originator Identification TLV so you can see who purged; it is out of scope here.</p>
   </details>
 </section>
@@ -1524,7 +1580,7 @@ IS-IS paths to level-1 routers that speak IP
       <li>r2 and r3 are at 10 with parent r1: they entered from r1's own adjacencies, as in step 0.</li>
       <li><code>r7  TE-IS  20</code> has two next hops, r7 directly over <code>r1-e0</code> and r2 over <code>r1-e1</code>, with parents r1 and r2. That is the ECMP from step 1.</li>
       <li><code>r3  pseudo_TE-IS  20</code> is the <code>lan1</code> pseudonode, named after its DIS. It appears at 20, reached from r2 and r3, because r1 entered r2 and r3 directly and never needed to pass through it. No route uses it as a next hop.</li>
-      <li><code>IP internal</code> rows at 0 are r1's own prefixes; <code>IP TE</code> rows are prefixes from other routers' TLV 135. The number in parentheses after a parent is FRR's internal vertex-type code; ignore it.</li>
+      <li><code>IP internal</code> rows at 0 are r1's own prefixes. The default route <code>0.0.0.0/0</code> is also <code>IP internal</code>, at 10; chapter 6 explains where it comes from. <code>IP TE</code> rows are prefixes from other routers' TLV 135. The number in parentheses after a parent is FRR's internal vertex-type code; ignore it.</li>
     </ul>
     <p>And the IPv4 routing table SPF produces, from <code>show isis route</code>:</p>
     <pre class="term" data-hl="203\.0\.113\.7/32 +30[^\n]*\n[^\n]*|192\.0\.2\.2/31 +20|0\.0\.0\.0/0 +10"><code><!--CAP:b5.route lines=31-48-->IS-IS L1 IPv4 routing table:
@@ -1717,11 +1773,11 @@ IS-IS paths to level-1 routers that speak IP
   });
 
   // Adjacency FSM stepper: <div class="fsm" data-mode="p2p|lan">. One table per mode, rows state x event -> next + action.
-  // P2P rows follow RFC 5303's three-way state table; LAN rows follow ISO/IEC 10589 §8.4.2 (two-way via IS Neighbors TLV 6).
+  // P2P rows follow RFC 5303's three-way state table; LAN rows follow ISO/IEC 10589's LAN adjacency rules (two-way via IS Neighbors TLV 6).
   const FSM = {
     p2p: {
       title: 'r1 ↔ r7, point-to-point (RFC 5303)',
-      src: 'Rows: RFC 5303 §3.2 state table, plus hold-timer expiry. "Lists r1" means TLV 240 carries r1\'s system ID as Neighbor System ID.',
+      src: 'Rows: RFC 5303's three-way state table, plus hold-timer expiry. "Lists r1" means TLV 240 carries r1\'s system ID as Neighbor System ID.',
       events: {
         rxDown: 'IIH from r7: state Down, no neighbor listed',
         rxInit: 'IIH from r7: state Initializing, lists r1',
@@ -1745,7 +1801,7 @@ IS-IS paths to level-1 routers that speak IP
     },
     lan: {
       title: 'r1 → r3 on lan1 (ISO/IEC 10589)',
-      src: 'Rows: ISO/IEC 10589 §8.4.2 LAN adjacency rules. r1\'s MAC is 0200.0000.0101; "lists r1" means it appears in r3\'s IS Neighbors TLV 6.',
+      src: 'Rows: ISO/IEC 10589 LAN adjacency rules. r1\'s MAC is 0200.0000.0101; "lists r1" means it appears in r3\'s IS Neighbors TLV 6.',
       events: {
         rxNo: 'LAN IIH from r3: TLV 6 does not list r1\'s MAC',
         rxMe: 'LAN IIH from r3: TLV 6 lists r1\'s MAC',
