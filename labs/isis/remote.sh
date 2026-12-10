@@ -22,8 +22,8 @@ set -euo pipefail
 [[ $LAB_HOST =~ ^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$ ]] || { echo "remote.sh: LAB_HOST must look like user@host" >&2; exit 2; }
 cd "$(dirname "$0")"
 
-SSH=(ssh -o BatchMode=yes)
-RSH="ssh -o BatchMode=yes"
+SSH=(ssh -o BatchMode=yes -o ConnectTimeout=15)
+RSH="ssh -o BatchMode=yes -o ConnectTimeout=15"
 RDIR=isis-lab
 RUN_TIMEOUT=${RUN_TIMEOUT:-10800}
 NAME="isis-lab-$(id -un | tr -cd 'A-Za-z0-9_.-')-$$"

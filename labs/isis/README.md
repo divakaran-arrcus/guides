@@ -157,7 +157,7 @@ list (`$(git rev-parse --git-common-dir)/info/leak-terms` or `$LEAK_TERMS`) the 
 `remote.sh` fails, by design.
 
 The container removal and the ownership fix also run when `remote.sh` stops early (Ctrl-C, TERM or
-an error), so an interrupted run leaves no container and no root-owned files behind. Left on the
+an error), so an interrupted run leaves no container and no root-owned files behind, as long as the host is still reachable (a SIGKILL or a lost connection skips it). Run one capture at a time per host user: concurrent runs share `~/isis-lab/` and the image tag. Left on the
 host on purpose: `~/isis-lab/` (the kit copy and its captures) and the `isis-lab` image, so the next
 build is cached. The image tag is generic; on a shared host, check that no one else uses it. To
 remove both: `ssh user@host 'rm -rf ~/isis-lab; docker rmi isis-lab'`.
