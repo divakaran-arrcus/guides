@@ -3,6 +3,7 @@
 <head>
 <!--
   cspell:words ISIS
+  cspell:ignore sequencenumber
 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -461,6 +462,49 @@
   /* ---- isis-guide additions ---- */
   mark.hl { background: rgba(250,204,21,0.28); color: inherit; border-radius: 2px; padding: 0 1px; }
   body.light mark.hl { background: rgba(250,204,21,0.55); color: inherit; }
+  /* Packet diagrams that wrap at narrow widths: --w is the field's size in bytes (relative width). */
+  .pkt.wrap { flex-wrap: wrap; gap: 1px; background: rgba(0,0,0,0.25); }
+  .pkt.wrap .pkt-c { flex: var(--w, 1) 1 calc(var(--w, 1) * 8px + 64px); border-right: none; min-width: 0; overflow-wrap: anywhere; }
+  .pkt-c .b { font-size: 9.5px; opacity: 0.7; margin-top: 2px; }
+  body.light .pkt.wrap { background: rgba(0,0,0,0.12); }
+  @media (max-width: 600px) { .sid-fmt { flex-wrap: wrap; } .sid-fmt .sid-p { flex: 1 1 40% !important; } }
+  /* Adjacency FSM stepper */
+  .fsm { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 14px 0; }
+  .fsm-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .fsm-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .fsm-modes { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+  .fsm-modes button { font: inherit; font-size: 12px; font-weight: 600; padding: 5px 12px; border: none; background: var(--surface); color: var(--text-dim); cursor: pointer; }
+  .fsm-modes button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  .fsm-states { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .fsm-st { flex: 1 1 0; min-width: 0; text-align: center; padding: 10px 6px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 600; color: var(--text-dim); transition: all .2s; }
+  .fsm-st.on { border-color: var(--accent); color: var(--text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .fsm-st[data-s="Up"].on { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 25%, transparent); }
+  .fsm-st[data-s="Down"].on { border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 25%, transparent); }
+  .fsm-ev { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .fsm-ev button, .fsm-reset { font: inherit; font-size: 12.5px; text-align: left; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; line-height: 1.4; }
+  .fsm-ev button:hover, .fsm-reset:hover { border-color: var(--accent); }
+  .fsm button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fsm-reset { font-size: 12px; color: var(--text-dim); padding: 5px 10px; }
+  .fsm-msg { font-size: 13px; line-height: 1.6; padding: 10px 12px; border-left: 3px solid var(--blue); background: var(--surface); border-radius: 0 7px 7px 0; margin-bottom: 10px; min-height: 3.2em; }
+  .fsm-trail { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-dim); margin-bottom: 10px; overflow-wrap: anywhere; }
+  .fsm-tw { overflow-x: auto; }
+  .fsm-t { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .fsm-t th { text-align: left; color: var(--cyan); font-weight: 600; padding: 6px 8px; border-bottom: 2px solid var(--border); }
+  .fsm-t td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: break-word; }
+  .fsm-t td:nth-child(-n+3) { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+  .fsm-t tr.cur td { background: color-mix(in srgb, var(--blue) 7%, transparent); }
+  .fsm-t tr.fired td { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
+  .fsm-t tr:not(.cur):not(.fired) td { color: var(--text-muted); }
+  .fsm-src { font-size: 11.5px; color: var(--text-muted); margin-top: 8px; }
+  @media (max-width: 600px) {
+    /* Phone width: each table row becomes a small card; the column name comes from data-label. */
+    .fsm-st { flex: 1 1 auto; font-size: 11px; padding: 8px 6px; white-space: nowrap; overflow-wrap: normal; }
+    .fsm-t tr:first-child { display: none; }
+    .fsm-t tr { display: block; border-bottom: 1px solid var(--border); padding: 4px 0; }
+    .fsm-t td { display: block; border: none; padding: 2px 8px; }
+    .fsm-t td::before { content: attr(data-label) ': '; font-family: 'DM Sans', sans-serif; font-weight: 600; color: var(--text-dim); }
+    .fsm-t td:last-child::before { content: none; }
+  }
 </style>
 </head>
 <body>
@@ -529,46 +573,992 @@
 <!--PART:part0-->
 <section id="welcome" class="section active">
   <h1>IS-IS from First Principles</h1>
-  <p class="lede">Stub: build a small IS-IS network piece by piece, then break it one fault at a time and read the symptoms back to the cause.</p>
+  <p class="lede">Build a small IS-IS network one mechanism at a time, then break it one fault at a time and read each symptom back to its cause, using show output alone.</p>
+
   <div class="card">
-    <h2>Where the output comes from</h2>
-    <p>Stub: every terminal block is a real capture from the lab kit. The tool versions used:</p>
-    <pre class="term" data-hl="10\.7\.1"><code><!--CAP:00-env-->FRRouting 10.7.1_git (isis-lab) on Linux(6.1.0-40-amd64).
+    <h2>What you will be able to do</h2>
+    <p>This guide is for an engineer who knows IP routing (prefixes, longest match, what an IGP is for) and has never run IS-IS. By the end you should be able to:</p>
+    <ul>
+      <li>Look at <code>show isis neighbor</code> and say <strong>why an adjacency is stuck</strong>: which hello field disagrees, and on which side.</li>
+      <li>Look at <code>show isis database</code>, <code>show isis topology</code> and <code>show isis route</code> and say <strong>why a route is missing</strong>: whether the LSP never arrived, the router never joined the graph, or the prefix was never advertised.</li>
+      <li>Name the PDU and TLV behind every field you read, so a field you have not met before still makes sense.</li>
+    </ul>
+    <p>Two triage trees, <em>adjacency stuck</em> and <em>route missing</em>, are the method. Part I teaches the mechanisms the trees ask about. Part II walks the trees against real faults.</p>
+  </div>
+
+  <div class="card">
+    <h2>How the guide is laid out</h2>
+    <ul>
+      <li><strong>Part I, Build the network.</strong> Nine chapters. Each one adds one mechanism to a running seven-router lab and ends with an annotated capture that ties show fields to PDU and TLV fields.</li>
+      <li><strong>Part II, Break it.</strong> Eight faults and a boss level. Each rung runs the same loop: symptom, commands, the fields that matter, the tree branch, the fix, and a re-check.</li>
+      <li><strong>Reference.</strong> The two trees as click-through pages, a show-command cheat sheet, a TLV table, the lab kit and a glossary.</li>
+    </ul>
+    <p>Start at <a onclick="go('map')">The Map</a> for the lab topology and the full roadmap. Expert detail sits in collapsed <strong>Deep dive</strong> boxes; you can skip every one of them on a first read.</p>
+  </div>
+
+  <div class="card">
+    <h2>The lab behind every capture</h2>
+    <p>Every terminal block in this guide is a real capture from the lab kit in <code>labs/isis/</code>. Nothing is retyped or invented. Anything the lab cannot produce is drawn as a diagram and labelled <em>not captured</em>.</p>
+    <ul>
+      <li><strong>Seven FRR routers</strong>, each in its own network namespace, all inside one container. veth pairs make the point-to-point links; a Linux bridge makes the one LAN. The routers exchange real IS-IS PDUs, so <code>tcpdump</code> and <code>tshark</code> see real frames.</li>
+      <li><strong>Control plane only.</strong> IS-IS adjacencies, LSPs, SPF and the routing table are all real, and IPv4 packets are forwarded. MPLS label forwarding, IPv6 transit forwarding and the SRv6 data plane are off, because the container cannot change kernel settings. The SR chapters therefore read what IS-IS advertises, not what the kernel forwards. <a onclick="go('ref-lab-kit')">Lab Kit</a> explains why.</li>
+      <li><strong>Timers.</strong> Hellos, hold times, CSNP interval and LSP lifetime are FRR's defaults, because those numbers are lessons in themselves. Two delays are shortened so changes show up within a second: <code>lsp-gen-interval 1</code> and <code>spf-interval 1</code>. Captures that depend on them say so.</li>
+      <li><strong>Addresses</strong> are all from documentation ranges: loopbacks <code>203.0.113.N/32</code> and <code>2001:db8::N/128</code>, links in <code>192.0.2.0/24</code>, the LAN <code>198.51.100.0/24</code>, system IDs <code>0000.0000.000N</code>.</li>
+    </ul>
+    <p>The versions every capture was taken with:</p>
+    <pre class="term" data-hl="10\.7\.1|4\.4\.7"><code><!--CAP:00-env-->FRRouting 10.7.1_git (isis-lab) on Linux(6.1.0-40-amd64).
 TShark (Wireshark) 4.4.7 (Git commit e8a60fa2ff17).
 6.1.0-40-amd64
 <!--/CAP:00-env--></code></pre>
+  </div>
+
+  <div class="card">
+    <h2>How to read a capture</h2>
+    <ul>
+      <li><strong>Highlighted text</strong> marks the fields the surrounding prose explains. The prose also names the PDU or TLV each field comes from.</li>
+      <li><strong>Each block is a fresh boot.</strong> Every capture starts the routers it needs from scratch, waits for convergence, and then runs its commands. Two blocks in the same chapter come from two different runs.</li>
+      <li><strong>Some values change on every run.</strong> Sequence numbers, checksums, remaining lifetimes, hold-time countdowns and the pseudonode number in a LAN's LSP ID (chapter 3) differ between blocks. The prose never relies on them; it relies on their shape.</li>
+      <li><strong><code>Area LAB:</code></strong> at the top of FRR's output is the name of the IS-IS instance (<code>router isis LAB</code> in the config). It is not the area address; that is <code>49.0001</code> and friends.</li>
+      <li><strong>Wording.</strong> "The standard says" marks normative behaviour from ISO/IEC 10589 or an RFC. "FRR shows" marks what this implementation prints or does. The mechanisms are the same on any implementation; only the show syntax differs.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Where Segment Routing fits</h2>
+    <p>IS-IS is the IGP under the Segment Routing guides in this collection. Chapters 8 and 9 decode the SR-MPLS and SRv6 uSID TLVs IS-IS carries, and then hand over. For what those SIDs <em>do</em>, read:</p>
+    <div class="see-also" style="margin-top:12px">
+      <a href="sr-mpls-guide.html#isis-sr">SR-MPLS: IS-IS extensions</a>
+      <a href="sr-mpls-guide.html#flex-algo">SR-MPLS: Flex-Algo</a>
+      <a href="sr-mpls-guide.html#ti-lfa-fundamentals">SR-MPLS: TI-LFA fundamentals</a>
+      <a href="srv6-complete-guide.html#flexalgo">SRv6: Flex-Algo</a>
+      <a href="srv6-complete-guide.html#tilfa">SRv6: TI-LFA</a>
+      <a href="srv6-network-programming-guide.html">SRv6 network programming</a>
+    </div>
   </div>
 </section>
 
 <section id="map" class="section">
   <h1>The Map</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">Seven routers, three areas, one LAN. Part I boots pieces of this network; Part II breaks it.</p>
+
+  <div class="card">
+    <h2>The lab topology</h2>
+    <figure class="diagram"><!--DIAGRAM:topology-->
+<svg id="d-topology-n0" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" viewBox="0 0 428.984375 836" role="img" style="max-width:100%;height:auto"><title>The lab topology: seven routers in three areas, one LAN and six point-to-point links</title><desc>The lab topology: seven routers in three areas, one LAN and six point-to-point links</desc><style>#d-topology-n0{font-family:inherit;font-size:16px;fill:currentColor;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#d-topology-n0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#d-topology-n0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#d-topology-n0 .error-icon{fill:var(--surface3);}#d-topology-n0 .error-text{fill:currentColor;stroke:currentColor;}#d-topology-n0 .edge-thickness-normal{stroke-width:1px;}#d-topology-n0 .edge-thickness-thick{stroke-width:3.5px;}#d-topology-n0 .edge-pattern-solid{stroke-dasharray:0;}#d-topology-n0 .edge-thickness-invisible{stroke-width:0;fill:none;}#d-topology-n0 .edge-pattern-dashed{stroke-dasharray:3;}#d-topology-n0 .edge-pattern-dotted{stroke-dasharray:2;}#d-topology-n0 .marker{fill:var(--text-dim);stroke:var(--text-dim);}#d-topology-n0 .marker.cross{stroke:var(--text-dim);}#d-topology-n0 svg{font-family:inherit;font-size:16px;}#d-topology-n0 p{margin:0;}#d-topology-n0 .label{font-family:inherit;color:currentColor;}#d-topology-n0 .cluster-label text{fill:currentColor;}#d-topology-n0 .cluster-label span{color:currentColor;}#d-topology-n0 .cluster-label span p{background-color:transparent;}#d-topology-n0 .label text,#d-topology-n0 span{fill:currentColor;color:currentColor;}#d-topology-n0 .node rect,#d-topology-n0 .node circle,#d-topology-n0 .node ellipse,#d-topology-n0 .node polygon,#d-topology-n0 .node path{fill:var(--surface2);stroke:var(--border);stroke-width:1px;}#d-topology-n0 .rough-node .label text,#d-topology-n0 .node .label text,#d-topology-n0 .image-shape .label,#d-topology-n0 .icon-shape .label{text-anchor:middle;}#d-topology-n0 .node .katex path{fill:currentColor;stroke:currentColor;stroke-width:1px;}#d-topology-n0 .rough-node .label,#d-topology-n0 .node .label,#d-topology-n0 .image-shape .label,#d-topology-n0 .icon-shape .label{text-align:center;}#d-topology-n0 .node.clickable{cursor:pointer;}#d-topology-n0 .root .anchor path{fill:var(--text-dim)!important;stroke-width:0;stroke:var(--text-dim);}#d-topology-n0 .arrowheadPath{fill:var(--text-dim);}#d-topology-n0 .edgePath .path{stroke:var(--text-dim);stroke-width:1px;}#d-topology-n0 .flowchart-link{stroke:var(--text-dim);fill:none;}#d-topology-n0 .edgeLabel{background-color:var(--bg);text-align:center;}#d-topology-n0 .edgeLabel p{background-color:var(--bg);}#d-topology-n0 .edgeLabel rect{opacity:0.5;background-color:var(--bg);fill:var(--bg);}#d-topology-n0 .labelBkg{background-color:rgba(240, 160, 1, 0.5);}#d-topology-n0 .cluster rect{fill:var(--bg);stroke:var(--border);stroke-width:1px;}#d-topology-n0 .cluster text{fill:currentColor;}#d-topology-n0 .cluster span{color:currentColor;}#d-topology-n0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:inherit;font-size:12px;background:var(--surface3);border:1px solid var(--border);border-radius:2px;pointer-events:none;z-index:100;}#d-topology-n0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:currentColor;}#d-topology-n0 rect.text{fill:none;stroke-width:0;}#d-topology-n0 .icon-shape,#d-topology-n0 .image-shape{background-color:var(--bg);text-align:center;}#d-topology-n0 .icon-shape p,#d-topology-n0 .image-shape p{background-color:var(--bg);padding:2px;}#d-topology-n0 .icon-shape .label rect,#d-topology-n0 .image-shape .label rect{opacity:0.5;background-color:var(--bg);fill:var(--bg);}#d-topology-n0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#d-topology-n0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#d-topology-n0 .node .neo-node{stroke:var(--border);}#d-topology-n0 [data-look="neo"].node rect,#d-topology-n0 [data-look="neo"].cluster rect,#d-topology-n0 [data-look="neo"].node polygon{stroke:url(#d-topology-n44);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-topology-n0 [data-look="neo"].node path{stroke:url(#d-topology-n44);stroke-width:1px;}#d-topology-n0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-topology-n0 [data-look="neo"].node .neo-line path{stroke:var(--border);filter:none;}#d-topology-n0 [data-look="neo"].node circle{stroke:url(#d-topology-n44);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-topology-n0 [data-look="neo"].node circle .state-start{fill:currentColor;}#d-topology-n0 [data-look="neo"].icon-shape .icon{fill:url(#d-topology-n44);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-topology-n0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#d-topology-n44);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-topology-n0 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="d-topology-n1" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="d-topology-n2" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="d-topology-n3" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="d-topology-n4" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="d-topology-n5" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="d-topology-n6" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="d-topology-n7" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="d-topology-n8" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="d-topology-n9" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="d-topology-n10" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="d-topology-n11" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"/></marker><marker id="d-topology-n12" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"><g class="cluster" id="d-topology-n13" data-look="classic"><rect style="" x="60.046875" y="596" width="315.625" height="232"/><g class="cluster-label" transform="translate(170.9453125, 596)"><foreignObject width="93.828125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>Area 49.0002</p></span></div></foreignObject></g></g><g class="cluster" id="d-topology-n14" data-look="classic"><rect style="" x="209.609375" y="418" width="211.375" height="104"/><g class="cluster-label" transform="translate(268.3828125, 418)"><foreignObject width="93.828125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>Area 49.0003</p></span></div></foreignObject></g></g><g class="cluster" id="d-topology-n15" data-look="classic"><rect style="" x="8" y="8" width="408.046875" height="336"/><g class="cluster-label" transform="translate(165.109375, 8)"><foreignObject width="93.828125" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>Area 49.0001</p></span></div></foreignObject></g></g></g><g class="edgePaths"><path d="M183.544,87L192.451,93.167C201.357,99.333,219.171,111.667,238.209,126.113C257.247,140.559,277.509,157.119,287.641,165.398L297.772,173.678" id="d-topology-n16" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-topology-n17" data-points="W3sieCI6MTgzLjU0Mzk0NTMxMjUsInkiOjg3fSx7IngiOjIzNi45ODQzNzUsInkiOjEyNH0seyJ4IjoyOTcuNzcxOTQ2MzQyODc5OCwieSI6MTczLjY3Nzk1MTM2MDgyMTE3fV0=" data-look="classic"/><path d="M324.164,87L329.415,93.167C334.667,99.333,345.169,111.667,345.704,125.31C346.239,138.953,336.806,153.905,332.089,161.382L327.373,168.858" id="d-topology-n18" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-topology-n19" data-points="W3sieCI6MzI0LjE2NDA2MjUsInkiOjg3fSx7IngiOjM1NS42NzE4NzUsInkiOjEyNH0seyJ4IjozMjcuMzcyNzkwMjQzMTQzMSwieSI6MTY4Ljg1Nzk5MTkzNjU2NTc4fV0=" data-look="classic"/><path d="M315.297,210.633L315.297,215.527C315.297,220.422,315.297,230.211,315.297,239.272C315.297,248.333,315.297,256.667,315.297,260.833L315.297,265" id="d-topology-n20" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-topology-n21" data-points="W3sieCI6MzE1LjI5Njg3NSwieSI6MjEwLjYzMjgxMjV9LHsieCI6MzE1LjI5Njg3NSwieSI6MjQwfSx7IngiOjMxNS4yOTY4NzUsInkiOjI2NX1d" data-look="classic"/><path d="M122.52,87L117.49,93.167C112.459,99.333,102.397,111.667,101.036,124C99.675,136.333,107.015,148.667,110.685,154.833L114.354,161" id="d-topology-n22" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-topology-n23" data-points="W3sieCI6MTIyLjUyMDM4NTc0MjE4NzUsInkiOjg3fSx7IngiOjkyLjMzNTkzNzUsInkiOjEyNH0seyJ4IjoxMTQuMzU0MzcwMTE3MTg3NSwieSI6MTYxfV0=" data-look="classic"/><path d="M262.175,87L253.268,93.167C244.361,99.333,226.548,111.667,210.095,124C193.643,136.333,178.551,148.667,171.006,154.833L163.46,161" id="d-topology-n24" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-topology-n25" data-points="W3sieCI6MjYyLjE3NDgwNDY4NzUsInkiOjg3fSx7IngiOjIwOC43MzQzNzUsInkiOjEyNH0seyJ4IjoxNjMuNDU5OTYwOTM3NSwieSI6MTYxfV0=" data-look="classic"/><path d="M315.297,319L315.297,323.167C315.297,327.333,315.297,335.667,315.297,346C315.297,356.333,315.297,368.667,315.297,381C315.297,393.333,315.297,405.667,315.297,416C315.297,426.333,315.297,434.667,315.297,438.833L315.297,443" id="d-topology-n26" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-topology-n27" data-points="W3sieCI6MzE1LjI5Njg3NSwieSI6MzE5fSx7IngiOjMxNS4yOTY4NzUsInkiOjM0NH0seyJ4IjozMTUuMjk2ODc1LCJ5IjozODF9LHsieCI6MzE1LjI5Njg3NSwieSI6NDE4fSx7IngiOjMxNS4yOTY4NzUsInkiOjQ0M31d" data-look="classic"/><path d="M130.422,215L130.422,219.167C130.422,223.333,130.422,231.667,130.422,244.5C130.422,257.333,130.422,274.667,130.422,292C130.422,309.333,130.422,326.667,130.422,341.5C130.422,356.333,130.422,368.667,130.422,381C130.422,393.333,130.422,405.667,130.422,420.5C130.422,435.333,130.422,452.667,130.422,470C130.422,487.333,130.422,504.667,130.422,519.5C130.422,534.333,130.422,546.667,130.422,559C130.422,571.333,130.422,583.667,137.829,594C145.236,604.333,160.049,612.667,167.456,616.833L174.863,621" id="d-topology-n28" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-topology-n29" data-points="W3sieCI6MTMwLjQyMTg3NSwieSI6MjE1fSx7IngiOjEzMC40MjE4NzUsInkiOjI0MH0seyJ4IjoxMzAuNDIxODc1LCJ5IjoyOTJ9LHsieCI6MTMwLjQyMTg3NSwieSI6MzQ0fSx7IngiOjEzMC40MjE4NzUsInkiOjM4MX0seyJ4IjoxMzAuNDIxODc1LCJ5Ijo0MTh9LHsieCI6MTMwLjQyMTg3NSwieSI6NDcwfSx7IngiOjEzMC40MjE4NzUsInkiOjUyMn0seyJ4IjoxMzAuNDIxODc1LCJ5Ijo1NTl9LHsieCI6MTMwLjQyMTg3NSwieSI6NTk2fSx7IngiOjE3NC44NjI5ODA3NjkyMzA3NywieSI6NjIxfV0=" data-look="classic"/><path d="M315.297,497L315.297,501.167C315.297,505.333,315.297,513.667,315.297,524C315.297,534.333,315.297,546.667,315.297,559C315.297,571.333,315.297,583.667,307.89,594C300.483,604.333,285.669,612.667,278.263,616.833L270.856,621" id="d-topology-n30" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-topology-n31" data-points="W3sieCI6MzE1LjI5Njg3NSwieSI6NDk3fSx7IngiOjMxNS4yOTY4NzUsInkiOjUyMn0seyJ4IjozMTUuMjk2ODc1LCJ5Ijo1NTl9LHsieCI6MzE1LjI5Njg3NSwieSI6NTk2fSx7IngiOjI3MC44NTU3NjkyMzA3NjkyLCJ5Ijo2MjF9XQ==" data-look="classic"/><path d="M222.859,675L222.859,681.167C222.859,687.333,222.859,699.667,222.859,712C222.859,724.333,222.859,736.667,222.859,742.833L222.859,749" id="d-topology-n32" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-topology-n33" data-points="W3sieCI6MjIyLjg1OTM3NSwieSI6Njc1fSx7IngiOjIyMi44NTkzNzUsInkiOjcxMn0seyJ4IjoyMjIuODU5Mzc1LCJ5Ijo3NDl9XQ==" data-look="classic"/></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="d-topology-n17" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="d-topology-n19" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="d-topology-n21" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(92.3359375, 124)"><g class="label" data-id="d-topology-n23" transform="translate(-47.921875, -12)"><foreignObject width="95.84375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>L1, metric 20</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(208.734375, 124)"><g class="label" data-id="d-topology-n25" transform="translate(-8.25, -12)"><foreignObject width="16.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>L1</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(315.296875, 381)"><g class="label" data-id="d-topology-n27" transform="translate(-8.25, -12)"><foreignObject width="16.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>L2</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(130.421875, 381)"><g class="label" data-id="d-topology-n29" transform="translate(-8.25, -12)"><foreignObject width="16.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>L2</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(315.296875, 559)"><g class="label" data-id="d-topology-n31" transform="translate(-8.25, -12)"><foreignObject width="16.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>L2</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(222.859375, 712)"><g class="label" data-id="d-topology-n33" transform="translate(-8.25, -12)"><foreignObject width="16.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>L1</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="d-topology-n34" data-look="classic" transform="translate(144.546875, 60)"><rect class="basic label-container" style="" x="-53.3125" y="-27" width="106.625" height="54"/><g class="label" style="" transform="translate(-23.3125, -12)"><rect/><foreignObject width="46.625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r1 · L1</p></span></div></foreignObject></g></g><g class="node default" id="d-topology-n35" data-look="classic" transform="translate(301.171875, 60)"><rect class="basic label-container" style="" x="-53.3125" y="-27" width="106.625" height="54"/><g class="label" style="" transform="translate(-23.3125, -12)"><rect/><foreignObject width="46.625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r2 · L1</p></span></div></foreignObject></g></g><g class="node default" id="d-topology-n36" data-look="classic" transform="translate(315.296875, 188)"><circle class="basic label-container" style="" r="22.6328125" cx="0" cy="0"/><g class="label" style="" transform="translate(-15.1328125, -12)"><rect/><foreignObject width="30.265625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>lan1</p></span></div></foreignObject></g></g><g class="node default" id="d-topology-n37" data-look="classic" transform="translate(130.421875, 188)"><rect class="basic label-container" style="" x="-65.75" y="-27" width="131.5" height="54"/><g class="label" style="" transform="translate(-35.75, -12)"><rect/><foreignObject width="71.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r7 · L1/L2</p></span></div></foreignObject></g></g><g class="node default" id="d-topology-n38" data-look="classic" transform="translate(315.296875, 292)"><rect class="basic label-container" style="" x="-65.75" y="-27" width="131.5" height="54"/><g class="label" style="" transform="translate(-35.75, -12)"><rect/><foreignObject width="71.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r3 · L1/L2</p></span></div></foreignObject></g></g><g class="node default" id="d-topology-n39" data-look="classic" transform="translate(315.296875, 470)"><rect class="basic label-container" style="" x="-70.6875" y="-27" width="141.375" height="54"/><g class="label" style="" transform="translate(-40.6875, -12)"><rect/><foreignObject width="81.375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r6 · L2 only</p></span></div></foreignObject></g></g><g class="node default" id="d-topology-n40" data-look="classic" transform="translate(222.859375, 648)"><rect class="basic label-container" style="" x="-65.75" y="-27" width="131.5" height="54"/><g class="label" style="" transform="translate(-35.75, -12)"><rect/><foreignObject width="71.5" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r4 · L1/L2</p></span></div></foreignObject></g></g><g class="node default" id="d-topology-n41" data-look="classic" transform="translate(222.859375, 776)"><rect class="basic label-container" style="" x="-53.3125" y="-27" width="106.625" height="54"/><g class="label" style="" transform="translate(-23.3125, -12)"><rect/><foreignObject width="46.625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r5 · L1</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="d-topology-n42" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="currentColor"/></filter></defs><defs><filter id="d-topology-n43" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="currentColor"/></filter></defs><linearGradient id="d-topology-n44" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--border)" stop-opacity="1"/><stop offset="100%" stop-color="var(--border)" stop-opacity="1"/></linearGradient></svg>
+<!--/DIAGRAM:topology--><figcaption class="ann">Area <code>49.0001</code> holds r1 and r2 (Level 1) and r3 and r7 (Level 1/Level 2). Area <code>49.0002</code> holds r4 (L1/L2) and r5 (L1). r6 is Level 2 only, in area <code>49.0003</code>. <code>lan1</code> joins r1, r2 and r3. Every other link is point-to-point. Unlabelled links have metric 10; r1–r7 has metric 20.</figcaption></figure>
+    <table class="tbl">
+      <tr><th>Router</th><th>Level</th><th>NET</th><th>Loopback</th><th>Role in the guide</th></tr>
+      <tr><td>r1</td><td>L1</td><td><code>49.0001.0000.0000.0001.00</code></td><td><code>203.0.113.1</code></td><td>The router we stand on in most captures</td></tr>
+      <tr><td>r2</td><td>L1</td><td><code>49.0001.0000.0000.0002.00</code></td><td><code>203.0.113.2</code></td><td>LAN member; second path to r7</td></tr>
+      <tr><td>r3</td><td>L1/L2</td><td><code>49.0001.0000.0000.0003.00</code></td><td><code>203.0.113.3</code></td><td>DIS of <code>lan1</code>; r1's nearest exit to Level 2</td></tr>
+      <tr><td>r7</td><td>L1/L2</td><td><code>49.0001.0000.0000.0007.00</code></td><td><code>203.0.113.7</code></td><td>Second exit from area 49.0001</td></tr>
+      <tr><td>r4</td><td>L1/L2</td><td><code>49.0002.0000.0000.0004.00</code></td><td><code>203.0.113.4</code></td><td>Exit of area 49.0002</td></tr>
+      <tr><td>r5</td><td>L1</td><td><code>49.0002.0000.0000.0005.00</code></td><td><code>203.0.113.5</code></td><td>Edge router in the far area</td></tr>
+      <tr><td>r6</td><td>L2 only</td><td><code>49.0003.0000.0000.0006.00</code></td><td><code>203.0.113.6</code></td><td>Pure backbone router</td></tr>
+    </table>
+    <p>Here is what r1 ends up with once all seven routers are up: three neighbors, and a routing table with every prefix of its own area plus a default route. Chapters 2–5 explain the neighbor lines and the area routes; chapter 6 explains the default route and why r1 sees no prefixes from the other areas.</p>
+    <pre class="term" data-hl="Up|0\.0\.0\.0/0"><code><!--CAP:00.up-->Area LAB:
+ System Id           Interface   L  State         Holdtime SNPA
+ r2                  r1-e1       1  Up            30       0200.0000.0201
+ r3                  r1-e1       1  Up            29       0200.0000.0301
+ r7                  r1-e0       1  Up            28       2020.2020.2020
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF default:
+I&gt;* 0.0.0.0/0 [115/10] via 198.51.100.3, r1-e1, weight 1, 00:00:08
+I   192.0.2.0/31 [115/40] via 192.0.2.1, r1-e0 inactive, weight 1, 00:00:08
+                          via 198.51.100.2, r1-e1, weight 1, 00:00:08
+I&gt;* 192.0.2.2/31 [115/20] via 198.51.100.2, r1-e1, weight 1, 00:00:08
+I&gt;* 192.0.2.4/31 [115/20] via 198.51.100.3, r1-e1, weight 1, 00:00:08
+I&gt;* 192.0.2.8/31 [115/30] via 192.0.2.1, r1-e0, weight 1, 00:00:08
+  *                       via 198.51.100.2, r1-e1, weight 1, 00:00:08
+I   198.51.100.0/24 [115/20] via 198.51.100.2, r1-e1 inactive, weight 1, 00:00:08
+                             via 198.51.100.3, r1-e1 inactive, weight 1, 00:00:08
+I&gt;* 203.0.113.2/32 [115/20] via 198.51.100.2, r1-e1, label implicit-null, weight 1, 00:00:08
+I&gt;* 203.0.113.3/32 [115/20] via 198.51.100.3, r1-e1, label implicit-null, weight 1, 00:00:08
+I&gt;* 203.0.113.7/32 [115/30] via 192.0.2.1, r1-e0, label implicit-null, weight 1, 00:00:08
+  *                         via 198.51.100.2, r1-e1, label implicit-null, weight 1, 00:00:08
+<!--/CAP:00.up--></code></pre>
+    <p>The <code>inactive</code> IS-IS entries are r1's own connected subnets: the kernel already has them as connected routes, which win over IS-IS.</p>
+  </div>
+
+  <div class="card">
+    <h2>Part I roadmap: build the network</h2>
+    <table class="tbl">
+      <tr><th>Chapter</th><th>Mechanism</th><th>Routers booted</th></tr>
+      <tr><td><a onclick="go('b1-addressing')">1. Addresses &amp; frames</a></td><td>NET, area, system ID; levels; IS-IS straight on 802.3/LLC</td><td>r1 r2 r3 r7</td></tr>
+      <tr><td><a onclick="go('b2-p2p')">2. Point-to-point adjacency</a></td><td>P2P hello, three-way handshake, hold time, padding</td><td>r1 r7</td></tr>
+      <tr><td><a onclick="go('b3-lan')">3. LAN &amp; the DIS</a></td><td>LAN hello, DIS election, pseudonode, CSNP</td><td>r1 r2 r3</td></tr>
+      <tr><td><a onclick="go('b4-lsdb-flooding')">4. LSDB &amp; flooding</a></td><td>LSP header, sequence numbers, lifetime, flooding, SNPs, purge</td><td>r1 r2 r3 r7</td></tr>
+      <tr><td><a onclick="go('b5-spf')">5. SPF</a></td><td>Graph from the LSDB, two-way check, Dijkstra, ECMP</td><td>all seven</td></tr>
+      <tr><td><a onclick="go('b6-levels')">6. Levels &amp; the ATT bit</a></td><td>Areas, L1/L2 routers, the ATT default route, leaking</td><td>all seven</td></tr>
+      <tr><td><a onclick="go('b7-dual-stack')">7. Dual stack</a></td><td>IPv6 reachability, multi-topology</td><td>varies</td></tr>
+      <tr><td><a onclick="go('b8-sr-mpls')">8. SR-MPLS</a></td><td>Router Capability, SRGB, Prefix-SID, Adj-SID</td><td>varies</td></tr>
+      <tr><td><a onclick="go('b9-srv6')">9. SRv6</a></td><td>SRv6 Locator TLV, uN and uA SIDs</td><td>varies</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Part II roadmap: break it</h2>
+    <p>Each rung plants one fault in the working network. <a onclick="go('t0-method')">The method page</a> comes first.</p>
+    <table class="tbl">
+      <tr><th>Rung</th><th>Tree</th><th>What you are told</th></tr>
+      <tr><td><a onclick="go('r1-mtu')">R1</a></td><td>adjacency</td><td>An adjacency looks different from each end</td></tr>
+      <tr><td><a onclick="go('r2-area')">R2</a></td><td>adjacency</td><td>A Level-1 neighbor never appears</td></tr>
+      <tr><td><a onclick="go('r3-auth')">R3</a></td><td>adjacency</td><td>A neighbor vanished after a config change</td></tr>
+      <tr><td><a onclick="go('r4-circuit')">R4</a></td><td>adjacency</td><td>Two routers on one link never agree</td></tr>
+      <tr><td><a onclick="go('r5-dup-sysid')">R5</a></td><td>adjacency / LSDB</td><td>The database keeps changing</td></tr>
+      <tr><td><a onclick="go('r6-metric-style')">R6</a></td><td>route</td><td>Routes are missing, adjacencies are fine</td></tr>
+      <tr><td><a onclick="go('r7-att')">R7</a></td><td>route</td><td>The default route is missing</td></tr>
+      <tr><td><a onclick="go('r8-overload')">R8</a></td><td>route</td><td>Traffic avoids a healthy router</td></tr>
+      <tr><td><a onclick="go('r9-boss')">R9</a></td><td>both</td><td>Three faults at once, symptoms only</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>The two triage trees, in miniature</h2>
+    <div class="cmp">
+      <div class="cmp-c">
+        <h4>Adjacency stuck</h4>
+        <p>Start at <code>show isis neighbor</code>.</p>
+        <ul>
+          <li>No entry at all: hellos are not arriving or are being dropped before the state machine sees them.</li>
+          <li><code>Initializing</code>: hellos arrive one way only; the neighbor does not list you yet.</li>
+          <li><code>Up</code> on one side only: compare the two ends field by field.</li>
+        </ul>
+      </div>
+      <div class="cmp-c">
+        <h4>Route missing</h4>
+        <p>Start at <code>show isis database</code>.</p>
+        <ul>
+          <li>The originator's LSP is missing: flooding or adjacency problem; go to the other tree.</li>
+          <li>The LSP is there but the router is not in <code>show isis topology</code>: the graph is broken.</li>
+          <li>The router is in the topology but the prefix is not in <code>show isis route</code>: read the LSP's reachability TLVs.</li>
+        </ul>
+      </div>
+    </div>
+    <p>The full trees, with one question per show field, are in <a onclick="go('ref-triage')">Triage Trees</a>.</p>
+  </div>
 </section>
 <!--/PART:part0-->
 <!--PART:part1a-->
 <section id="b1-addressing" class="section">
   <h1>1. Addresses &amp; frames</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">IS-IS names routers, not interfaces, and it does not ride on IP at all. Both facts explain fields you will read in every capture.</p>
+
+  <div class="card">
+    <h2>One address per router: the NET</h2>
+    <p>An OSPF router is identified by a 32-bit router ID and talks over IP. An IS-IS router is identified by a <strong>Network Entity Title</strong> (NET), an ISO address configured once per router. r1's is <code>net 49.0001.0000.0000.0001.00</code>:</p>
+    <div class="sid-fmt">
+      <div class="sid-p bg-ipv6" style="flex:1;"><div class="n">AFI</div><div class="val">49</div><div class="bits">1 byte</div></div>
+      <div class="sid-p bg-srh" style="flex:1.5;"><div class="n">Area</div><div class="val">0001</div><div class="bits">2 bytes here</div></div>
+      <div class="sid-p bg-seg" style="flex:3;"><div class="n">System ID</div><div class="val">0000.0000.0001</div><div class="bits">6 bytes</div></div>
+      <div class="sid-p bg-mpls" style="flex:1;"><div class="n">NSEL</div><div class="val">00</div><div class="bits">1 byte</div></div>
+    </div>
+    <ul>
+      <li><strong>Area address</strong> = everything before the system ID, here <code>49.0001</code>. It can be 1 to 13 bytes long. <code>49</code> is the AFI for privately administered addresses, the ISO counterpart of RFC 1918 space.</li>
+      <li><strong>System ID</strong> = the 6 bytes that name the router. It must be unique among every router that shares a link-state database. Every LSP ID, neighbor entry and SPF vertex is keyed on it. A duplicate breaks the database (<a onclick="go('r5-dup-sysid')">R5</a>).</li>
+      <li><strong>NSEL</strong> = the selector byte. <code>00</code> means "the router itself"; an ISO address with NSEL 00 is what makes it a NET.</li>
+    </ul>
+    <p>Show output rarely prints the raw system ID. Each router advertises its hostname in the Dynamic Hostname TLV (137, RFC 5301), and FRR prints <code>r7</code> instead of <code>0000.0000.0007</code> wherever it can. The neighbor IDs <em>inside</em> an LSP stay raw, as you will see in chapter 3.</p>
+  </div>
+
+  <div class="card">
+    <h2>Levels in one paragraph</h2>
+    <p>IS-IS has two levels of hierarchy. <strong>Level 1</strong> (L1) routes inside one area. <strong>Level 2</strong> (L2) routes between areas; the L2 routers form the backbone. An <strong>L1/L2</strong> router runs both and keeps two separate link-state databases. An L1 adjacency forms only between routers with a common area address. An L2 adjacency forms regardless of area. Unlike OSPF, area borders sit <em>on links</em> between routers, not inside a router. In this lab r1 and r2 are L1, r3 and r7 are L1/L2, and r6 is L2 only (see <a onclick="go('map')">The Map</a>). Chapters 1–5 live entirely inside area <code>49.0001</code> at Level 1; <a onclick="go('b6-levels')">chapter 6</a> covers the rest.</p>
+  </div>
+
+  <div class="card">
+    <h2>Why IS-IS runs straight on Ethernet, not on IP</h2>
+    <p>IS-IS was written as ISO's routing protocol for CLNP, a network layer that is not IP. RFC 1195 ("Integrated IS-IS") taught it to carry IP prefixes by adding TLVs; it did not move IS-IS onto IP. So an IS-IS PDU sits directly after an 802.3 header and a 3-byte LLC header whose service access points are <code>0xFE</code>, the value ISO reserves for its network layer.</p>
+    <div class="pkt wrap">
+      <div class="pkt-c bg-ipv6" style="--w:6"><div class="l">Destination MAC</div><div class="v">01:80:c2:00:00:14</div><div class="b">6 B</div></div>
+      <div class="pkt-c bg-ipv6" style="--w:6"><div class="l">Source MAC</div><div class="v">02:00:00:00:03:01</div><div class="b">6 B</div></div>
+      <div class="pkt-c bg-ipv6" style="--w:2"><div class="l">Length</div><div class="v">1500</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-mpls" style="--w:1"><div class="l">DSAP</div><div class="v">0xfe</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-mpls" style="--w:1"><div class="l">SSAP</div><div class="v">0xfe</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-mpls" style="--w:1"><div class="l">Control</div><div class="v">0x03 UI</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-pay" style="--w:8"><div class="l">IS-IS PDU</div><div class="v">common header + PDU header + TLVs</div><div class="b">up to 1497 B here</div></div>
+    </div>
+    <div class="ann">802.3 frame with LLC. The 2-byte field after the MACs is a <strong>length</strong> (≤ 1500), not an EtherType, so a filter on an EtherType never matches IS-IS. Use <code>tcpdump isis</code> or tshark's <code>isis</code> filter.</div>
+    <p>Every IS-IS PDU then starts with the same 8-byte common header:</p>
+    <div class="pkt wrap">
+      <div class="pkt-c bg-srh" style="--w:1"><div class="l">Protocol ID</div><div class="v">0x83</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-srh" style="--w:1"><div class="l">Header length</div><div class="v">8 + PDU header</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-srh" style="--w:1"><div class="l">Version / ID ext</div><div class="v">1</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-srh" style="--w:1"><div class="l">ID length</div><div class="v">0 = 6</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-srh" style="--w:1"><div class="l">PDU type</div><div class="v">3 rsvd + 5 bits</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-srh" style="--w:1"><div class="l">Version</div><div class="v">1</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-srh" style="--w:1"><div class="l">Reserved</div><div class="v">0</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-srh" style="--w:1"><div class="l">Max areas</div><div class="v">0 = 3</div><div class="b">1 B</div></div>
+    </div>
+    <div class="ann">ISO/IEC 10589 common header. ID length 0 means the default 6-byte system ID; Max areas 0 means the default of 3 area addresses.</div>
+    <table class="tbl">
+      <tr><th>PDU type</th><th>Name</th><th>Chapter</th></tr>
+      <tr><td>15 / 16</td><td>L1 / L2 LAN hello (IIH)</td><td>3</td></tr>
+      <tr><td>17</td><td>Point-to-point hello</td><td>2</td></tr>
+      <tr><td>18 / 20</td><td>L1 / L2 link-state PDU (LSP)</td><td>4</td></tr>
+      <tr><td>24 / 25</td><td>L1 / L2 complete sequence numbers PDU (CSNP)</td><td>3, 4</td></tr>
+      <tr><td>26 / 27</td><td>L1 / L2 partial sequence numbers PDU (PSNP)</td><td>4</td></tr>
+    </table>
+    <p>Running below IP has consequences you will meet in triage:</p>
+    <ul>
+      <li><strong>Hellos never leave the link.</strong> There is no IP header to route, so a hello cannot come from a remote host, and IP access lists do not touch it.</li>
+      <li><strong>Adjacencies don't need IP.</strong> IP addresses travel <em>inside</em> the hello as TLVs (132 for IPv4, 232 for IPv6). The handshake itself is pure ISO.</li>
+      <li><strong>Multicast is by MAC.</strong> On a LAN, Level-1 PDUs go to <code>01:80:c2:00:00:14</code> (AllL1ISs) and Level-2 PDUs to <code>01:80:c2:00:00:15</code> (AllL2ISs).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Annotated capture: the first bytes on the wire</h2>
+    <p>r1, r2, r3 and r7 booted; tshark decodes the first hello r1 receives on the LAN (<code>r1-e1</code>) and then on its point-to-point link to r7 (<code>r1-e0</code>), up to where the hello-specific fields start.</p>
+    <pre class="term" data-hl="ISIS-all-level-1-IS's \(01:80:c2:00:00:14\)|09:00:2b:00:00:05|Length: 1500|DSAP: ISO Network Layer \(0xfe\)|SSAP: ISO Network Layer \(0xfe\)|func=UI \(0x03\)|ISIS \(0x83\)|Length Indicator: \d+|ID Length: 0|PDU Type: [A-Z0-9 ]+\(\d+\)|Maximum Area Addresses: 0"><code><!--CAP:b1.tshark-llc-->IEEE 802.3 Ethernet 
+    Destination: ISIS-all-level-1-IS&#39;s (01:80:c2:00:00:14)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...1 .... .... .... .... = IG bit: Group address (multicast/broadcast)
+    Source: 02:00:00:00:03:01 (02:00:00:00:03:01)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Length: 1500
+    [Stream index: 0]
+Logical-Link Control
+    DSAP: ISO Network Layer (0xfe)
+        1111 111. = SAP: ISO Network Layer
+        .... ...0 = IG Bit: Individual
+    SSAP: ISO Network Layer (0xfe)
+        1111 111. = SAP: ISO Network Layer
+        .... ...0 = CR Bit: Command
+    Control field: U, func=UI (0x03)
+        000. 00.. = Command: Unnumbered Information (0x00)
+        .... ..11 = Frame type: Unnumbered frame (0x3)
+ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 27
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...0 1111 = PDU Type: L1 HELLO (15)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0
+--- point-to-point link ---
+IEEE 802.3 Ethernet 
+    Destination: DEC-MAP-(or-OSI?)-Intermediate-System-Hello? (09:00:2b:00:00:05)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...1 .... .... .... .... = IG bit: Group address (multicast/broadcast)
+    Source: 02:00:00:00:07:00 (02:00:00:00:07:00)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Length: 1500
+    [Stream index: 0]
+Logical-Link Control
+    DSAP: ISO Network Layer (0xfe)
+        1111 111. = SAP: ISO Network Layer
+        .... ...0 = IG Bit: Individual
+    SSAP: ISO Network Layer (0xfe)
+        1111 111. = SAP: ISO Network Layer
+        .... ...0 = CR Bit: Command
+    Control field: U, func=UI (0x03)
+        000. 00.. = Command: Unnumbered Information (0x00)
+        .... ..11 = Frame type: Unnumbered frame (0x3)
+ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 20
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...1 0001 = PDU Type: P2P HELLO (17)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0
+<!--/CAP:b1.tshark-llc--></code></pre>
+    <table class="tbl">
+      <tr><th>Field in the decode</th><th>Where it comes from</th><th>What it tells you</th></tr>
+      <tr><td><code>Destination: ...01:80:c2:00:00:14</code></td><td>802.3 header</td><td>An L1 PDU on a LAN, sent to AllL1ISs.</td></tr>
+      <tr><td><code>Destination: ...09:00:2b:00:00:05</code></td><td>802.3 header</td><td>On the point-to-point link FRR sends to <code>09:00:2b:00:00:05</code>, the AllIntermediateSystems group from ISO 9542. tshark's label for it is a guess.</td></tr>
+      <tr><td><code>Length: 1500</code></td><td>802.3 length field</td><td>3 bytes of LLC plus a 1497-byte IS-IS PDU: the hello is padded to fill the MTU (<a onclick="go('b2-p2p')">chapter 2</a>).</td></tr>
+      <tr><td><code>DSAP</code> / <code>SSAP 0xfe</code>, <code>UI (0x03)</code></td><td>LLC header</td><td>ISO network layer, connectionless.</td></tr>
+      <tr><td><code>ISIS (0x83)</code></td><td>Common header, byte 1</td><td>Intradomain routing protocol discriminator: this is IS-IS.</td></tr>
+      <tr><td><code>Length Indicator: 27</code> / <code>20</code></td><td>Common header, byte 2</td><td>Header length: 8 common + 19 for a LAN hello, 8 + 12 for a P2P hello.</td></tr>
+      <tr><td><code>ID Length: 0</code>, <code>Maximum Area Addresses: 0</code></td><td>Common header, bytes 4 and 8</td><td>Defaults: 6-byte system IDs, up to 3 areas.</td></tr>
+      <tr><td><code>PDU Type: L1 HELLO (15)</code> / <code>P2P HELLO (17)</code></td><td>Common header, byte 5</td><td>Which PDU follows.</td></tr>
+    </table>
+    <p>Both source MACs follow the lab's scheme <code>02:00:00:00:0N:0I</code> for router <code>rN</code>, interface <code>eI</code>: <code>02:00:00:00:03:01</code> is r3's LAN port, <code>02:00:00:00:07:00</code> is r7's end of the r1–r7 link. Fixed MACs keep the DIS election (chapter 3) the same on every run.</p>
+  </div>
 </section>
 
 <section id="b2-p2p" class="section">
   <h1>2. Point-to-point adjacency</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">Two routers on a link must each prove they can hear the other before either one uses the link. On a point-to-point circuit, that proof is a three-way handshake carried in the hello.</p>
+
+  <div class="card">
+    <h2>A point-to-point circuit on Ethernet</h2>
+    <p>Ethernet is a broadcast medium, so by default IS-IS treats it as a LAN and elects a DIS (chapter 3). When a link only ever has two routers on it, that is wasted work, so the lab configures both ends of r1–r7 as point-to-point:</p>
+    <pre class="term" data-hl="isis network point-to-point|isis metric 20"><code><!--SRC:configs/r1.conf lines=30-37-->interface r1-e0
+ ip address 192.0.2.0/31
+ ipv6 address 2001:db8:0:1::1/64
+ ip router isis LAB
+ ipv6 router isis LAB
+ isis network point-to-point
+ isis metric 20
+exit<!--/SRC:configs/r1.conf--></code></pre>
+    <p>Both ends must agree. A P2P end and a LAN end send different hello PDU types and never form an adjacency (<a onclick="go('r4-circuit')">R4</a>). <code>isis metric 20</code> is the cost r1 advertises for this link; r7 sets the same on its end.</p>
+  </div>
+
+  <div class="card">
+    <h2>The point-to-point hello</h2>
+    <p>Each router sends an IS-IS Hello (IIH) every <strong>hello interval</strong>. After the 8-byte common header comes a 12-byte P2P header, then TLVs:</p>
+    <div class="pkt wrap">
+      <div class="pkt-c bg-srh" style="--w:4"><div class="l">Common header</div><div class="v">type 17</div><div class="b">8 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:1"><div class="l">Circuit type</div><div class="v">6 rsvd + 2 bits</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:6"><div class="l">Source ID</div><div class="v">0000.0000.0001</div><div class="b">6 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">Holding time</div><div class="v">30 s</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">PDU length</div><div class="v">1497</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:1"><div class="l">Local circuit ID</div><div class="v">0</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-vpn" style="--w:8"><div class="l">TLVs</div><div class="v">129, 1, 240, 132, 232, 233, 8 (padding)…</div><div class="b">to PDU length</div></div>
+    </div>
+    <div class="ann">P2P IIH (ISO/IEC 10589). Header length 8 + 12 = 20, the <code>Length Indicator: 20</code> in the captures. Circuit type: 1 = L1, 2 = L2, 3 = L1/L2.</div>
+    <p>The handshake lives in one TLV, <strong>Point-to-Point Three-Way Adjacency (240)</strong>, from RFC 5303:</p>
+    <div class="pkt wrap">
+      <div class="pkt-c bg-vpn" style="--w:1"><div class="l">Type</div><div class="v">240</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-vpn" style="--w:1"><div class="l">Length</div><div class="v">15</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:1"><div class="l">State</div><div class="v">0 Up · 1 Init · 2 Down</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:4"><div class="l">Ext. local circuit ID</div><div class="v">mine</div><div class="b">4 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:6"><div class="l">Neighbor system ID</div><div class="v">who I hear</div><div class="b">6 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:4"><div class="l">Neighbor ext. circuit ID</div><div class="v">theirs</div><div class="b">4 B</div></div>
+    </div>
+    <div class="ann">TLV 240 with all fields present: 1 + 4 + 6 + 4 = 15 bytes, matching <code>(t=240, l=15)</code> in the capture below. A router that hears nobody yet sends only the state, Down.</div>
+  </div>
+
+  <div class="card">
+    <h2>The three-way state machine</h2>
+    <p>ISO/IEC 10589's original P2P hello had no neighbor field: a router went Up as soon as it heard <em>any</em> hello. If only one direction of the link worked, one end went Up and sent traffic into a link that could not answer. RFC 5303 fixes that. Each router reports, in TLV 240, its own state and the system ID it hears. A router goes Up only when the neighbor's hello names <em>it</em>, so both directions are proven.</p>
+    <p>Step through it from r1's side. Each button is an IIH arriving from r7 (or the lack of one); the table row that fires is highlighted.</p>
+    <div class="fsm" data-mode="p2p"></div>
+    <div class="info">
+      <strong>Reading it as a triage rule:</strong> a neighbor stuck in <code>Initializing</code> means "I hear you, but you don't list me". The fault is on the path <em>from you to the neighbor</em>, or in the neighbor's acceptance checks (area, authentication, MTU), not on yours.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Hold time and padding</h2>
+    <p><strong>Holding time</strong> is set by the <em>sender</em>: it tells the receiver how long to keep the adjacency without another hello. FRR advertises hello interval × multiplier, 3 s × 10 = 30 s by default. The receiver restarts its timer on every accepted hello, so the <code>Holdtime</code> column in <code>show isis neighbor</code> counts down from 30 and jumps back. If it ever reaches 0, the adjacency goes Down.</p>
+    <p><strong>Hello padding.</strong> ISO/IEC 10589 has each router pad its hellos with Padding TLVs (type 8) up to the link MTU. If one end's MTU is smaller, the other end's full-size hellos never reach it, so a new adjacency cannot finish the handshake: the end with the larger MTU hears the other and sits in Initializing. Without padding, small hellos would pass, the adjacency would come up, and full-size LSPs would later be dropped with no visible error. RFC 3719 collects the interoperability notes on padding. Here the PDU length is 1497: the 1500-byte MTU minus 3 bytes of LLC. <a onclick="go('r1-mtu')">R1</a> breaks exactly this, and shows a wrinkle for an adjacency that was already Up.</p>
+  </div>
+
+  <div class="card">
+    <h2>Annotated captures</h2>
+    <p>Only r1 and r7 booted. First, r1's interface view: what r1 is configured to send.</p>
+    <pre class="term" data-hl="Type: p2p|Metric: 20|Active neighbors: 1|Hello interval: 3|Holddown count: 10|Padding: yes"><code><!--CAP:b2.iface-->Area LAB:
+  Interface: lo, State: Up, Passive, Circuit Id: 0x0
+    Type: loopback, Level: L1
+    Level-1 Information:
+      Metric: 10
+    IP Prefix(es):
+      203.0.113.1/32
+    IPv6 Prefixes:
+      2001:db8::1/128
+
+  Interface: r1-e0, State: Up, Active, Circuit Id: 0x0
+    Type: p2p, Level: L1
+    Level-1 Information:
+      Metric: 20, Active neighbors: 1
+      Hello interval: 3, Holddown count: 10, Padding: yes
+      CNSP interval: 10, PSNP interval: 2
+    IP Prefix(es):
+      192.0.2.0/31
+    IPv6 Link-Locals:
+      fe80::ff:fe00:100/64
+    IPv6 Prefixes:
+      2001:db8:0:1::1/64
+
+<!--/CAP:b2.iface--></code></pre>
+    <ul>
+      <li><code>Type: p2p</code>: the circuit runs the P2P hello and no DIS. <code>lo</code> above it is <code>Passive</code>: its prefixes are advertised but no hellos are sent there.</li>
+      <li><code>Hello interval: 3</code>, <code>Holddown count: 10</code>: FRR's names for the hello interval and the multiplier, which give the 30 s holding time.</li>
+      <li><code>Padding: yes</code>: hellos are padded to the MTU. (<code>CNSP</code> is FRR's own spelling of CSNP.)</li>
+    </ul>
+    <p>Next, the hello r1 sends on <code>r1-e0</code>, decoded by tshark. The padding TLVs that fill it to 1497 bytes are cut from the output.</p>
+    <pre class="term" data-hl="Length Indicator: 20|P2P HELLO \(17\)|Circuit type: Level 1 only \(0x1\)|SystemID \{Sender of PDU\}: 0000\.0000\.0001|Holding timer: 30|PDU length: 1497|Point-to-point Adjacency State \(t=240, l=15\)|Adjacency State: Up \(0\)|Neighbor SystemID: 0000\.0000\.0007|NLPIDs: IP \(0xcc\), IPv6 \(0x8e\)|Area address \(3\): 49\.0001"><code><!--CAP:b2.tshark-iih-->ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 20
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...1 0001 = PDU Type: P2P HELLO (17)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0
+ISIS HELLO
+    .... ..01 = Circuit type: Level 1 only (0x1)
+    0000 00.. = Reserved: 0x00
+    SystemID {Sender of PDU}: 0000.0000.0001
+    Holding timer: 30
+    PDU length: 1497
+    Local circuit ID: 0
+    Protocols Supported (t=129, l=2)
+        Type: 129
+        Length: 2
+        NLPIDs: IP (0xcc), IPv6 (0x8e)
+            NLPID: 0xcc
+            NLPID: 0x8e
+    Area address(es) (t=1, l=4)
+        Type: 1
+        Length: 4
+        Area address (3): 49.0001
+    Point-to-point Adjacency State (t=240, l=15)
+        Type: 240
+        Length: 15
+        Adjacency State: Up (0)
+        Extended Local circuit ID: 0x00000001
+        Neighbor SystemID: 0000.0000.0007
+        Neighbor Extended Local circuit ID: 0x00000001
+    IP Interface address(es) (t=132, l=4)
+        Type: 132
+        Length: 4
+        IPv4 interface address: 192.0.2.0
+    IPv6 Interface address(es) (t=232, l=16)
+        Type: 232
+        Length: 16
+        IPv6 interface address: fe80::ff:fe00:100
+    IPv6 Global Interface Address (t=233, l=16)
+        Type: 233
+        Length: 16
+        IPv6 Global interface address: 2001:db8:0:1::1
+    [Padding TLVs (type 8) omitted]
+
+<!--/CAP:b2.tshark-iih--></code></pre>
+    <ul>
+      <li><code>Adjacency State: Up (0)</code> with <code>Neighbor SystemID: 0000.0000.0007</code>: r1 tells r7 "I am Up, and the router I hear is r7". The two extended circuit IDs are each end's own number for the link.</li>
+      <li><code>Protocols Supported (t=129)</code> lists the NLPIDs this router routes: <code>0xcc</code> IPv4 and <code>0x8e</code> IPv6.</li>
+      <li><code>Area address(es) (t=1)</code>: <code>49.0001</code>. A Level-1 adjacency needs at least one area in common.</li>
+      <li><code>t=132</code>, <code>t=232</code>, <code>t=233</code>: r1's IPv4 address, IPv6 link-local and IPv6 global addresses on the link. These become next hops on the far end.</li>
+    </ul>
+    <p>Now the neighbor table, short and detailed. Every field here was learned from r7's hellos, the mirror image of the one above.</p>
+    <pre class="term" data-hl="Up|2020\.2020\.2020"><code><!--CAP:b2.nbr-->Area LAB:
+ System Id           Interface   L  State         Holdtime SNPA
+ r7                  r1-e0       1  Up            30       2020.2020.2020
+<!--/CAP:b2.nbr--></code></pre>
+    <pre class="term" data-hl="State: Up|Expires in \d+s|Circuit type: L1|Speaks: IPv4, IPv6|SNPA: 2020\.2020\.2020|49\.0001|192\.0\.2\.1|fe80::ff:fe00:700|2001:db8:0:1::2"><code><!--CAP:b2.nbr-detail-->Area LAB:
+ r7                  
+    Interface: r1-e0, Level: 1, State: Up, Expires in 29s
+    Adjacency flaps: 1, Last: 9s ago
+    Circuit type: L1, Speaks: IPv4, IPv6
+    SNPA: 2020.2020.2020
+    Area Address(es):
+      49.0001
+    IPv4 Address(es):
+      192.0.2.1
+    IPv6 Address(es):
+      fe80::ff:fe00:700
+    Global IPv6 Address(es):
+      2001:db8:0:1::2
+    IPv4 Adjacency-SID: 15000
+    IPv6 Adjacency-SID: 15001
+
+<!--/CAP:b2.nbr-detail--></code></pre>
+    <table class="tbl">
+      <tr><th>Show field</th><th>Source</th></tr>
+      <tr><td><code>State: Up</code></td><td>r1's three-way state machine, driven by TLV 240 in r7's hellos</td></tr>
+      <tr><td><code>Holdtime</code> / <code>Expires in</code></td><td>Counts down from the Holding time in r7's IIH header; reset by each hello</td></tr>
+      <tr><td><code>Level: 1</code>, <code>Circuit type: L1</code></td><td>The level this adjacency serves: r1 is Level-1 only, so the adjacency is L1 even though r7 can do both</td></tr>
+      <tr><td><code>Speaks: IPv4, IPv6</code></td><td>TLV 129, Protocols Supported</td></tr>
+      <tr><td><code>Area Address(es)</code></td><td>TLV 1, Area Addresses</td></tr>
+      <tr><td><code>IPv4 Address(es)</code></td><td>TLV 132, IP Interface Address</td></tr>
+      <tr><td><code>IPv6 Address(es)</code></td><td>TLV 232, IPv6 Interface Address (the link-local)</td></tr>
+      <tr><td><code>Global IPv6 Address(es)</code></td><td>TLV 233, IPv6 Global Interface Address</td></tr>
+      <tr><td><code>SNPA</code></td><td>The neighbor's link-layer address. A P2P adjacency doesn't use it, and FRR prints the placeholder <code>2020.2020.2020</code>; on a LAN it is the real MAC (chapter 3)</td></tr>
+      <tr><td><code>Adjacency flaps</code></td><td>FRR's own counter; no PDU field</td></tr>
+      <tr><td><code>Adjacency-SID</code></td><td>Segment Routing, <a onclick="go('b8-sr-mpls')">chapter 8</a></td></tr>
+    </table>
+    <p>The link-local <code>fe80::ff:fe00:700</code> is derived from r7's MAC <code>02:00:00:00:07:00</code> (EUI-64, with the universal/local bit flipped), which is why it is stable across runs.</p>
+  </div>
+
+  <details class="deep">
+    <summary>Deep dive: why the circuit IDs are in TLV 240</summary>
+    <p>System IDs alone prove that r1 hears r7, but not <em>on which link</em>. With two parallel links between the same pair, a hello sent on one link could be received on the other if the cabling is crossed, and each router would wrongly believe a link is two-way. RFC 5303 puts each end's 32-bit extended local circuit ID next to the system ID. A receiver that finds its own system ID but a different circuit ID knows the hello describes another link. The 1-byte <code>Local circuit ID</code> in the IIH header predates TLV 240 and is too small to be unique on a large router.</p>
+  </details>
 </section>
 
 <section id="b3-lan" class="section">
   <h1>3. LAN &amp; the DIS</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">On a shared segment every router hears every other. IS-IS still forms a full mesh of adjacencies there, but it elects one router, the DIS, to stand in for the LAN in the database.</p>
+
+  <div class="card">
+    <h2>The LAN hello</h2>
+    <p>On a broadcast circuit, each router sends separate Level-1 and Level-2 hellos (PDU types 15 and 16) to the AllL1ISs and AllL2ISs MACs. The LAN header is 19 bytes, so the header length is 8 + 19 = 27, the <code>Length Indicator: 27</code> of the LAN hello in chapter 1's capture.</p>
+    <div class="pkt wrap">
+      <div class="pkt-c bg-srh" style="--w:4"><div class="l">Common header</div><div class="v">type 15 / 16</div><div class="b">8 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:1"><div class="l">Circuit type</div><div class="v">2 bits</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:6"><div class="l">Source ID</div><div class="v">sender</div><div class="b">6 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">Holding time</div><div class="v">30 s</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">PDU length</div><div class="v">padded</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:1"><div class="l">Priority</div><div class="v">1 rsvd + 7 bits</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:7"><div class="l">LAN ID</div><div class="v">DIS system ID + pseudonode ID</div><div class="b">7 B</div></div>
+      <div class="pkt-c bg-vpn" style="--w:8"><div class="l">TLVs</div><div class="v">1, 6 (IS Neighbors), 129, 132, 232, 8…</div><div class="b">to PDU length</div></div>
+    </div>
+    <div class="ann">LAN IIH (ISO/IEC 10589). The field layout is from the standard; only the 27-byte header length is checked against a capture here (chapter 1). Not captured in full.</div>
+    <p>The LAN version of "you must name me" is the <strong>IS Neighbors TLV (6)</strong>: a list of the MAC addresses this router has heard hellos from on the LAN. When r1 finds its own MAC in r3's TLV 6, it knows r3 hears it. That is the LAN two-way check.</p>
+  </div>
+
+  <div class="card">
+    <h2>The LAN adjacency state machine</h2>
+    <p>Same widget, LAN mode, from r1's side looking at r3. The state names match the P2P ones, but the trigger is "my MAC is in your TLV 6", not TLV 240 (ISO/IEC 10589 §8.4.2).</p>
+    <div class="fsm" data-mode="lan"></div>
+  </div>
+
+  <div class="card">
+    <h2>Electing the DIS</h2>
+    <p>Each router runs the same election over itself and every neighbor that is <strong>Up</strong> (ISO/IEC 10589 §8.4.5):</p>
+    <ol class="callouts">
+      <li>Highest <strong>priority</strong> wins (0–127; the default is 64).</li>
+      <li>On a tie, the highest <strong>SNPA</strong>, the MAC address, wins.</li>
+    </ol>
+    <p>All three routers on <code>lan1</code> keep priority 64, so the MAC decides: <code>02:00:00:00:03:01</code> beats r2's <code>…02:01</code> and r1's <code>…01:01</code>, and r3 is DIS. The lab's fixed MACs make that the same on every run.</p>
+    <div class="cmp">
+      <div class="cmp-c"><h4>IS-IS DIS</h4><ul><li>Pre-emptive: a better router that joins takes over at once.</li><li>No backup. If the DIS dies, the survivors re-elect.</li><li>Elected separately for Level 1 and Level 2.</li><li>Every router still forms an adjacency with every other.</li></ul></div>
+      <div class="cmp-c"><h4>OSPF does this instead</h4><ul><li>The DR is sticky: a better router waits.</li><li>A BDR stands by.</li><li>Routers form full adjacencies only with the DR and BDR.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>What the DIS does: the pseudonode and CSNPs</h2>
+    <p>With N routers on a LAN, listing every router-to-router pair in the database would take N(N−1) links. Instead the DIS invents a <strong>pseudonode</strong>, a virtual router that stands for the LAN itself:</p>
+    <ul>
+      <li>Each router on the LAN, the DIS included, advertises <strong>one</strong> link: to the pseudonode, at its own interface metric.</li>
+      <li>The DIS originates the pseudonode's LSP. It lists every router on the LAN at <strong>metric 0</strong>, so crossing the LAN costs exactly the sender's interface metric.</li>
+      <li>The pseudonode's ID is the DIS's system ID plus a non-zero byte, so its LSP ID reads <code>rN.xx-00</code>, where rN is the DIS and xx is the DIS's local circuit ID for that LAN. That byte is chosen at boot and is <em>not</em> stable: the three captures below come from three boots and show three different values.</li>
+      <li>The DIS sends a <strong>CSNP</strong> (complete sequence numbers PDU) every 10 s: a summary of every LSP in its database. Chapter 4 explains how the others use it.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Annotated captures</h2>
+    <p>r1, r2 and r3 booted. From r1, both LAN neighbors are Up, and the SNPA column now holds their real MACs, in FRR's dotted form:</p>
+    <pre class="term" data-hl="r1-e1|Up|0200\.0000\.0[23]01"><code><!--CAP:b3.nbr-->Area LAB:
+ System Id           Interface   L  State         Holdtime SNPA
+ r2                  r1-e1       1  Up            27       0200.0000.0201
+ r3                  r1-e1       1  Up            30       0200.0000.0301
+<!--/CAP:b3.nbr--></code></pre>
+    <p>The interface view from r3, then from r1:</p>
+    <pre class="term" data-hl="Type: lan|Circuit Id: 0x[0-9a-f]+|SNPA: 0200\.0000\.0[13]01|LAN Priority: 64, is (not )?DIS|CNSP interval: 10|Active neighbors: \d"><code><!--CAP:b3.iface-dis-->Area LAB:
+  Interface: r3-e1, State: Up, Active, Circuit Id: 0x32
+    Type: lan, Level: L1L2, SNPA: 0200.0000.0301
+    Level-1 Information:
+      Metric: 10, Active neighbors: 2
+      Hello interval: 3, Holddown count: 10, Padding: yes
+      CNSP interval: 10, PSNP interval: 2
+      LAN Priority: 64, is DIS
+    Level-2 Information:
+      Metric: 10, Active neighbors: 0
+      Hello interval: 3, Holddown count: 10, Padding: yes
+      CNSP interval: 10, PSNP interval: 2
+      LAN Priority: 64, is not DIS
+    IP Prefix(es):
+      198.51.100.3/24
+    IPv6 Link-Locals:
+      fe80::ff:fe00:301/64
+    IPv6 Prefixes:
+      2001:db8:0:100::3/64
+
+Area LAB:
+  Interface: r1-e1, State: Up, Active, Circuit Id: 0x2e
+    Type: lan, Level: L1, SNPA: 0200.0000.0101
+    Level-1 Information:
+      Metric: 10, Active neighbors: 2
+      Hello interval: 3, Holddown count: 10, Padding: yes
+      CNSP interval: 10, PSNP interval: 2
+      LAN Priority: 64, is not DIS
+    IP Prefix(es):
+      198.51.100.1/24
+    IPv6 Link-Locals:
+      fe80::ff:fe00:101/64
+    IPv6 Prefixes:
+      2001:db8:0:100::1/64
+
+<!--/CAP:b3.iface-dis--></code></pre>
+    <ul>
+      <li>r3's Level-1 block says <code>is DIS</code>; r1's says <code>is not DIS</code>. Both show <code>LAN Priority: 64</code>, so the MAC broke the tie.</li>
+      <li>r3 runs Level 1 and Level 2 on the LAN, so it has a second election. r1 and r2 are Level-1 only, so r3 has <code>Active neighbors: 0</code> at Level 2 and is <code>not DIS</code> there.</li>
+      <li><code>Circuit Id</code> is each router's local number for the LAN circuit; on r3, the DIS, it becomes the pseudonode byte.</li>
+    </ul>
+    <p>The database from r1, then the pseudonode LSP in detail:</p>
+    <pre class="term" data-hl="r3\.(?!00)[0-9a-f]{2}-00|Extended Reachability: 0000\.0000\.000[123]\.00 \(Metric: 0\)"><code><!--CAP:b3.db-->Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    402   0x00000006  0x4f65    1189    0/0/0
+r2.00-00                  402   0x00000006  0x7832    1147    0/0/0
+r3.00-00                  402   0x00000005  0xa5f9    1134    0/0/0
+r3.38-00                   62   0x00000001  0x5c27    1152    0/0/0
+    4 LSPs
+
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r3.38-00                   62   0x00000001  0x5c27    1152    0/0/0
+  Extended Reachability: 0000.0000.0003.00 (Metric: 0)
+  Extended Reachability: 0000.0000.0001.00 (Metric: 0)
+  Extended Reachability: 0000.0000.0002.00 (Metric: 0)
+
+<!--/CAP:b3.db--></code></pre>
+    <ul>
+      <li><code>r3.xx-00</code> with a non-zero xx is the pseudonode LSP. It is small (a few dozen bytes) because it carries only the neighbor list.</li>
+      <li>Its body is three <strong>Extended IS Reachability</strong> entries (TLV 22, RFC 5305), one per router on the LAN including r3 itself, all at <code>Metric: 0</code>. The neighbor IDs inside the TLV are printed raw: <code>0000.0000.0001.00</code> is r1, and the trailing <code>.00</code> means "the router itself, not a pseudonode".</li>
+    </ul>
+    <p>Finally, a CSNP from the DIS on the wire. The first line is tshark's one-line summary; the rest is the decode.</p>
+    <pre class="term" data-hl="L1 CSNP \(24\)|Length Indicator: 33|Source-ID: 0000\.0000\.0003|Source-ID-Circuit: 00|Start LSP-ID: 0000\.0000\.0000\.00-00|End LSP-ID: ffff\.ffff\.ffff\.ff-ff|LSP entries \(t=9, l=64\)"><code><!--CAP:b3.tshark-csnp-->02:00:00:00:03:01 → ISIS-all-level-1-IS&#39;s ISIS CSNP 116 L1 CSNP, Source-ID: 0000.0000.0003.00, Start LSP-ID: 0000.0000.0000.00-00, End LSP-ID: ffff.ffff.ffff.ff-ff
+ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 33
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...1 1000 = PDU Type: L1 CSNP (24)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0
+ISO 10589 ISIS Complete Sequence Numbers Protocol Data Unit
+    PDU length: 99
+    Source-ID: 0000.0000.0003
+    Source-ID-Circuit: 00
+    Start LSP-ID: 0000.0000.0000.00-00
+    End LSP-ID: ffff.ffff.ffff.ff-ff
+    LSP entries (t=9, l=64)
+        Type: 9
+        Length: 64
+        LSP Entry
+            LSP Sequence Number: 0x00000006
+            Remaining Lifetime: 1188
+            LSP checksum: 0x1622
+        LSP-ID: 0000.0000.0001.00-00
+        LSP Entry
+            LSP Sequence Number: 0x00000005
+            Remaining Lifetime: 1140
+            LSP checksum: 0x2f74
+        LSP-ID: 0000.0000.0002.00-00
+        LSP Entry
+            LSP Sequence Number: 0x00000005
+            Remaining Lifetime: 1169
+            LSP checksum: 0xe9ae
+        LSP-ID: 0000.0000.0003.00-00
+        LSP Entry
+            LSP Sequence Number: 0x00000001
+            Remaining Lifetime: 1164
+            LSP checksum: 0x324b
+        LSP-ID: 0000.0000.0003.3e-00
+
+<!--/CAP:b3.tshark-csnp--></code></pre>
+    <ul>
+      <li>The source is r3's system ID with circuit byte <code>00</code>, from r3's LAN MAC to AllL1ISs.</li>
+      <li><code>Start LSP-ID</code> and <code>End LSP-ID</code> cover the whole ID space, so this one CSNP describes the entire database. A large database is split over several CSNPs with consecutive ranges.</li>
+      <li><code>LSP entries (t=9)</code>: one 16-byte entry per LSP, four LSPs → <code>l=64</code>. Each entry carries the LSP ID, sequence number, remaining lifetime and checksum. That is enough to tell whether your copy is older, newer or the same.</li>
+    </ul>
+    <div class="pkt wrap">
+      <div class="pkt-c bg-srh" style="--w:4"><div class="l">Common header</div><div class="v">type 24 / 25</div><div class="b">8 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">PDU length</div><div class="v">99</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:7"><div class="l">Source ID</div><div class="v">system ID + 00</div><div class="b">7 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:8"><div class="l">Start LSP ID</div><div class="v">0000.0000.0000.00-00</div><div class="b">8 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:8"><div class="l">End LSP ID</div><div class="v">ffff.ffff.ffff.ff-ff</div><div class="b">8 B</div></div>
+      <div class="pkt-c bg-vpn" style="--w:8"><div class="l">TLV 9 LSP entries</div><div class="v">16 B each</div><div class="b">…</div></div>
+    </div>
+    <div class="ann">CSNP: 8 + 25 = 33-byte header (<code>Length Indicator: 33</code>); 33 + 2 (TLV type and length) + 64 = 99 = <code>PDU length</code>.</div>
+  </div>
 </section>
 
 <section id="b4-lsdb-flooding" class="section">
   <h1>4. LSDB &amp; flooding</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">Each router describes itself in its own LSP and floods it to everyone. Every router ends up with the same link-state database, and three header fields decide which copy of an LSP is the current one.</p>
+
+  <div class="card">
+    <h2>The LSP header</h2>
+    <div class="pkt wrap">
+      <div class="pkt-c bg-srh" style="--w:4"><div class="l">Common header</div><div class="v">type 18 / 20</div><div class="b">8 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">PDU length</div><div class="v">PduLen</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">Remaining lifetime</div><div class="v">Holdtime</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:8"><div class="l">LSP ID</div><div class="v">system ID 6 + pseudonode 1 + fragment 1</div><div class="b">8 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:4"><div class="l">Sequence number</div><div class="v">SeqNumber</div><div class="b">4 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">Checksum</div><div class="v">Chksum</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:1"><div class="l">Flags</div><div class="v">P · ATT×4 · OL · IS type×2</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-vpn" style="--w:8"><div class="l">TLVs</div><div class="v">what this router is and reaches</div><div class="b">…</div></div>
+    </div>
+    <div class="ann">LSP header (ISO/IEC 10589): 8 + 19 = 27 bytes. A purged LSP carries the header alone, which is why the purge capture below shows <code>PduLen 27</code>. The labels in the value row are the matching columns of <code>show isis database</code>.</div>
+    <ul>
+      <li><strong>LSP ID</strong> <code>sysid.pn-frag</code>. <code>r1.00-00</code> is r1's own LSP (pseudonode byte 00), fragment 0. If a router's TLVs don't fit one LSP it adds fragments <code>-01</code>, <code>-02</code>, …</li>
+      <li><strong>Sequence number</strong>, 32 bits. The originator starts at 1 and adds 1 every time it regenerates the LSP. <strong>A higher number is newer.</strong></li>
+      <li><strong>Remaining lifetime</strong>, in seconds. It starts at the maximum age (1200 s by default) and every router counts its copy down. The originator refreshes the LSP with a new sequence number long before it reaches 0. An LSP that does reach 0 is purged.</li>
+      <li><strong>Checksum</strong>, a Fletcher checksum over everything from the LSP ID onwards. Remaining lifetime is outside it, so routers can age the LSP without recomputing it.</li>
+      <li><strong>ATT</strong> (attached: this L1/L2 router reaches other areas; <a onclick="go('b6-levels')">chapter 6</a>), <strong>P</strong> (partition repair, rarely implemented) and <strong>OL</strong> (overload: don't use me for transit; <a onclick="go('r8-overload')">R8</a>). They are the <code>ATT/P/OL</code> column.</li>
+    </ul>
+    <p>Which copy wins, when two copies of the same LSP ID meet (ISO/IEC 10589 §7.3.16): the higher sequence number. With equal sequence numbers, a copy with remaining lifetime 0 (a purge) beats one that is still alive. Otherwise they are the same LSP.</p>
+  </div>
+
+  <div class="card">
+    <h2>Reading the database</h2>
+    <p>r1, r2, r3 and r7 booted. Captures in this chapter use <code>lsp-gen-interval 1</code>, so a change is re-originated within about a second.</p>
+    <pre class="term" data-hl="LSP ID|PduLen|SeqNumber|Chksum|Holdtime|ATT/P/OL|\*"><code><!--CAP:b4.db-->Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    524   0x00000006  0x3054    1172    0/0/0
+r2.00-00                  536   0x00000006  0x97a6    1194    0/0/0
+r3.00-00                  402   0x00000005  0xb3de    1169    0/0/0
+r3.44-00                   62   0x00000001  0x086f    1143    0/0/0
+r7.00-00                  443   0x00000003  0x882c    1146    0/0/0
+    5 LSPs
+
+<!--/CAP:b4.db--></code></pre>
+    <ul>
+      <li>Five LSPs: one per router, plus r3's pseudonode for <code>lan1</code>. Every router in area <code>49.0001</code> holds this same list; only the Holdtime countdowns differ.</li>
+      <li><code>*</code> marks r1's own LSP.</li>
+      <li><code>Holdtime</code> is the remaining lifetime, counting down from 1200.</li>
+      <li><code>0/0/0</code>: no ATT, P or OL bit. r3 and r7 are L1/L2, but neither has a Level-2 neighbor in this four-router boot, so neither sets ATT.</li>
+    </ul>
+    <p>The body of r1's own LSP, trimmed to the TLVs chapters 1–5 use (<code>⋯</code> marks cut lines; the Segment Routing TLVs are chapter 8's and 9's):</p>
+    <pre class="term" data-hl="Protocols Supported: IPv4, IPv6|Area Address: 49\.0001|Hostname: r1|Extended Reachability: 0000\.0000\.000[37]\.[0-9a-f]{2} \(Metric: \d+\)|Extended IP Reachability: [0-9./]+ \(Metric: \d+\)|IPv6 Reachability: [0-9a-f:/]+ \(Metric: \d+\)"><code><!--CAP:b4.lsp-detail lines=1-7,15-17,28-30,37-38,41-42,44-46-->Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    536   0x00000007  0xb178    1193    0/0/0
+  Protocols Supported: IPv4, IPv6
+  Area Address: 49.0001
+  Hostname: r1
+⋯
+  Extended Reachability: 0000.0000.0003.4e (Metric: 10)
+    Local Interface IP Address(es): 198.51.100.1
+    Remote Interface IP Address(es): 198.51.100.3
+⋯
+  Extended Reachability: 0000.0000.0007.00 (Metric: 20)
+    Local Interface IP Address(es): 192.0.2.0
+    Remote Interface IP Address(es): 192.0.2.1
+⋯
+  IPv4 Interface Address: 203.0.113.1
+  Extended IP Reachability: 203.0.113.1/32 (Metric: 10)
+⋯
+  Extended IP Reachability: 198.51.100.0/24 (Metric: 10)
+  Extended IP Reachability: 192.0.2.0/31 (Metric: 20)
+⋯
+  IPv6 Reachability: 2001:db8::1/128 (Metric: 10)
+  IPv6 Reachability: 2001:db8:0:100::/64 (Metric: 10)
+  IPv6 Reachability: 2001:db8:0:1::/64 (Metric: 20)<!--/CAP:b4.lsp-detail--></code></pre>
+    <table class="tbl">
+      <tr><th>Show line</th><th>TLV</th><th>Used by</th></tr>
+      <tr><td><code>Protocols Supported</code></td><td>129 (RFC 1195)</td><td>Which address families r1 routes</td></tr>
+      <tr><td><code>Area Address</code></td><td>1</td><td>Level-1 area membership</td></tr>
+      <tr><td><code>Hostname</code></td><td>137 (RFC 5301)</td><td>The names in every show command</td></tr>
+      <tr><td><code>Extended Reachability</code></td><td>22, Extended IS Reachability (RFC 5305)</td><td>SPF graph edges: neighbor ID + metric. Sub-TLVs carry link addresses and SIDs</td></tr>
+      <tr><td><code>Extended IP Reachability</code></td><td>135 (RFC 5305)</td><td>IPv4 prefixes and their metrics</td></tr>
+      <tr><td><code>IPv6 Reachability</code></td><td>236 (RFC 5308)</td><td>IPv6 prefixes (<a onclick="go('b7-dual-stack')">chapter 7</a>)</td></tr>
+    </table>
+    <p>Note the two kinds of neighbor. <code>0000.0000.0003.xx</code> with a non-zero last byte is the <code>lan1</code> pseudonode, at r1's LAN metric 10. <code>0000.0000.0007.00</code> is r7 itself, across the point-to-point link at metric 20. r1 lists one edge for the LAN, not one per LAN router.</p>
+  </div>
+
+  <div class="card">
+    <h2>Flooding: P2P vs LAN</h2>
+    <p>When a router receives an LSP, it compares it with its own copy. If the received one is <strong>newer</strong>, it installs it and sends it on every other circuit. If it is the <strong>same</strong>, it only acknowledges it. If it is <strong>older</strong>, it sends its own newer copy back. The standard tracks this per LSP and per circuit with two flags: SRM (send this LSP) and SSN (send a sequence-number entry for it).</p>
+    <div class="cmp">
+      <div class="cmp-c"><h4>Point-to-point</h4><ul><li>Every LSP is acknowledged explicitly by a <strong>PSNP</strong> listing it.</li><li>Unacknowledged LSPs are resent after a retransmit interval.</li><li>When the adjacency comes up, each side sends a CSNP so the other can spot what it lacks.</li></ul></div>
+      <div class="cmp-c"><h4>LAN</h4><ul><li>An LSP is multicast once. Nobody acknowledges it.</li><li>The DIS's periodic <strong>CSNP</strong> is the safety net: a router that sees a newer entry than it holds sends a <strong>PSNP</strong> to request that LSP.</li><li>A router that holds a newer copy than the CSNP lists floods its copy.</li></ul></div>
+    </div>
+    <figure class="diagram"><!--DIAGRAM:flooding-->
+<svg id="d-flooding-n0" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-114 -10 1389 569" role="img" style="max-width:100%;height:auto"><title>Flooding one LSP: acknowledged by PSNP on a point-to-point link, unacknowledged on a LAN with CSNP as the safety net</title><desc>Flooding one LSP: acknowledged by PSNP on a point-to-point link, unacknowledged on a LAN with CSNP as the safety net</desc><g><rect x="1075" y="483" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r2" rx="3" ry="3" class="actor actor-bottom"/><text x="1150" y="515.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="1150" dy="0">r2</tspan></text></g><g><rect x="657" y="483" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r3" rx="3" ry="3" class="actor actor-bottom"/><text x="732" y="515.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="732" dy="0">r3 (DIS)</tspan></text></g><g><rect x="329" y="483" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r1" rx="3" ry="3" class="actor actor-bottom"/><text x="404" y="515.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="404" dy="0">r1</tspan></text></g><g><rect x="0" y="483" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r7" rx="3" ry="3" class="actor actor-bottom"/><text x="75" y="515.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="75" dy="0">r7</tspan></text></g><g><line id="d-flooding-n1" x1="1150" y1="65" x2="1150" y2="483" class="actor-line 200" stroke-width="0.5px" stroke="var(--text-muted)" name="r2" data-et="life-line" data-id="d-flooding-n2"/><g id="d-flooding-n3" data-et="participant" data-type="participant" data-id="d-flooding-n2"><rect x="1075" y="0" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r2" rx="3" ry="3" class="actor actor-top"/><text x="1150" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="1150" dy="0">r2</tspan></text></g></g><g><line id="d-flooding-n4" x1="732" y1="65" x2="732" y2="483" class="actor-line 200" stroke-width="0.5px" stroke="var(--text-muted)" name="r3" data-et="life-line" data-id="d-flooding-n5"/><g id="d-flooding-n6" data-et="participant" data-type="participant" data-id="d-flooding-n5"><rect x="657" y="0" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r3" rx="3" ry="3" class="actor actor-top"/><text x="732" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="732" dy="0">r3 (DIS)</tspan></text></g></g><g><line id="d-flooding-n7" x1="404" y1="65" x2="404" y2="483" class="actor-line 200" stroke-width="0.5px" stroke="var(--text-muted)" name="r1" data-et="life-line" data-id="d-flooding-n8"/><g id="d-flooding-n9" data-et="participant" data-type="participant" data-id="d-flooding-n8"><rect x="329" y="0" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r1" rx="3" ry="3" class="actor actor-top"/><text x="404" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="404" dy="0">r1</tspan></text></g></g><g><line id="d-flooding-n10" x1="75" y1="65" x2="75" y2="483" class="actor-line 200" stroke-width="0.5px" stroke="var(--text-muted)" name="r7" data-et="life-line" data-id="d-flooding-n11"/><g id="d-flooding-n12" data-et="participant" data-type="participant" data-id="d-flooding-n11"><rect x="0" y="0" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r7" rx="3" ry="3" class="actor actor-top"/><text x="75" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="75" dy="0">r7</tspan></text></g></g><style>#d-flooding-n0{font-family:inherit;font-size:16px;fill:currentColor;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#d-flooding-n0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#d-flooding-n0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#d-flooding-n0 .error-icon{fill:var(--surface3);}#d-flooding-n0 .error-text{fill:currentColor;stroke:currentColor;}#d-flooding-n0 .edge-thickness-normal{stroke-width:1px;}#d-flooding-n0 .edge-thickness-thick{stroke-width:3.5px;}#d-flooding-n0 .edge-pattern-solid{stroke-dasharray:0;}#d-flooding-n0 .edge-thickness-invisible{stroke-width:0;fill:none;}#d-flooding-n0 .edge-pattern-dashed{stroke-dasharray:3;}#d-flooding-n0 .edge-pattern-dotted{stroke-dasharray:2;}#d-flooding-n0 .marker{fill:var(--text-dim);stroke:var(--text-dim);}#d-flooding-n0 .marker.cross{stroke:var(--text-dim);}#d-flooding-n0 svg{font-family:inherit;font-size:16px;}#d-flooding-n0 p{margin:0;}#d-flooding-n0 .actor{stroke:var(--border);fill:var(--surface2);stroke-width:1;}#d-flooding-n0 rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-flooding-n0 rect.note[data-look="neo"]{stroke:var(--border);fill:var(--blue);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-flooding-n0 text.actor&gt;tspan{fill:currentColor;stroke:none;}#d-flooding-n0 .actor-line{stroke:var(--border);}#d-flooding-n0 .innerArc{stroke-width:1.5;stroke-dasharray:none;}#d-flooding-n0 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:var(--text-dim);}#d-flooding-n0 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:var(--text-dim);}#d-flooding-n0 [id$="-arrowhead"] path{fill:var(--text-dim);stroke:var(--text-dim);}#d-flooding-n0 .sequenceNumber{fill:var(--text-dim);}#d-flooding-n0 [id$="-sequencenumber"]{fill:var(--text-dim);}#d-flooding-n0 [id$="-crosshead"] path{fill:var(--text-dim);stroke:var(--text-dim);}#d-flooding-n0 .messageText{fill:currentColor;stroke:none;}#d-flooding-n0 .labelBox{stroke:var(--border);fill:var(--surface2);filter:none;}#d-flooding-n0 .labelText,#d-flooding-n0 .labelText&gt;tspan{fill:currentColor;stroke:none;}#d-flooding-n0 .loopText,#d-flooding-n0 .loopText&gt;tspan{fill:currentColor;stroke:none;}#d-flooding-n0 .sectionTitle,#d-flooding-n0 .sectionTitle&gt;tspan{fill:currentColor;stroke:none;}#d-flooding-n0 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:var(--border);fill:var(--border);}#d-flooding-n0 .note{stroke:var(--border);fill:var(--blue);}#d-flooding-n0 .noteText,#d-flooding-n0 .noteText&gt;tspan{fill:currentColor;stroke:none;font-weight:normal;}#d-flooding-n0 .activation0{fill:var(--blue);stroke:hsl(39.4871794872, 95.1219512195%, 38.2352941176%);}#d-flooding-n0 .activation1{fill:var(--blue);stroke:hsl(39.4871794872, 95.1219512195%, 38.2352941176%);}#d-flooding-n0 .activation2{fill:var(--blue);stroke:hsl(39.4871794872, 95.1219512195%, 38.2352941176%);}#d-flooding-n0 .actorPopupMenu{position:absolute;}#d-flooding-n0 .actorPopupMenuPanel{position:absolute;fill:var(--surface2);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#d-flooding-n0 .actor-man circle,#d-flooding-n0 line{fill:var(--surface2);stroke-width:2px;}#d-flooding-n0 g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:var(--border);}#d-flooding-n0 .node .neo-node{stroke:var(--border);}#d-flooding-n0 [data-look="neo"].node rect,#d-flooding-n0 [data-look="neo"].cluster rect,#d-flooding-n0 [data-look="neo"].node polygon{stroke:url(#d-flooding-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-flooding-n0 [data-look="neo"].node path{stroke:url(#d-flooding-gradient);stroke-width:1px;}#d-flooding-n0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-flooding-n0 [data-look="neo"].node .neo-line path{stroke:var(--border);filter:none;}#d-flooding-n0 [data-look="neo"].node circle{stroke:url(#d-flooding-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-flooding-n0 [data-look="neo"].node circle .state-start{fill:currentColor;}#d-flooding-n0 [data-look="neo"].icon-shape .icon{fill:url(#d-flooding-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-flooding-n0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#d-flooding-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-flooding-n0 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g/><defs><symbol id="d-flooding-n13" width="24" height="24"><path transform="scale(.5)" d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"/></symbol></defs><defs><symbol id="d-flooding-n14" fill-rule="evenodd" clip-rule="evenodd"><path transform="scale(.5)" d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"/></symbol></defs><defs><symbol id="d-flooding-n15" width="24" height="24"><path transform="scale(.5)" d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"/></symbol></defs><defs><marker id="d-flooding-n16" refX="7.9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M -1 0 L 10 5 L 0 10 z"/></marker></defs><defs><marker id="d-flooding-n17" markerWidth="15" markerHeight="8" orient="auto" refX="4" refY="4.5"><path fill="none" stroke="currentColor" stroke-width="1pt" d="M 1,2 L 6,7 M 6,2 L 1,7" style="stroke-dasharray: 0, 0;"/></marker></defs><defs><marker id="d-flooding-n18" refX="15.5" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 18,7 L9,13 L14,7 L9,1 Z"/></marker></defs><defs><marker id="d-flooding-n19" refX="15" refY="15" markerWidth="60" markerHeight="40" orient="auto"><circle cx="15" cy="15" r="6"/></marker></defs><defs><marker id="d-flooding-n20" refX="7.9" refY="7.25" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 8 L 0 8 z"/></marker></defs><defs><marker id="d-flooding-n21" refX="7.9" refY="0.75" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 0 L 0 8 z"/></marker></defs><defs><marker id="d-flooding-n22" refX="7.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 7 7" stroke="black" stroke-width="1.5" fill="none"/></marker></defs><defs><marker id="d-flooding-n23" refX="7.5" refY="0" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 7 L 7 0" stroke="black" stroke-width="1.5" fill="none"/></marker></defs><text x="76" y="80" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">metric change: new r7.00-00, sequence n+1</text><path d="M 76,111 C 136,101 136,141 76,131" class="messageLine0" data-et="message" data-id="d-flooding-n24" data-from="r7" data-to="r7" stroke-width="2" stroke="none" marker-end="url(#d-flooding-n16)" style="fill: none;"/><text x="238" y="156" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">LSP r7.00-00, seq n+1 (point-to-point)</text><line x1="76" y1="187" x2="400" y2="187" class="messageLine0" data-et="message" data-id="d-flooding-n25" data-from="r7" data-to="r1" stroke-width="2" stroke="none" marker-end="url(#d-flooding-n16)" style="fill: none;"/><text x="241" y="202" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">PSNP listing r7.00-00, seq n+1 (the ack)</text><line x1="403" y1="233" x2="79" y2="233" class="messageLine0" data-et="message" data-id="d-flooding-n26" data-from="r1" data-to="r7" stroke-width="2" stroke="none" marker-end="url(#d-flooding-n16)" style="fill: none;"/><text x="567" y="248" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">LSP r7.00-00, one multicast to AllL1ISs</text><line x1="405" y1="279" x2="728" y2="279" class="messageLine0" data-et="message" data-id="d-flooding-n27" data-from="r1" data-to="r3" stroke-width="2" stroke="none" marker-end="url(#d-flooding-n16)" style="fill: none;"/><text x="776" y="294" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">the same frame (no ack on a LAN)</text><line x1="405" y1="325" x2="1146" y2="325" class="messageLine0" data-et="message" data-id="d-flooding-n28" data-from="r1" data-to="r2" stroke-width="2" stroke="none" marker-end="url(#d-flooding-n16)" style="fill: none;"/><text x="940" y="340" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">CSNP every 10 s: every LSP ID and sequence number</text><line x1="733" y1="371" x2="1146" y2="371" class="messageLine0" data-et="message" data-id="d-flooding-n29" data-from="r3" data-to="r2" stroke-width="2" stroke="none" marker-end="url(#d-flooding-n16)" style="fill: none;"/><text x="943" y="386" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">PSNP request, only if its copy is older or missing</text><line x1="1149" y1="417" x2="736" y2="417" class="messageLine0" data-et="message" data-id="d-flooding-n30" data-from="r2" data-to="r3" stroke-width="2" stroke="none" marker-end="url(#d-flooding-n16)" style="fill: none;"/><text x="940" y="432" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">LSP r7.00-00, seq n+1</text><line x1="733" y1="463" x2="1146" y2="463" class="messageLine0" data-et="message" data-id="d-flooding-n31" data-from="r3" data-to="r2" stroke-width="2" stroke="none" marker-end="url(#d-flooding-n16)" style="fill: none;"/></svg>
+<!--/DIAGRAM:flooding--><figcaption class="ann">r7 changes a metric and re-originates its LSP. On the point-to-point link r1 acknowledges it with a PSNP (captured below). r1 then multicasts it onto the LAN once, unacknowledged. The DIS's next CSNP lets any LAN router that missed it ask for it with a PSNP. The LAN half is drawn from the standard (not captured). r7 also floods to r2 over r2–r7; the rule is the same.</figcaption></figure>
+    <p>The P2P half on the wire: r1 and r7 booted, r7's loopback metric is changed, and tshark lists the LSP r7 sends and r1's acknowledgement, then decodes the PSNP.</p>
+    <pre class="term" data-hl="ISIS LSP \d+ L1 LSP, LSP-ID: 0000\.0000\.0007\.00-00, Sequence: 0x[0-9a-f]+|ISIS PSNP \d+ L1 PSNP|L1 PSNP \(26\)|Length Indicator: 17|Source-ID: 0000\.0000\.0001|LSP entries \(t=9, l=16\)|LSP Sequence Number: 0x[0-9a-f]+|LSP-ID: 0000\.0000\.0007\.00-00"><code><!--CAP:b4.tshark-psnp-->--- LSP from r7, then the PSNP that acknowledges it ---
+02:00:00:00:07:00 → DEC-MAP-(or-OSI?)-Intermediate-System-Hello? ISIS LSP 340 L1 LSP, LSP-ID: 0000.0000.0007.00-00, Sequence: 0x00000005, Lifetime:  1156s
+02:00:00:00:01:00 → DEC-MAP-(or-OSI?)-Intermediate-System-Hello? ISIS PSNP 52 L1 PSNP, Source-ID: 0000.0000.0001.01
+ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 17
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...1 1010 = PDU Type: L1 PSNP (26)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0
+ISO 10589 ISIS Partial Sequence Numbers Protocol Data Unit
+    PDU length: 35
+    Source-ID: 0000.0000.0001
+    Source-ID-Circuit: 01
+    LSP entries (t=9, l=16)
+        Type: 9
+        Length: 16
+        LSP Entry
+            LSP Sequence Number: 0x00000005
+            Remaining Lifetime: 1155
+            LSP checksum: 0x0671
+        LSP-ID: 0000.0000.0007.00-00
+
+<!--/CAP:b4.tshark-psnp--></code></pre>
+    <ul>
+      <li>The PSNP from r1 carries one TLV 9 entry for <code>0000.0000.0007.00-00</code> with the same sequence number as the LSP above it: "I have this exact version".</li>
+      <li>The same TLV 9 format serves both SNPs. A CSNP lists every LSP in a range; a PSNP lists only some, to acknowledge them (P2P) or to request them (LAN).</li>
+      <li>The byte after the system ID in a PSNP's Source ID is not used in triage. It is <code>01</code> on this P2P PSNP and <code>00</code> on the DIS's CSNP in chapter 3.</li>
+    </ul>
+    <div class="pkt wrap">
+      <div class="pkt-c bg-srh" style="--w:4"><div class="l">Common header</div><div class="v">type 26 / 27</div><div class="b">8 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">PDU length</div><div class="v">35</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:7"><div class="l">Source ID</div><div class="v">system ID + 1 B</div><div class="b">7 B</div></div>
+      <div class="pkt-c bg-vpn" style="--w:1"><div class="l">Type</div><div class="v">9</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-vpn" style="--w:1"><div class="l">Length</div><div class="v">16 × n</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">Lifetime</div><div class="v">remaining</div><div class="b">2 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:8"><div class="l">LSP ID</div><div class="v">sysid.pn-frag</div><div class="b">8 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:4"><div class="l">Sequence</div><div class="v">number</div><div class="b">4 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:2"><div class="l">Checksum</div><div class="v">LSP's</div><div class="b">2 B</div></div>
+    </div>
+    <div class="ann">PSNP with one TLV 9 entry: 8 + 9 = 17-byte header (<code>Length Indicator: 17</code>), 17 + 2 + 16 = 35 = <code>PDU length</code>.</div>
+  </div>
+
+  <div class="card">
+    <h2>Every TLV has the same frame</h2>
+    <div class="pkt wrap">
+      <div class="pkt-c bg-vpn" style="--w:1"><div class="l">Type</div><div class="v">0–255</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-vpn" style="--w:1"><div class="l">Length</div><div class="v">of value</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-pay" style="--w:8"><div class="l">Value</div><div class="v">0–255 bytes; may hold sub-TLVs with the same layout</div><div class="b">Length B</div></div>
+    </div>
+    <div class="ann">Every <code>(t=…, l=…)</code> in a tshark decode is this pair. A receiver skips a type it doesn't know by jumping Length bytes, which is how new TLVs are added without breaking old routers.</div>
+  </div>
+
+  <div class="card">
+    <h2>Purge: removing an LSP</h2>
+    <p>To withdraw an LSP early, a router <strong>purges</strong> it: it floods the LSP with remaining lifetime 0 and the body removed. Every router keeps the header-only copy for a further <em>ZeroAgeLifetime</em> (60 s in ISO/IEC 10589) so the purge can finish flooding, then deletes it.</p>
+    <p>The capture: r1, r2 and r3 booted, r3's LAN interface is shut down, and r1's database is listed 45 s later. Last, tshark lists every LSP r1 received with lifetime 0.</p>
+    <pre class="term" data-hl="r3\.(?!00)[0-9a-f]{2}-00 +27[^\n]*|r2\.(?!00)[0-9a-f]{2}-00|\(\d+\)|Lifetime: +0s|02:00:00:00:02:01"><code><!--CAP:b4.purge-->Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    402   0x00000005  0x9203    1158    0/0/0
+r2.00-00                  402   0x00000005  0xee9a    1187    0/0/0
+r3.00-00                  402   0x00000005  0xfa84    1199    0/0/0
+r3.58-00                   62   0x00000001  0x70f2    1149    0/0/0
+    4 LSPs
+
+--- r3-e1 shut down on r3, 45 s later, on r1 ---
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    340   0x00000006  0x5fe4    1173    0/0/0
+r2.00-00                  340   0x00000006  0x2217    1134    0/0/0
+r2.56-00                   51   0x00000001  0x274f    1142    0/0/0
+r3.00-00                  402   0x00000005  0xfa84    1153    0/0/0
+r3.58-00                   27   0x00000001  0x7e22     (44)   0/0/0
+    5 LSPs
+
+--- LSPs on the wire with Remaining Lifetime 0 ---
+02:00:00:00:02:01 → ISIS-all-level-1-IS&#39;s ISIS LSP 44 L1 LSP, LSP-ID: 0000.0000.0003.58-00, Sequence: 0x00000001, Lifetime:     0s
+<!--/CAP:b4.purge--></code></pre>
+    <ul>
+      <li>Before: r3 is DIS, and its pseudonode LSP <code>r3.xx-00</code> is present.</li>
+      <li>After: r3 has left the LAN, so r1 and r2 elect r2 as DIS and r2 originates a new pseudonode, <code>r2.xx-00</code>. r1 and r2 re-originate their own LSPs with a higher sequence number to point at it.</li>
+      <li>The old pseudonode is still listed, but with <code>PduLen 27</code> (header only) and its Holdtime in parentheses. FRR shows the ZeroAgeLifetime countdown in parentheses for a purged LSP.</li>
+      <li>The wire line shows who purged it: source MAC <code>02:00:00:00:02:01</code>, r2's LAN port. r3 was cut off from the LAN and could not purge its own pseudonode, so the new DIS did, rather than leave it to age out over most of 1200 s.</li>
+      <li><code>r3.00-00</code>, r3's own LSP, stays at its old sequence number and simply ages: r3 can no longer reach anyone to refresh it. SPF already ignores it, because no other router lists an adjacency to r3 any more (two-way check, <a onclick="go('b5-spf')">chapter 5</a>).</li>
+    </ul>
+  </div>
+
+  <details class="deep">
+    <summary>Deep dive: sequence-number wrap and who may purge</summary>
+    <p>A 32-bit sequence number that grows by one per change will not wrap in practice. If it ever reached the maximum, the standard has the originator purge the LSP, wait for the purge to age out (MaxAge + ZeroAgeLifetime), and restart at 1. The same "wait it out" rule is why a router that reboots and comes back with sequence 1 is not stuck: its neighbors flood back its old, higher-numbered LSP, and the router then re-originates with a sequence number above that one.</p>
+    <p>Purges by anyone other than the originator are hard to trace, because the purged LSP carries no body. RFC 6232 adds a Purge Originator Identification TLV so you can see who purged; it is out of scope here.</p>
+  </details>
 </section>
 
 <section id="b5-spf" class="section">
   <h1>5. SPF</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">Every router runs Dijkstra over the same database with itself as the root. Edges come from TLV 22, prefixes hang off the routers that advertise them, and an edge counts only if both ends report it.</p>
+
+  <div class="card">
+    <h2>From the database to a graph</h2>
+    <ul>
+      <li><strong>Vertices</strong> are routers (LSP IDs with pseudonode byte 00) and pseudonodes (non-zero byte).</li>
+      <li><strong>Edges</strong> come from each LSP's Extended IS Reachability entries (TLV 22), with the advertised metric. The metric is per direction: r1's LSP sets the cost of r1→r7, r7's LSP sets r7→r1.</li>
+      <li><strong>Two-way check.</strong> An edge A→B is used only if B's LSP also lists A. A router whose neighbors no longer report it (r3 in the purge capture) drops out of the graph even while its stale LSP is still in the database.</li>
+      <li><strong>Pseudonode edges</strong> out of a pseudonode have metric 0, so a path across <code>lan1</code> costs the sending router's LAN metric and no more.</li>
+      <li><strong>Prefixes</strong> (TLVs 135 and 236) are leaves. A prefix's distance is the distance to the router that advertises it plus the prefix's own metric.</li>
+    </ul>
+    <p>Dijkstra keeps two sets. <strong>PATHS</strong> holds vertices whose shortest distance is final. <strong>TENT</strong> (tentative) holds candidates. Each step moves the closest TENT vertex into PATHS and offers its edges to TENT. When a candidate is reached at the <strong>same</strong> cost by a second path, its next hops are merged: that is ECMP. The standard's version starts TENT from the root's own adjacencies, not from the root's LSP.</p>
+  </div>
+
+  <div class="card">
+    <h2>Worked by hand: r1's Level-1 SPF</h2>
+    <p>All seven routers booted; r1 is the root, at Level 1, in area <code>49.0001</code>. The Level-1 graph is r1, r2, r3, r7 and the <code>lan1</code> pseudonode (PN). Edges: r1, r2, r3 → PN at 10; PN → each of them at 0; r1–r7 at 20; r2–r7 at 10. Other links are Level 2 only.</p>
+    <table class="tbl">
+      <tr><th>Step</th><th>Move to PATHS</th><th>TENT after the step (distance, next hops)</th></tr>
+      <tr><td>0</td><td>r1 (0)</td><td>From r1's adjacencies: r2 10 (via r2), r3 10 (via r3), r7 20 (via r7)</td></tr>
+      <tr><td>1</td><td>r2 (10)</td><td>r2 offers r7 at 10 + 10 = 20, a tie: r7 20 (via r7 <strong>and</strong> r2). PN 20 (via r2).</td></tr>
+      <tr><td>2</td><td>r3 (10)</td><td>r3 offers PN at 20, a tie: PN 20 (via r2 and r3). r3 also sets the ATT bit, so r1 gets a default route at r3's distance, 10 (chapter 6).</td></tr>
+      <tr><td>3</td><td>PN (20), r7 (20)</td><td>PN's members are already in PATHS. r7's prefixes land at 20 + their metric.</td></tr>
+    </table>
+    <p>The result, in FRR's view. <code>show isis topology</code> lists every vertex with its distance, next hop and parent:</p>
+    <pre class="term" data-hl="r7 +TE-IS +20[^\n]*\n[^\n]*|pseudo_TE-IS +20|203\.0\.113\.7/32 +IP TE +30[^\n]*\n[^\n]*"><code><!--CAP:b5.topology lines=1-28-->Area LAB:
+IS-IS paths to level-1 routers that speak IP
+ Vertex           Type          Metric  Next-Hop  Interface  Parent  
+ --------------------------------------------------------------------
+ r1                                                                  
+ 203.0.113.1/32   IP internal   0                            r1(4)   
+ 198.51.100.0/24  IP internal   0                            r1(4)   
+ 192.0.2.0/31     IP internal   0                            r1(4)   
+ r3               TE-IS         10      r3        r1-e1      r1(4)   
+ r2               TE-IS         10      r2        r1-e1      r1(4)   
+ 0.0.0.0/0        IP internal   10      r3        r1-e1      r1(4)   
+                                                             r3(4)   
+ r3               pseudo_TE-IS  20      r3        r1-e1      r3(4)   
+                                        r2        r1-e1      r2(4)   
+ r7               TE-IS         20      r7        r1-e0      r1(4)   
+                                        r2        r1-e1      r2(4)   
+ 203.0.113.3/32   IP TE         20      r3        r1-e1      r3(4)   
+ 198.51.100.0/24  IP TE         20      r3        r1-e1      r3(4)   
+                                        r2        r1-e1      r2(4)   
+ 192.0.2.4/31     IP TE         20      r3        r1-e1      r3(4)   
+ 203.0.113.2/32   IP TE         20      r2        r1-e1      r2(4)   
+ 192.0.2.2/31     IP TE         20      r2        r1-e1      r2(4)   
+ 203.0.113.7/32   IP TE         30      r7        r1-e0      r7(4)   
+                                        r2        r1-e1      r7(4)   
+ 192.0.2.8/31     IP TE         30      r7        r1-e0      r7(4)   
+                                        r2        r1-e1      r7(4)   
+ 192.0.2.0/31     IP TE         40      r7        r1-e0      r7(4)   
+                                        r2        r1-e1      r7(4)   <!--/CAP:b5.topology--></code></pre>
+    <ul>
+      <li>r2 and r3 are at 10 with parent r1: they entered from r1's own adjacencies, as in step 0.</li>
+      <li><code>r7  TE-IS  20</code> has two next hops, r7 directly over <code>r1-e0</code> and r2 over <code>r1-e1</code>, with parents r1 and r2. That is the ECMP from step 1.</li>
+      <li><code>r3  pseudo_TE-IS  20</code> is the <code>lan1</code> pseudonode, named after its DIS. It appears at 20, reached from r2 and r3, because r1 entered r2 and r3 directly and never needed to pass through it. No route uses it as a next hop.</li>
+      <li><code>IP internal</code> rows at 0 are r1's own prefixes; <code>IP TE</code> rows are prefixes from other routers' TLV 135. The number in parentheses after a parent is FRR's internal vertex-type code; ignore it.</li>
+    </ul>
+    <p>And the IPv4 routing table SPF produces, from <code>show isis route</code>:</p>
+    <pre class="term" data-hl="203\.0\.113\.7/32 +30[^\n]*\n[^\n]*|192\.0\.2\.2/31 +20|0\.0\.0\.0/0 +10"><code><!--CAP:b5.route lines=31-48-->IS-IS L1 IPv4 routing table:
+
+ Prefix           Metric  Interface  Nexthop       Label(s)       
+ -----------------------------------------------------------------
+ 0.0.0.0/0        10      r1-e1      198.51.100.3  -              
+ 192.0.2.0/31     40      r1-e0      192.0.2.1     -              
+                          r1-e1      198.51.100.2  -              
+ 192.0.2.2/31     20      r1-e1      198.51.100.2  -              
+ 192.0.2.4/31     20      r1-e1      198.51.100.3  -              
+ 192.0.2.8/31     30      r1-e0      192.0.2.1     -              
+                          r1-e1      198.51.100.2  -              
+ 198.51.100.0/24  20      r1-e1      198.51.100.3  -              
+                          r1-e1      198.51.100.2  -              
+ 203.0.113.1/32   0       -          -             -              
+ 203.0.113.2/32   20      r1-e1      198.51.100.2  implicit-null  
+ 203.0.113.3/32   20      r1-e1      198.51.100.3  implicit-null  
+ 203.0.113.7/32   30      r1-e0      192.0.2.1     implicit-null  
+                          r1-e1      198.51.100.2  implicit-null  <!--/CAP:b5.route--></code></pre>
+    <ul>
+      <li><code>203.0.113.7/32 30</code>: r7 at 20 plus its loopback metric 10, over both next hops.</li>
+      <li><code>192.0.2.2/31 20</code> (the r2–r7 link) is reached only via r2, at 10 + 10. r7 advertises the same subnet too, but at 20 + 10 = 30, which loses.</li>
+      <li><code>0.0.0.0/0 10</code> via r3: the ATT default from step 2.</li>
+      <li><code>203.0.113.1/32 0</code> with no next hop is r1's own loopback. <code>198.51.100.0/24 20</code> is the LAN as advertised by r2 and r3; r1 is attached to it, so the kernel's connected route wins (the <code>inactive</code> entries in <a onclick="go('map')">The Map</a>'s capture).</li>
+      <li>The <code>implicit-null</code> labels are Segment Routing (<a onclick="go('b8-sr-mpls')">chapter 8</a>).</li>
+    </ul>
+    <p>Captures here use <code>spf-interval 1</code>, so SPF runs within a second of a database change. Production networks use back-off timers instead; tuning them is a fast-convergence topic beyond this guide.</p>
+  </div>
+
+  <div class="card">
+    <h2>Where SPF goes next</h2>
+    <p>Two Segment Routing features are SPF variants: <strong>TI-LFA</strong> runs extra SPFs to precompute a backup path for each failure, and <strong>Flex-Algo</strong> runs SPF on a constrained copy of the graph. Both read the same database you just walked. See <a href="sr-mpls-guide.html#ti-lfa-fundamentals">SR-MPLS TI-LFA</a>, <a href="sr-mpls-guide.html#flex-algo">SR-MPLS Flex-Algo</a>, <a href="srv6-complete-guide.html#tilfa">SRv6 TI-LFA</a> and <a href="srv6-complete-guide.html#flexalgo">SRv6 Flex-Algo</a>.</p>
+  </div>
 </section>
 <!--/PART:part1a-->
 <!--PART:part1b-->
@@ -706,6 +1696,7 @@ TShark (Wireshark) 4.4.7 (Git commit e8a60fa2ff17).
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(n => {
+      if (n.parentElement?.closest('mark.hl')) return;   // already highlighted: running twice must not nest marks
       const text = n.nodeValue, frag = document.createDocumentFragment();
       let last = 0, hit = false, m;
       re.lastIndex = 0;
@@ -725,6 +1716,129 @@ TShark (Wireshark) 4.4.7 (Git commit e8a60fa2ff17).
     });
   });
 
+  // Adjacency FSM stepper: <div class="fsm" data-mode="p2p|lan">. One table per mode, rows state x event -> next + action.
+  // P2P rows follow RFC 5303's three-way state table; LAN rows follow ISO/IEC 10589 §8.4.2 (two-way via IS Neighbors TLV 6).
+  const FSM = {
+    p2p: {
+      title: 'r1 ↔ r7, point-to-point (RFC 5303)',
+      src: 'Rows: RFC 5303 §3.2 state table, plus hold-timer expiry. "Lists r1" means TLV 240 carries r1\'s system ID as Neighbor System ID.',
+      events: {
+        rxDown: 'IIH from r7: state Down, no neighbor listed',
+        rxInit: 'IIH from r7: state Initializing, lists r1',
+        rxUp: 'IIH from r7: state Up, lists r1',
+        hold: 'No IIH from r7 for the 30 s holding time'
+      },
+      rows: [
+        ['Down', 'rxDown', 'Initializing', 'r7 is heard, but r7 does not hear r1 yet. r1\'s next IIH says Initializing and names r7 in TLV 240.'],
+        ['Down', 'rxInit', 'Up', 'r7 already hears r1, and r1 now hears r7: both directions work. Adjacency Up: exchange CSNPs, add r7 to r1\'s LSP (TLV 22), flood it.'],
+        ['Down', 'rxUp', 'Down', 'r7 claims an adjacency r1 does not have (r1 restarted, say). Stay Down. r1\'s next IIH says Down, which moves r7 back to Initializing.'],
+        ['Down', 'hold', 'Down', 'No adjacency, so no hold timer is running. Nothing happens.'],
+        ['Initializing', 'rxDown', 'Initializing', 'r7 still does not hear r1. Keep sending IIHs that name r7. Stuck here = the r1→r7 direction is broken, or r7 rejects r1\'s hellos.'],
+        ['Initializing', 'rxInit', 'Up', 'Both sides hear each other. Adjacency Up.'],
+        ['Initializing', 'rxUp', 'Up', 'r7 went Up on r1\'s Initializing IIH; r1 follows. Adjacency Up.'],
+        ['Initializing', 'hold', 'Down', 'r7 went silent. Delete the adjacency.'],
+        ['Up', 'rxDown', 'Initializing', 'r7 lost r1 (restart or one-way failure). r1 stops using the link: r7 is removed from r1\'s LSP and the LSP is re-flooded.'],
+        ['Up', 'rxInit', 'Up', 'Accept: r7 is catching up. Restart the hold timer.'],
+        ['Up', 'rxUp', 'Up', 'Accept: steady state, what show isis neighbor shows. Restart the hold timer.'],
+        ['Up', 'hold', 'Down', 'Holding time ran out. Delete the adjacency, withdraw r7 from r1\'s LSP, re-flood, run SPF.']
+      ]
+    },
+    lan: {
+      title: 'r1 → r3 on lan1 (ISO/IEC 10589)',
+      src: 'Rows: ISO/IEC 10589 §8.4.2 LAN adjacency rules. r1\'s MAC is 0200.0000.0101; "lists r1" means it appears in r3\'s IS Neighbors TLV 6.',
+      events: {
+        rxNo: 'LAN IIH from r3: TLV 6 does not list r1\'s MAC',
+        rxMe: 'LAN IIH from r3: TLV 6 lists r1\'s MAC',
+        hold: 'No IIH from r3 for the 30 s holding time'
+      },
+      rows: [
+        ['Down', 'rxNo', 'Initializing', 'New neighbor: create the adjacency. r1 adds r3\'s MAC to its own TLV 6, so r3 can see that r1 hears it.'],
+        ['Down', 'rxMe', 'Up', 'r3 already hears r1 and r1 hears r3: two-way in one hello. Adjacency Up; re-run the DIS election; update r1\'s LSP.'],
+        ['Down', 'hold', 'Down', 'No adjacency, so no hold timer is running. Nothing happens.'],
+        ['Initializing', 'rxNo', 'Initializing', 'r3 does not hear r1 yet. Keep listing r3 in TLV 6. Stuck here = r3 is not receiving, or not accepting, r1\'s hellos.'],
+        ['Initializing', 'rxMe', 'Up', 'Two-way confirmed. Adjacency Up; re-run the DIS election (only Up neighbors are candidates).'],
+        ['Initializing', 'hold', 'Down', 'r3 went silent. Delete the adjacency.'],
+        ['Up', 'rxNo', 'Initializing', 'r3 stopped listing r1: it no longer hears r1. Drop to Initializing; re-run the DIS election.'],
+        ['Up', 'rxMe', 'Up', 'Steady state. Restart the hold timer.'],
+        ['Up', 'hold', 'Down', 'Holding time ran out. Delete the adjacency, re-run the DIS election, update the LSPs.']
+      ]
+    }
+  };
+  document.querySelectorAll('.fsm').forEach(box => {
+    let state = 'Down', trail = ['Down'], fired = null;
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    function render(msg) {
+      const m = FSM[box.dataset.mode] || FSM.p2p;
+      box.replaceChildren();
+      const top = el('div', 'fsm-top');
+      top.append(el('div', 'fsm-title', m.title));
+      const modes = el('div', 'fsm-modes');
+      modes.setAttribute('role', 'group');
+      modes.setAttribute('aria-label', 'Circuit type');
+      [['p2p', 'Point-to-point'], ['lan', 'LAN']].forEach(([k, label]) => {
+        const b = el('button', null, label);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(box.dataset.mode === k));
+        b.addEventListener('click', () => { if (box.dataset.mode === k) return; box.dataset.mode = k; reset(); box.querySelector('.fsm-modes [aria-pressed="true"]')?.focus(); });
+        modes.append(b);
+      });
+      top.append(modes);
+      box.append(top);
+      const sts = el('div', 'fsm-states');
+      ['Down', 'Initializing', 'Up'].forEach(s => {
+        const d = el('div', 'fsm-st' + (s === state ? ' on' : ''), s);
+        d.dataset.s = s;
+        sts.append(d);
+      });
+      box.append(sts);
+      const live = el('div', 'fsm-msg', msg || 'r1\'s adjacency to its neighbor starts Down. Press an event to deliver it.');
+      live.setAttribute('aria-live', 'polite');
+      box.append(live);
+      const ev = el('div', 'fsm-ev');
+      Object.entries(m.events).forEach(([k, label]) => {
+        const b = el('button', null, label);
+        b.type = 'button';
+        b.addEventListener('click', () => step(k));
+        ev.append(b);
+      });
+      box.append(ev);
+      const bar = el('div', 'fsm-top');
+      bar.style.marginBottom = '8px';
+      bar.append(el('div', 'fsm-trail', 'Path: ' + trail.join(' → ')));
+      const rs = el('button', 'fsm-reset', 'Reset');
+      rs.type = 'button';
+      rs.addEventListener('click', () => { reset(); box.querySelector('.fsm-reset')?.focus(); });
+      bar.append(rs);
+      box.append(bar);
+      const tw = el('div', 'fsm-tw');
+      const t = el('table', 'fsm-t');
+      const hr = el('tr');
+      ['State', 'Event', 'Next', 'Action'].forEach(h => hr.append(el('th', null, h)));
+      t.append(hr);
+      m.rows.forEach((r, i) => {
+        const tr = el('tr', (r[0] === state ? 'cur' : '') + (i === fired ? ' fired' : ''));
+        [r[0], m.events[r[1]], r[2], r[3]].forEach((c, j) => { const td = el('td', null, c); td.dataset.label = ['State', 'Event', 'Next', 'Action'][j]; tr.append(td); });
+        t.append(tr);
+      });
+      tw.append(t);
+      box.append(tw);
+      box.append(el('div', 'fsm-src', m.src));
+    }
+    function step(k) {
+      const m = FSM[box.dataset.mode] || FSM.p2p;
+      const i = m.rows.findIndex(r => r[0] === state && r[1] === k);
+      const r = m.rows[i];
+      fired = i;
+      const from = state;
+      state = r[2];
+      if (from !== state) trail.push(state);
+      if (trail.length > 8) trail = ['…'].concat(trail.slice(-7));
+      render(from + ' → ' + state + ': ' + r[3]);
+      box.querySelectorAll('.fsm-ev button')[Object.keys(m.events).indexOf(k)]?.focus();
+    }
+    function reset() { state = 'Down'; trail = ['Down']; fired = null; render(); }
+    reset();
+  });
   // Section id a nav entry or in-content link opens, read from its onclick="go('id')".
   function navTarget(el) {
     return (el.getAttribute('onclick') || '').match(/go\('([^']+)'/)?.[1];
