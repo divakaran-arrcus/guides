@@ -221,6 +221,16 @@ r6.lsp	^  IP Reachability: 203\.0\.113\.7/32
 r6.lsp	^  IPv6 Reachability: 2001:db8::7/128 
 r6.lsp	^  Extended IP Reachability: 203\.0\.113\.2/32 
 r6.lsp	^ metric-style narrow$
+r6.isis-route	^--- r1: show isis route, IPv4 ---$
+r6.isis-route	IPv4 routing table
+r6.isis-route	^--- r1: show ip route isis \(zebra\) ---$
+r6.isis-route	^--- r1: show isis topology ---$
+r6.isis-route	^  IS Reachability: 0000\.0000\.0001\.00 
+r6.isis-route	^  IP Reachability: 192\.0\.2\.0/31 
+r6.isis-route	^--- r1: own LSP, 192.0.2.0 ---$
+r6.isis-route	^ 192\.0\.2\.0/31 +0 
+r6.isis-route	^ r7 +TE-IS +20 
+r6.isis-route	^  Extended IP Reachability: 192\.0\.2\.0/31 
 r6.after.route	^wait-converged rc=0$
 r6.after.route	Routing entry for 203\.0\.113\.7/32
 r6.after.route	^  Extended IP Reachability: 203\.0\.113\.7/32 

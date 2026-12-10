@@ -2349,7 +2349,12 @@ Chunks:
             <ul>
               <li><code>route.default</code> The destination is outside a Level-1 router's area. Is there a <code>0.0.0.0/0</code>?
                 <ul>
-                  <li><code>route.att-default</code> No default, though an L1/L2 router's LSP shows ATT = 1. <a onclick="go('r7-att')">R7</a></li>
+                  <li><code>route.att-default</code> No default. Read the ATT column of the L1/L2 routers' Level-1 LSPs:
+                    <ul>
+                      <li>ATT = 1 on at least one: the Level-1 router is ignoring it. <a onclick="go('r7-att')">R7</a></li>
+                      <li>ATT = 0 on all: no exit is attached. Check the L1/L2 routers' Level-2 adjacencies and database (<a onclick="go('b6-levels')">chapter 6</a>).</li>
+                    </ul>
+                  </li>
                   <li><code>route.follow</code> The default is there: go to the router where <code>traceroute</code> stops and start again there.</li>
                 </ul>
               </li>
@@ -2500,7 +2505,7 @@ iih_from_r7_seen_on_r1-e0=0
     <ul>
       <li>Frame lengths are the MTU plus the 14-byte Ethernet header: r1's hellos are 1414 bytes, r7's 1514. Both are padded to their sender's MTU.</li>
       <li>On r7's end both kinds appear: r7's own hellos going out, and r1's coming in.</li>
-      <li>On r1's end only r1's own hellos appear. r7's 1514-byte frames are larger than <code>r1-e0</code> accepts, so the kernel drops them on arrival, before the capture or IS-IS ever sees them. That is why nothing in r1's IS-IS output mentions them: no error, no counter, just silence.</li>
+      <li>On r1's end only r1's own hellos appear. r7's 1514-byte frames are larger than <code>r1-e0</code> accepts, so in the lab the kernel's veth driver drops them on arrival, before the capture or IS-IS ever sees them. Real NICs and router forwarding chips handle oversize frames in their own ways (drop, count as giants, or accept up to a hardware limit), but the effect on IS-IS is the same: those hellos are lost. That is why nothing in r1's IS-IS output mentions them: no error, no counter, just silence.</li>
     </ul>
   </details>
 </section>
@@ -2563,7 +2568,7 @@ N ISIS-Adj (LAB): Area mismatch, level 1 IIH on r1-e1
 
   <div class="card">
     <h2>Reason</h2>
-    <p>Adjacency tree: <code>adj.start</code> → <code>adj.none</code> (neither end lists the other). The circuit type has not changed and every one of r2's links failed at once, so the per-link check <code>adj.circuit-type</code> does not fit. Next question: <strong><code>adj.area</code></strong>. r2 is Level-1 only and its area differs from its neighbors'.</p>
+    <p>Adjacency tree: <code>adj.start</code> → <code>adj.none</code> (neither end lists the other). Every one of r2's links failed at once, so the per-link check <code>adj.circuit-type</code> does not fit. Next question: <strong><code>adj.area</code></strong>. r2 is Level-1 only and its area differs from its neighbors'.</p>
   </div>
 
   <div class="card">
@@ -2656,7 +2661,7 @@ interface r7-e0
 
   <div class="card">
     <h2>Reason</h2>
-    <p>Adjacency tree: <code>adj.start</code> → <code>adj.none</code>. <code>adj.circuit-type</code>: both ends p2p. <code>adj.area</code>: both in <code>49.0001</code>. That leaves <strong><code>adj.auth</code></strong>, the one check with no show field, which is why it comes last: confirm it from a log, not by guessing.</p>
+    <p>Adjacency tree: <code>adj.start</code> → <code>adj.none</code>. <code>adj.circuit-type</code>: both ends p2p, and <code>adj.area</code>: both in <code>49.0001</code>, as configured in the lab's configs and as <a onclick="go('b2-p2p')">chapter 2</a>'s captures of this same link show (<code>Type: p2p</code>, area <code>49.0001</code>); the fault changed only r7's key. That leaves <strong><code>adj.auth</code></strong>, the one check with no show field, which is why it comes last: confirm it from a log, not by guessing.</p>
   </div>
 
   <div class="card">
@@ -2772,7 +2777,8 @@ r7 drops P2P IIH: 12
     <ul>
       <li>r2 drops Level-1 and Level-2 LAN hellos: r7's. A point-to-point circuit accepts only type 17.</li>
       <li>r7 drops point-to-point hellos: r2's. A LAN circuit accepts only types 15 and 16.</li>
-      <li>Each counter names the hello type the <em>other</em> end is sending. That turns "no neighbor" into "the far end is configured as the other circuit type", without logging in to the far end.</li>
+      <li>Read them with care. FRR's drop counters are router-wide totals since boot, not per interface, and they are non-zero on a healthy network: on a healthy LAN, a Level-1-only router drops every Level-2 LAN hello it hears. Read them twice, a few seconds apart, look for the counter that climbs, then confirm on the interface with <code>show isis interface detail</code>, as above. The evidence here is clean only because r2 and r7 are the only routers booted.</li>
+      <li>With that caveat, a climbing counter names the hello type the <em>other</em> end is sending: here, "the far end runs the other circuit type".</li>
     </ul>
   </div>
 
@@ -2825,7 +2831,7 @@ Area LAB:
     <h2>Run</h2>
     <ol>
       <li>On r1: <code>show isis database</code>, twice, 10 s apart.</li>
-      <li>On r1 and on r3: <code>show isis database detail 0000.0000.0003.00-00</code>, the LSP that looks wrong, by its raw ID.</li>
+      <li>On r1 and on r3: <code>show isis database detail 0000.0000.0003.00-00</code>. Why that ID: step 1 shows no <code>r3.00-00</code> and two <code>r7.00-00</code> rows, so r3's LSP is the one missing, and a hostname can no longer be trusted. Ask for r3's LSP by its raw ID, built from r3's system ID <code>0000.0000.0003</code> (<a onclick="go('map')">The Map</a>) plus pseudonode byte and fragment <code>00-00</code>.</li>
       <li>On r3: <code>debug isis update-packets</code> to a log file, for a few seconds.</li>
     </ol>
   </div>
@@ -2986,7 +2992,7 @@ Routing entry for 2001:db8::7/128
     <ul>
       <li>The adjacency to r7 is <code>Up</code>, yet there is no IPv4 route to <code>203.0.113.7/32</code>. The loopbacks of r2 and r3 are there.</li>
       <li>The IPv6 loopback of the same router, <code>2001:db8::7/128</code>, <em>is</em> there, at metric 30 with two next hops, exactly as in the healthy network (<a onclick="go('b7-dual-stack')">chapter 7</a>). So r7 is in r1's graph, reachable directly and through r2. What is missing is r7's IPv4 prefixes, not r7.</li>
-      <li>The <code>inactive</code> rows are subnets r1 is connected to itself; the connected route wins over IS-IS.</li>
+      <li>The <code>inactive</code> rows are subnets r1 is connected to itself; the connected route wins over IS-IS. One of them, <code>192.0.2.0/31 [115/40] via 192.0.2.1</code>, has exactly the cost of r7's link plus r7's advertisement of that subnet (20 + 20), as if r1 had used r7's prefix after all. The probe below settles it.</li>
     </ul>
     <p>r7's LSP as r1 holds it, next to r2's:</p>
     <pre class="term" data-hl="IS Reachability: [^\n]*|IP Reachability: [^\n]*|Extended Reachability: [^\n]*|Extended IP Reachability: [^\n]*|metric-style narrow"><code><!--CAP:r6.lsp-->--- r1: r7 LSP ---
@@ -3015,12 +3021,71 @@ r2.00-00                  536   0x00000007  0x7d8b    1150    0/0/0
       <li>r7's IPv6 prefixes are unchanged: <code>IPv6 Reachability</code> (TLV 236) has only one form, with a 32-bit metric. That is why IPv6 survived.</li>
       <li>r7's running config says <code>metric-style narrow</code>. r1's prints no <code>metric-style</code> line: wide is FRR's default, and defaults are not printed.</li>
     </ul>
-    <p>A router configured for wide metrics reads the wide TLVs. FRR shows the result: r7's narrow IPv4 entries do not become routes on r1. Nothing logs an error; the routes just are not there.</p>
+    <p>A router configured for wide metrics reads the wide TLVs. To check that against the odd <code>[115/40]</code> row, a second boot with the same fault reads, on r1, IS-IS's own table, the router's table, the topology, r7's entry for <code>192.0.2.0/31</code> and r1's own:</p>
+    <pre class="term" data-hl="192\.0\.2\.0/31 +0 [^\n]*|192\.0\.2\.0/31 \[115/40\][^\n]*|192\.0\.2\.0/31 +IP internal +0|r7 +TE-IS +20[^\n]*|Extended IP Reachability: 192\.0\.2\.0/31[^\n]*|IP Reachability: 192\.0\.2\.0/31[^\n]*"><code><!--CAP:r6.isis-route-->--- r1: show isis route, IPv4 ---
+IS-IS L1 IPv4 routing table:
+
+ Prefix           Metric  Interface  Nexthop       Label(s)       
+ -----------------------------------------------------------------
+ 192.0.2.0/31     0       -          -             -              
+ 192.0.2.2/31     20      r1-e1      198.51.100.2  -              
+ 198.51.100.0/24  20      r1-e1      198.51.100.3  -              
+                          r1-e1      198.51.100.2  -              
+ 203.0.113.1/32   0       -          -             -              
+ 203.0.113.2/32   20      r1-e1      198.51.100.2  implicit-null  
+ 203.0.113.3/32   20      r1-e1      198.51.100.3  implicit-null  
+
+--- r1: show ip route isis (zebra) ---
+IPv4 unicast VRF default:
+I   192.0.2.0/31 [115/40] via 192.0.2.1, r1-e0 inactive, weight 1, 00:00:16
+                          via 198.51.100.2, r1-e1, weight 1, 00:00:16
+I&gt;* 192.0.2.2/31 [115/20] via 198.51.100.2, r1-e1, weight 1, 00:00:16
+I   198.51.100.0/24 [115/20] via 198.51.100.2, r1-e1 inactive, weight 1, 00:00:16
+                             via 198.51.100.3, r1-e1 inactive, weight 1, 00:00:16
+I&gt;* 203.0.113.2/32 [115/20] via 198.51.100.2, r1-e1, label implicit-null, weight 1, 00:00:16
+I&gt;* 203.0.113.3/32 [115/20] via 198.51.100.3, r1-e1, label implicit-null, weight 1, 00:00:16
+--- r1: show isis topology ---
+Area LAB:
+IS-IS paths to level-1 routers that speak IP
+ Vertex           Type          Metric  Next-Hop  Interface  Parent  
+ --------------------------------------------------------------------
+ r1                                                                  
+ 203.0.113.1/32   IP internal   0                            r1(4)   
+ 198.51.100.0/24  IP internal   0                            r1(4)   
+ 192.0.2.0/31     IP internal   0                            r1(4)   
+ r3               TE-IS         10      r3        r1-e1      r1(4)   
+ r2               TE-IS         10      r2        r1-e1      r1(4)   
+ r3               pseudo_TE-IS  20      r3        r1-e1      r3(4)   
+                                        r2        r1-e1      r2(4)   
+ r7               TE-IS         20      r7        r1-e0      r1(4)   
+                                        r2        r1-e1      r2(4)   
+ 203.0.113.3/32   IP TE         20      r3        r1-e1      r3(4)   
+ 198.51.100.0/24  IP TE         20      r3        r1-e1      r3(4)   
+                                        r2        r1-e1      r2(4)   
+ 203.0.113.2/32   IP TE         20      r2        r1-e1      r2(4)   
+ 192.0.2.2/31     IP TE         20      r2        r1-e1      r2(4)   
+
+
+--- r1: r7 LSP ---
+r7.00-00                  266   0x00000004  0x2824    1160    0/0/0
+  IS Reachability: 0000.0000.0001.00 (Metric: 20)
+  IS Reachability: 0000.0000.0002.00 (Metric: 10)
+  IP Reachability: 192.0.2.0/31 (Metric: 20)
+--- r1: own LSP, 192.0.2.0 ---
+r1.00-00             *    524   0x00000008  0xf8c4    1129    0/0/0
+  Extended IP Reachability: 192.0.2.0/31 (Metric: 20)
+<!--/CAP:r6.isis-route--></code></pre>
+    <ul>
+      <li>IS-IS's own table has <code>192.0.2.0/31</code> at metric 0 with no next hop: r1's own prefix, from its own <code>Extended IP Reachability</code> (TLV 135, last block). The topology agrees: <code>192.0.2.0/31</code> hangs off r1 as <code>IP internal</code> at 0.</li>
+      <li>r7 is in the topology, a <code>TE-IS</code> at 20, directly and through r2. But no IPv4 prefix hangs off r7, although r7's LSP lists <code>IP Reachability: 192.0.2.0/31 (Metric: 20)</code>, and <code>203.0.113.7/32</code> with it. That is the diagnosis, now seen directly: r7 is in the graph, and its narrow IPv4 entries are not used.</li>
+      <li>The router's table still holds <code>192.0.2.0/31 [115/40]</code>, inactive, via r7 and r2: the route r1 had before the fault (<a onclick="go('map')">The Map</a> shows the same row in the healthy network). Its age is older than the fault, which was applied about 11 s before this line was printed, and IS-IS no longer computes it. It is a leftover IS-IS has not withdrawn, not a route built from r7's TLV 128. The connected route is the one in use, so it changes nothing here. (In this boot it has two next hops, in the boot above one; both rows predate the fault.)</li>
+    </ul>
+    <p>So FRR shows the result: r7's narrow IPv4 entries do not become routes on r1. Nothing logs an error; the routes just are not there. When IS-IS and the router's table disagree, <code>show isis route</code> and <code>show isis topology</code> say what SPF computed now.</p>
   </div>
 
   <div class="card">
     <h2>Reason</h2>
-    <p>Route tree: <code>route.start</code> (no route to <code>203.0.113.7/32</code>) → the destination is inside r1's area → <code>route.lsp</code> (r7's LSP is present and steady) → <code>route.topology</code> (r7 is reachable: the IPv6 route runs through it) → <code>route.tlv</code> → <strong><code>route.metric-style</code></strong>: the prefix is in the LSP, but in a TLV r1 does not read.</p>
+    <p>Route tree: <code>route.start</code> (no route to <code>203.0.113.7/32</code>) → the destination is inside r1's area → <code>route.lsp</code> (r7's LSP is present and steady) → <code>route.topology</code> (r7 is in <code>show isis topology</code> at 20, and the IPv6 route runs through it) → <code>route.tlv</code> → <strong><code>route.metric-style</code></strong>: the prefix is in the LSP, but in a TLV r1 does not read.</p>
     <p>Migrations between the two styles use <code>metric-style transition</code>, which sends both forms, until every router reads wide.</p>
   </div>
 
@@ -3379,7 +3444,7 @@ r7.00-00                  281   0x00000005  0x73d1    1121    0/0/0
 <!--/CAP:r9.step4--></code></pre>
     <ul>
       <li>On r1 the only match is the default via r3. That is healthy, so <code>route.follow</code>: the traceroute stopped at r3, so continue on r3.</li>
-      <li>On r3: no route to <code>203.0.113.4/32</code>. <code>route.lsp</code>: r4's LSP is in r3's Level-2 database. <code>route.topology</code>: r6's LSP has OL = 1, and r6 is r3's only Level-2 path to r4. Fault 3 is <a onclick="go('r8-overload')">R8</a>'s: <code>route.overload</code>.</li>
+      <li>On r3: no route to <code>203.0.113.4/32</code>. <code>route.lsp</code>: r4's LSP is in r3's Level-2 database. <code>route.topology</code>: r6's LSP has OL = 1, and r6 is r3's only Level-2 path to r4 (as in <a onclick="go('r8-overload')">R8</a>). Fault 3 is <a onclick="go('r8-overload')">R8</a>'s: <code>route.overload</code>.</li>
       <li>Could faults 1 or 2 explain this? No: r1's default via r3 is intact, and the path r3 → r6 → r4 involves neither r2 nor r7.</li>
     </ul>
   </details>
