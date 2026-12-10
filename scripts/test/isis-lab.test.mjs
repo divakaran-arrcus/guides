@@ -109,6 +109,7 @@ test('triage trees: well-formed, every node reachable from start, no dangling re
         for (const a of n.answers) {
           assert.ok(a.a && (a.next === undefined) !== (a.end === undefined), `${n.id}: answer has a label and one of next / end`);
           if (a.next) assert.ok(nodes.has(a.next), `${n.id} -> ${a.next}: dangling`);
+          for (const id of a.see || []) assert.ok(sectionIds.has(id), `${n.id}: end answer sees ${id}, not a section`);
         }
       }
       if (n.rung) assert.ok(n.fault, `${n.id}: leaf names its fault`);
@@ -136,6 +137,12 @@ test('triage trees: every leaf rung is a section, and every rung r1-r8 is a leaf
     assert.ok(sectionIds.has(l.rung), `${l.id}: no <section id="${l.rung}">`);
   }
   for (const r of RUNGS) assert.ok(leaves.some((l) => l.rung === r), `no leaf reaches ${r}`);
+  // The rung's Reason ends on this leaf: Part II bolds the final branch ID, <strong><code>id</code></strong>.
+  for (const l of leaves) {
+    const start = GUIDE.indexOf(`<section id="${l.rung}"`);
+    const body = GUIDE.slice(start, GUIDE.indexOf('</section>', start));
+    assert.ok(body.includes(`<strong><code>${l.id}</code></strong>`), `${l.id} -> ${l.rung}: that rung's Reason does not end on ${l.id}`);
+  }
 });
 
 test('triage trees: node IDs are exactly the branch IDs Part II names', () => {

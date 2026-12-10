@@ -3584,9 +3584,10 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
       "cmd": "`show isis neighbor`",
       "field": "`System Id` and `State`: one row per neighbor, interface and level",
       "answers": [
-        { "a": "Yes: each end lists the other as Up", "end": "The adjacency is not the fault. If a prefix is still unreachable, use the route-missing tree below." },
+        { "a": "Yes: each end lists the other as Up, at every level the link should run", "end": "The adjacency is not the fault. If a prefix is still unreachable, use the route-missing tree below." },
         { "a": "One end lists the other (Up or Initializing); the other end lists nothing", "next": "adj.one-way" },
-        { "a": "Neither end lists the other", "next": "adj.none" }
+        { "a": "Neither end lists the other", "next": "adj.none" },
+        { "a": "Both ends list the other, but not both as Up (both Initializing, or Up on one end and Initializing on the other)", "end": "Hellos cross in both directions, but the handshake does not complete. On a point-to-point link, read the three-way state each end reports in TLV 240; on a LAN, check whether each end finds its own MAC in the other's IS Neighbors TLV 6. None of this guide's rungs plants that.", "see": ["b2-p2p", "b3-lan"] }
       ]
     },
     {
@@ -3660,7 +3661,7 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
       "answers": [
         { "a": "No specific route; this is a Level-1 router and the destination is in another area", "next": "route.default" },
         { "a": "No specific route; the destination is in this router's area, or this router runs Level 2", "next": "route.lsp" },
-        { "a": "A specific route is there", "end": "IS-IS has done its part on this router. If traffic still fails, follow it hop by hop with traceroute and start this tree again on the router where it stops." }
+        { "a": "A specific route is there, but traffic still fails or the route looks wrong (next hop or metric)", "end": "The route is not missing on this router, so this tree does not apply here. Compare its next hop and metric with show isis route and show isis topology, which show what SPF computed. If they agree, follow the traffic hop by hop with traceroute and start this tree again on the router where it stops." }
       ]
     },
     {
@@ -3725,7 +3726,8 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
       "field": "a `Vertex` row for the originator, with a metric and next hop",
       "answers": [
         { "a": "Yes: the originator is in the topology", "next": "route.tlv" },
-        { "a": "No: the originator is missing from the topology", "next": "route.overload" }
+        { "a": "No, and an LSP on the path shows OL = 1", "next": "route.overload" },
+        { "a": "No, and no LSP on the path has OL set", "end": "SPF uses a link only if both ends list each other (the two-way check). Compare the two ends' IS Reachability entries for each link toward the originator: one missing direction removes the link. With multi-topology, also check that both ends run the same topologies (MT Router Info). None of this guide's rungs plants that.", "see": ["b5-spf", "b7-dual-stack"] }
       ]
     },
     {
@@ -4014,7 +4016,7 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
       <li><strong>IPv6 transit</strong> forwarding is off, so IPv6 captures are control plane (<a onclick="go('b7-dual-stack')">chapter 7</a>).</li>
       <li><strong>SRv6</strong> endpoint behaviors need sysctls too, so the SIDs of <a onclick="go('b9-srv6')">chapter 9</a> are advertised but not forwarded.</li>
     </ul>
-    <p>IPv4 forwarding works, which is what Part II's traceroutes use. Adjacencies, flooding, SPF and every IS-IS table are fully real.</p>
+    <p>IPv4 forwarding works, which is what Part II's traceroutes use: each router namespace inherits IPv4 forwarding from the container's settings, which the kit cannot change either, since <code>/proc/sys</code> is read-only; the captures' traceroutes show it on. Adjacencies, flooding, SPF and every IS-IS table are fully real.</p>
   </div>
 
   <div class="card">
@@ -4515,7 +4517,7 @@ exit $run_rc
       <tr><td>NSEL</td><td>The last byte of an NSAP; 00 in a NET</td></tr>
       <tr><td>Overload bit (OL)</td><td>An LSP flag asking others not to route transit traffic through this router</td></tr>
       <tr><td>Prefix-SID</td><td>A Segment Routing index for a prefix; label = SRGB base + index</td></tr>
-      <tr><td>PSNP</td><td>Partial Sequence Numbers PDU: acknowledges LSPs on P2P links, requests them on LANs</td></tr>
+      <tr><td>PSNP</td><td>Partial Sequence Numbers PDU: acknowledges LSPs on P2P links, and requests missing or newer LSPs on P2P links and LANs</td></tr>
       <tr><td>Pseudonode</td><td>The LAN as a vertex in the graph, described by the DIS's LSP with a non-zero pseudonode byte; its edges to the LAN's routers cost 0</td></tr>
       <tr><td>Purge</td><td>Flooding an LSP with remaining lifetime 0 to remove it everywhere</td></tr>
       <tr><td>Remaining lifetime</td><td>Seconds an LSP copy stays valid (1200 at origination by default); <code>Holdtime</code> in FRR's database view</td></tr>
@@ -4878,7 +4880,7 @@ exit $run_rc
   })();
   // Triage trees (ref-triage): <div class="tree" data-tree="adj|route"> walks <script type="application/json" id="tree-adj|tree-route">.
   // Nodes: question {id, q, cmd, field, answers: [{a, next} | {a, end}]}, leaf {id, fault, why, cmd, field, rung, note?, see?},
-  // jump {id, q, cmd, field, jump, label}. A jump restarts the walk: route.follow on the next router (same tree),
+  // jump {id, q, cmd, field, jump, label}; an {a, end} answer may add see: [section ids]. A jump restarts the walk: route.follow on the next router (same tree),
   // route.lsp-missing in the adjacency tree. Text between backticks renders as <code>; everything else is textContent.
   // scripts/test/isis-lab.test.mjs checks the data: reachability, no cycles, leaves -> rungs, IDs = Part II's.
   const TREES = {};
@@ -4934,6 +4936,11 @@ exit $run_rc
       if (typeof cur !== 'string') {
         card.className = 'tree-card end';
         card.append(el('div', 'tree-kind', 'Outside this guide\'s faults'), rich('p', 'tree-p', cur.end));
+        if (cur.see) {
+          const p = el('p', 'tree-p', 'See: ');
+          cur.see.forEach((id, i) => { if (i) p.append(', '); p.append(sectionLink(id, document.querySelector('#' + id + ' h1')?.textContent || id)); });
+          card.append(p);
+        }
       } else {
         const n = nodes.get(cur);
         const kind = n.rung ? 'leaf' : n.jump ? 'jump' : 'question';
@@ -4944,7 +4951,7 @@ exit $run_rc
         if (kind === 'question') {
           card.append(rich('p', 'tree-q', n.q), runRead(n));
           const ans = el('div', 'tree-ans');
-          n.answers.forEach(a => ans.append(button(a.a, () => answer(a.a, a.next || { end: a.end }))));
+          n.answers.forEach(a => ans.append(button(a.a, () => answer(a.a, a.next || { end: a.end, see: a.see }))));
           card.append(ans);
         } else if (kind === 'jump') {
           card.append(rich('p', 'tree-q', n.q), runRead(n));
