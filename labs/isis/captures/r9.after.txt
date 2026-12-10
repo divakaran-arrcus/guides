@@ -1,0 +1,42 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r2.conf 871549d5af20f5da1e6ccb67922917560ffc06a1ee6b41043347e69bc0c38381
+# src configs/r3.conf 81c737666a4ea903568e5c10bf264baa09f6968259ff3e39c15a663b20f3838f
+# src configs/r4.conf 321d54b6bbd445f494571f6565beb0850304544e5d3725394c20214d2172b46c
+# src configs/r5.conf be4c17ef6a5c5f818df20bf1b2bf11d6161ee81c87f75a02605f7cb3b38a02ee
+# src configs/r6.conf 2c4328d593b747c088351680621cf31a7fa206329e9fbdea70495e01d86d6ecb
+# src configs/r7.conf 2ab0c737a0c348e4922a0b4af0f1f0a639f1e1a5ff6d966e471f4b565071a492
+# src faults/r9-boss.sh f1a80df01d1d5eff0f7536cf7e73fafd9341b96a8b344e5a3cbc2e8bbd2e30c8
+# src faults/r4-circuit.sh 875eae551f1ca3699ed9e165688ea7370efff27c7c97725f46da7f273b776e4d
+# src faults/r6-metric-style.sh 2c2bf91281646962b28a2511d3e4850cac08074f7a83991dd99cdb52d93aa365
+# src faults/r8-overload.sh dd967fedadf0db4993ad1e09efe9d9f99c2c5188d9ffcbf6deea8a1b57ffc53b
+# src faults/r4-circuit.fix.sh 539fec3e172d75d265b0134b3424b886a1fad1b86cc39647f8666398079638b3
+# src faults/r6-metric-style.fix.sh 2e95c5770b8b0d3f01e72e837f6eaf77aac7d0b5902a928b4eb2de66616a5669
+# src faults/r8-overload.fix.sh 04249a11446e2b411b0e73bbed64b0b7858aadffffbb8959aec61643e21a2e4f
+# cmd ./lab.sh up && ./lab.sh wait-converged && faults/r9-boss.sh && sleep 35; for x in r4-circuit r6-metric-style r8-overload; do faults/$x.fix.sh; done && ./lab.sh wait-converged 90; echo "wait-converged rc=$?"; echo '--- r2 ---'; ./lab.sh vtysh r2 'show isis neighbor'; echo '--- r1 ---'; ./lab.sh vtysh r1 'show ip route 203.0.113.7/32'; echo '--- r3 ---'; ./lab.sh vtysh r3 'show ip route 203.0.113.4/32'; ./lab.sh vtysh r3 'show isis database' | grep -E '^r6\.00-00'
+wait-converged rc=0
+--- r2 ---
+Area LAB:
+ System Id           Interface   L  State         Holdtime SNPA
+ r1                  r2-e1       1  Up            28       0200.0000.0101
+ r3                  r2-e1       1  Up            30       0200.0000.0301
+ r7                  r2-e0       1  Up            29       2020.2020.2020
+--- r1 ---
+Routing entry for 203.0.113.7/32
+  Known via "isis", distance 115, metric 30, best
+  Last update 00:00:11 ago
+  Flags: Selected 
+  Status: Installed 
+  * 192.0.2.1, via r1-e0, label implicit-null, weight 1
+  * 198.51.100.2, via r1-e1, label implicit-null, weight 1
+
+--- r3 ---
+Routing entry for 203.0.113.4/32
+  Known via "isis", distance 115, metric 30, best
+  Last update 00:00:11 ago
+  Flags: Selected 
+  Status: Installed 
+  * 192.0.2.5, via r3-e0, label 16004, weight 1
+
+r6.00-00                  443   0x00000005  0x7743    1157    0/0/0

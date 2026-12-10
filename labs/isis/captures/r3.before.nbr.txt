@@ -1,0 +1,15 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r7.conf 2ab0c737a0c348e4922a0b4af0f1f0a639f1e1a5ff6d966e471f4b565071a492
+# src faults/r3-auth.base.sh a5197af846150d9e0a0fd43719966da259185575a497baf5fb65c2499d3a0d65
+# src faults/r3-auth.sh d80db442046b25f0b9568f80444598a0644ca6c567e6bb32ffe1c76a0ab8b59a
+# cmd ./lab.sh up r1 r7 && faults/r3-auth.base.sh && ./lab.sh wait-converged && faults/r3-auth.sh && sleep 35; for r in r1 r7; do echo "--- $r ---"; ./lab.sh vtysh $r 'show isis neighbor'; done; echo "r7_on_r1=$(./lab.sh vtysh r1 'show isis neighbor' | grep -c '^ *r7 ')"; echo "r1_on_r7=$(./lab.sh vtysh r7 'show isis neighbor' | grep -c '^ *r1 ')"
+--- r1 ---
+Area LAB:
+ System Id           Interface   L  State         Holdtime SNPA
+--- r7 ---
+Area LAB:
+ System Id           Interface   L  State         Holdtime SNPA
+r7_on_r1=0
+r1_on_r7=0
