@@ -496,6 +496,49 @@
   .fsm-t tr.fired td { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
   .fsm-t tr:not(.cur):not(.fired) td { color: var(--text-muted); }
   .fsm-src { font-size: 11.5px; color: var(--text-muted); margin-top: 8px; }
+  /* SPF step-through (b5): SVG graph, Next/Back over #spf-data steps, PATHS/TENT lists, route table. */
+  .spf { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 14px 0; }
+  .spf-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .spf-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .spf-ctl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .spf-ctl button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+  .spf-ctl button:hover:not(:disabled) { border-color: var(--accent); }
+  .spf-ctl button:disabled { color: var(--text-muted); cursor: default; }
+  .spf button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .spf-count { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-dim); min-width: 5.5em; text-align: center; }
+  .spf-svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto 8px; }
+  .spf-svg .e { stroke: var(--border-light); stroke-width: 2; }
+  .spf-svg .e.on { stroke: var(--green); }
+  .spf-svg .m { font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: var(--text-dim); paint-order: stroke; stroke: var(--surface2); stroke-width: 4px; }
+  .spf-svg .n { fill: var(--surface); stroke: var(--border-light); stroke-width: 2; }
+  .spf-svg .n.tent { stroke: var(--yellow); stroke-dasharray: 4 3; }
+  .spf-svg .n.paths { stroke: var(--green); }
+  .spf-svg .n.moved { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)); stroke: var(--accent); stroke-width: 3; }
+  .spf-svg .nl { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; fill: var(--text); }
+  .spf-svg .nd { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; fill: var(--text-dim); }
+  .spf-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11.5px; color: var(--text-dim); margin-bottom: 10px; justify-content: center; }
+  .spf-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--border-light); background: var(--surface); vertical-align: -2px; margin-right: 5px; }
+  .spf-legend i.paths { border-color: var(--green); }
+  .spf-legend i.tent { border-color: var(--yellow); border-style: dashed; }
+  .spf-legend i.moved { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+  .spf-msg { font-size: 13px; line-height: 1.6; padding: 10px 12px; border-left: 3px solid var(--blue); background: var(--surface); border-radius: 0 7px 7px 0; margin-bottom: 10px; min-height: 4.8em; }
+  .spf-sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .spf-set { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+  .spf-set b { display: block; font-family: 'DM Sans', sans-serif; font-size: 11.5px; color: var(--cyan); margin-bottom: 2px; }
+  .spf-set .mv { color: var(--accent); font-weight: 700; }
+  .spf-set .none { color: var(--text-muted); }
+  .spf-tw { overflow-x: auto; }
+  .spf-t { width: 100%; border-collapse: collapse; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+  .spf-t th { text-align: left; font-family: 'DM Sans', sans-serif; color: var(--cyan); font-weight: 600; padding: 5px 8px; border-bottom: 2px solid var(--border); }
+  .spf-t td { padding: 5px 8px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+  .spf-t tr.done td { color: var(--text); }
+  .spf-t tr.new td { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .spf-src { font-size: 11.5px; color: var(--text-muted); margin-top: 8px; }
+  @media (max-width: 600px) {
+    .spf { padding: 12px; }
+    .spf-t { font-size: 11px; }
+    .spf-t th, .spf-t td { padding: 4px 5px; }
+  }
   @media (max-width: 600px) {
     /* Phone width: each table row becomes a small card; the column name comes from data-label. */
     .fsm-st { flex: 1 1 auto; font-size: 11px; padding: 8px 6px; white-space: nowrap; overflow-wrap: normal; }
@@ -1538,15 +1581,69 @@ r3.58-00                   27   0x00000001  0x7e22     (44)   0/0/0
   </div>
 
   <div class="card">
-    <h2>Worked by hand: r1's Level-1 SPF</h2>
+    <h2>Step by step: r1's Level-1 SPF</h2>
     <p>All seven routers booted; r1 is the root, at Level 1, in area <code>49.0001</code>. The Level-1 graph is r1, r2, r3, r7 and the <code>lan1</code> pseudonode (PN). Edges: r1, r2, r3 → PN at 10; PN → each of them at 0; r1–r7 at 20; r2–r7 at 10. Other links are Level 2 only.</p>
-    <table class="tbl">
-      <tr><th>Step</th><th>Move to PATHS</th><th>TENT after the step (distance, next hops)</th></tr>
-      <tr><td>0</td><td>r1 (0)</td><td>From r1's adjacencies: r2 10 (via r2), r3 10 (via r3), r7 20 (via r7)</td></tr>
-      <tr><td>1</td><td>r2 (10)</td><td>r2 offers r7 at 10 + 10 = 20, a tie: r7 20 (via r7 <strong>and</strong> r2). PN 20 (via r2).</td></tr>
-      <tr><td>2</td><td>r3 (10)</td><td>r3 offers PN at 20, a tie: PN 20 (via r2 and r3). r3 also sets the ATT bit, so r1 gets a default route at r3's distance, 10 (chapter 6).</td></tr>
-      <tr><td>3</td><td>PN (20), r7 (20)</td><td>PN's members are already in PATHS. r7's prefixes land at 20 + their metric.</td></tr>
-    </table>
+    <p>Step through it below. Each step moves the closest TENT vertex into PATHS and offers its edges; the table at the bottom fills in as the routers that advertise each prefix become final.</p>
+    <div class="spf" id="spf-widget"></div>
+    <script type="application/json" id="spf-data">
+{
+  "root": "r1",
+  "nodes": [
+    {"id": "r1", "label": "r1", "x": 50, "y": 140},
+    {"id": "r7", "label": "r7", "x": 190, "y": 40, "att": true},
+    {"id": "pn", "label": "lan1 PN", "x": 190, "y": 140, "pn": true},
+    {"id": "r2", "label": "r2", "x": 330, "y": 140},
+    {"id": "r3", "label": "r3", "x": 190, "y": 240, "att": true}
+  ],
+  "edges": [
+    ["r1", "pn", 10], ["pn", "r1", 0],
+    ["r2", "pn", 10], ["pn", "r2", 0],
+    ["r3", "pn", 10], ["pn", "r3", 0],
+    ["r1", "r7", 20], ["r7", "r1", 20],
+    ["r2", "r7", 10], ["r7", "r2", 10]
+  ],
+  "prefixes": [
+    ["r1", "203.0.113.1/32", 10], ["r1", "198.51.100.0/24", 10], ["r1", "192.0.2.0/31", 20],
+    ["r2", "203.0.113.2/32", 10], ["r2", "198.51.100.0/24", 10], ["r2", "192.0.2.2/31", 10],
+    ["r3", "203.0.113.3/32", 10], ["r3", "198.51.100.0/24", 10], ["r3", "192.0.2.4/31", 10],
+    ["r7", "203.0.113.7/32", 10], ["r7", "192.0.2.0/31", 20], ["r7", "192.0.2.2/31", 10], ["r7", "192.0.2.8/31", 10]
+  ],
+  "steps": [
+    {"moved": "r1",
+     "paths": [["r1", 0, []]],
+     "tent": [["r2", 10, ["r2"]], ["r3", 10, ["r3"]], ["r7", 20, ["r7"]]],
+     "text": "r1 is the root: PATHS holds r1 at 0. TENT starts from r1's own adjacencies: r2 and r3 across lan1 at r1's LAN metric, 10 (pseudonode to router costs 0), and r7 over the point-to-point link at 20. Each next hop is the neighbor itself."},
+    {"moved": "r2",
+     "paths": [["r1", 0, []], ["r2", 10, ["r2"]]],
+     "tent": [["r3", 10, ["r3"]], ["r7", 20, ["r2", "r7"]], ["pn", 20, ["r2"]]],
+     "text": "r2, at 10, is closest (tied with r3): move it to PATHS. Its LSP offers r7 at 10 + 10 = 20, a tie with the direct link, so r7 keeps both next hops, r7 and r2: ECMP. It also offers the lan1 pseudonode at 10 + 10 = 20, via r2."},
+    {"moved": "r3",
+     "paths": [["r1", 0, []], ["r2", 10, ["r2"]], ["r3", 10, ["r3"]]],
+     "tent": [["r7", 20, ["r2", "r7"]], ["pn", 20, ["r2", "r3"]]],
+     "text": "r3, at 10. It offers the pseudonode at 20, another tie: next hops r2 and r3. r3 sets the ATT bit, so r1 also gets a default route at r3's distance, 10, via r3 (chapter 6)."},
+    {"moved": "pn",
+     "paths": [["r1", 0, []], ["r2", 10, ["r2"]], ["r3", 10, ["r3"]], ["pn", 20, ["r2", "r3"]]],
+     "tent": [["r7", 20, ["r2", "r7"]]],
+     "text": "The lan1 pseudonode, at 20. Its edges cost 0 and lead to r1, r2 and r3, all already in PATHS, so TENT does not change. A pseudonode is never a next hop: routes through the LAN go to the router on the far side."},
+    {"moved": "r7",
+     "paths": [["r1", 0, []], ["r2", 10, ["r2"]], ["r3", 10, ["r3"]], ["pn", 20, ["r2", "r3"]], ["r7", 20, ["r2", "r7"]]],
+     "tent": [],
+     "text": "r7, at 20, with both next hops. It offers r1 at 40 and r2 at 30, both already final. TENT is empty: SPF is done. r7 also sets ATT, but at 20 it loses the default route to r3 at 10."}
+  ],
+  "final": [
+    {"prefix": "0.0.0.0/0", "metric": 10, "nexthops": ["r3"]},
+    {"prefix": "192.0.2.0/31", "metric": 40, "nexthops": ["r2", "r7"]},
+    {"prefix": "192.0.2.2/31", "metric": 20, "nexthops": ["r2"]},
+    {"prefix": "192.0.2.4/31", "metric": 20, "nexthops": ["r3"]},
+    {"prefix": "192.0.2.8/31", "metric": 30, "nexthops": ["r2", "r7"]},
+    {"prefix": "198.51.100.0/24", "metric": 20, "nexthops": ["r2", "r3"]},
+    {"prefix": "203.0.113.1/32", "metric": 0, "nexthops": []},
+    {"prefix": "203.0.113.2/32", "metric": 20, "nexthops": ["r2"]},
+    {"prefix": "203.0.113.3/32", "metric": 20, "nexthops": ["r3"]},
+    {"prefix": "203.0.113.7/32", "metric": 30, "nexthops": ["r2", "r7"]}
+  ]
+}
+    </script>
     <p>The result, in FRR's view. <code>show isis topology</code> lists every vertex with its distance, next hop and parent:</p>
     <pre class="term" data-hl="r7 +TE-IS +20[^\n]*\n[^\n]*|pseudo_TE-IS +20|203\.0\.113\.7/32 +IP TE +30[^\n]*\n[^\n]*"><code><!--CAP:b5.topology lines=1-28-->Area LAB:
 IS-IS paths to level-1 routers that speak IP
@@ -2440,6 +2537,125 @@ Chunks:
     function reset() { state = 'Down'; trail = ['Down']; fired = null; render(); }
     reset();
   });
+
+  // SPF step-through (b5): reads <script type="application/json" id="spf-data">, the data a Node test checks against the lab.
+  // Steps hold PATHS and TENT as [vertex, distance, [first-hop routers]]; the route table is rendered from `final`.
+  (function () {
+    const box = document.getElementById('spf-widget');
+    const src = document.getElementById('spf-data');
+    if (!box || !src) return;
+    let D;
+    try { D = JSON.parse(src.textContent); } catch (e) { return; }
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const sv = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+    const node = Object.fromEntries(D.nodes.map(n => [n.id, n]));
+    const name = id => node[id] ? node[id].label : id;
+    const last = D.steps[D.steps.length - 1];
+    const dist = Object.fromEntries(last.paths.map(([id, d]) => [id, d]));
+    // Which routers a final row comes from: the advertisers at the winning cost (the nearest ATT router for the default).
+    const from = D.final.map(r => {
+      if (r.prefix === '0.0.0.0/0') return D.nodes.filter(n => n.att && dist[n.id] === r.metric).map(n => n.id);
+      if (r.metric === 0 && !r.nexthops.length) return [D.root];
+      return D.prefixes.filter(([rt, p, m]) => p === r.prefix && rt !== D.root && dist[rt] + m === r.metric).map(([rt]) => rt);
+    });
+    // Undirected pairs for drawing; asymmetric metrics get one label near each sending end.
+    const pairs = [];
+    D.edges.forEach(([a, b, m]) => {
+      let p = pairs.find(q => (q.a === a && q.b === b) || (q.a === b && q.b === a));
+      if (!p) { p = { a, b }; pairs.push(p); }
+      if (p.a === a) p.ab = m; else p.ba = m;
+    });
+    let i = 0;
+
+    const title = el('div', 'spf-title', 'r1’s Level-1 SPF, area 49.0001');
+    const ctl = el('div', 'spf-ctl');
+    ctl.setAttribute('role', 'group');
+    ctl.setAttribute('aria-label', 'SPF steps');
+    const mk = (label, fn) => { const b = el('button', null, label); b.type = 'button'; b.addEventListener('click', fn); return b; };
+    const back = mk('← Back', () => stepTo(i - 1));
+    const count = el('span', 'spf-count');
+    const next = mk('Next →', () => stepTo(i + 1));
+    const reset = mk('Reset', () => { stepTo(0); next.focus(); });
+    ctl.append(back, count, next, reset);
+    const top = el('div', 'spf-top');
+    top.append(title, ctl);
+
+    const svg = sv('svg', { viewBox: '0 0 380 285', class: 'spf-svg', role: 'img', 'aria-label': 'Level-1 graph seen by r1: r1, r2 and r3 on lan1 through its pseudonode, r1 to r7 at metric 20, r2 to r7 at metric 10' });
+    const legend = el('div', 'spf-legend');
+    [['paths', 'PATHS (final)'], ['tent', 'TENT (tentative)'], ['moved', 'just moved'], ['', 'not reached']].forEach(([c, t]) => { const s = el('span'); s.append(el('i', c), t); legend.append(s); });
+    const msg = el('div', 'spf-msg');
+    msg.setAttribute('aria-live', 'polite');
+    const sets = el('div', 'spf-sets');
+    const tw = el('div', 'spf-tw');
+    const table = el('table', 'spf-t');
+    tw.append(table);
+    const note = el('div', 'spf-src', 'Rows are r1’s IPv4 table from show isis route in the lab capture above; a Node test checks this widget’s data against it. A row lights up once every router it comes from is in PATHS.');
+    box.append(top, svg, legend, msg, sets, tw, note);
+    box.addEventListener('keydown', e => {
+      if (e.target.closest('button') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); stepTo(i + (e.key === 'ArrowRight' ? 1 : -1)); }
+    });
+
+    function drawSvg(s, inPaths, inTent) {
+      svg.replaceChildren();
+      const R = 22;
+      pairs.forEach(p => {
+        const A = node[p.a], B = node[p.b];
+        svg.append(sv('line', { x1: A.x, y1: A.y, x2: B.x, y2: B.y, class: 'e' + (inPaths[p.a] && inPaths[p.b] ? ' on' : '') }));
+        const at = (t, m) => svg.append(sv('text', { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t + 4, 'text-anchor': 'middle', class: 'm' }, String(m)));
+        if (p.ab === p.ba) at(0.5, p.ab);
+        else { if (p.ab != null) at(0.3, p.ab); if (p.ba != null) at(0.7, p.ba); }
+      });
+      D.nodes.forEach(n => {
+        const st = n.id === s.moved ? 'moved' : inPaths[n.id] ? 'paths' : inTent[n.id] ? 'tent' : '';
+        const w = n.pn ? 74 : 2 * R;
+        svg.append(sv('rect', { x: n.x - w / 2, y: n.y - R, width: w, height: 2 * R, rx: n.pn ? 8 : R, class: 'n ' + st }));
+        svg.append(sv('text', { x: n.x, y: n.y + 5, 'text-anchor': 'middle', class: 'nl' }, n.label));
+        const v = inPaths[n.id] || inTent[n.id];
+        const sub = [v ? v[1] + (inPaths[n.id] ? '' : '?') + (v[2].length ? ' via ' + v[2].join(',') : '') : '', n.att ? 'ATT' : ''].filter(Boolean).join(' \u00b7 ');
+        if (sub) svg.append(sv('text', { x: n.x, y: n.pn || n.y < 100 ? n.y - R - 7 : n.y + R + 14, 'text-anchor': 'middle', class: 'nd' }, sub));   // above: clear of edges
+      });
+    }
+
+    function list(label, items, moved) {
+      const d = el('div', 'spf-set');
+      d.append(el('b', null, label));
+      if (!items.length) d.append(el('span', 'none', '(empty)'));
+      items.forEach(([id, dd, nh], k) => {
+        const line = el('div', id === moved ? 'mv' : null, name(id) + '  ' + dd + (nh.length ? '  via ' + nh.join(', ') : '  (root)'));
+        d.append(line);
+      });
+      return d;
+    }
+
+    function stepTo(k) {
+      i = Math.max(0, Math.min(D.steps.length - 1, k));
+      const s = D.steps[i];
+      const inPaths = Object.fromEntries(s.paths.map(p => [p[0], p]));
+      const inTent = Object.fromEntries(s.tent.map(p => [p[0], p]));
+      const prev = i ? Object.fromEntries(D.steps[i - 1].paths.map(p => [p[0], 1])) : {};
+      drawSvg(s, inPaths, inTent);
+      count.textContent = 'Step ' + i + ' / ' + (D.steps.length - 1);
+      back.disabled = i === 0;
+      next.disabled = i === D.steps.length - 1;
+      msg.textContent = 'Step ' + i + ': ' + s.text;
+      sets.replaceChildren(list('PATHS', s.paths, s.moved), list('TENT', s.tent, null));
+      table.replaceChildren();
+      const hr = el('tr');
+      ['Prefix', 'Metric', 'Next hops', 'From'].forEach(h => hr.append(el('th', null, h)));
+      table.append(hr);
+      D.final.forEach((r, j) => {
+        const done = from[j].every(id => inPaths[id]);
+        const fresh = done && i > 0 && !from[j].every(id => prev[id]);
+        const tr = el('tr', (done ? 'done' : '') + (fresh ? ' new' : ''));
+        [r.prefix, done ? String(r.metric) : '…', done ? (r.nexthops.join(', ') || 'local') : '', from[j].map(name).join(', ')].forEach(c => tr.append(el('td', null, c)));
+        table.append(tr);
+      });
+      if (document.activeElement === back && back.disabled) next.focus();
+      if (document.activeElement === next && next.disabled) back.focus();
+    }
+    stepTo(0);
+  })();
   // Section id a nav entry or in-content link opens, read from its onclick="go('id')".
   function navTarget(el) {
     return (el.getAttribute('onclick') || '').match(/go\('([^']+)'/)?.[1];
