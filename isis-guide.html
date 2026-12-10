@@ -1777,7 +1777,7 @@ IS-IS paths to level-1 routers that speak IP
   const FSM = {
     p2p: {
       title: 'r1 ↔ r7, point-to-point (RFC 5303)',
-      src: 'Rows: RFC 5303's three-way state table, plus hold-timer expiry. "Lists r1" means TLV 240 carries r1\'s system ID as Neighbor System ID.',
+      src: 'Rows: the RFC 5303 three-way state table, plus hold-timer expiry. "Lists r1" means TLV 240 carries r1\'s system ID as Neighbor System ID.',
       events: {
         rxDown: 'IIH from r7: state Down, no neighbor listed',
         rxInit: 'IIH from r7: state Initializing, lists r1',
