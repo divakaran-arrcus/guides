@@ -1733,7 +1733,7 @@ IS-IS L1 IPv4 routing table:
       <div class="pkt-c bg-pay" style="--w:4"><div class="l">Sub-TLVs</div><div class="v">if S = 1: Prefix-SID…</div><div class="b">optional</div></div>
     </div>
     <div class="ann">One prefix entry in TLV 135 (RFC 5305). A TLV holds as many entries as fit. The Prefix-SID sub-TLV of <a onclick="go('b8-sr-mpls')">chapter 8</a> rides in the sub-TLV part.</div>
-    <p><strong>Summarisation, L1 into L2.</strong> Instead of carrying every area prefix into Level 2 one by one, an L1/L2 router can be configured to advertise one summary that covers them, for example <code>203.0.113.0/29</code> for the area's loopbacks. Level 2 then sees one prefix per area, and flaps inside the area stop reaching the backbone. The cost is precision: the summary hides which component is down, so traffic for a failed component is still drawn into the area.</p>
+    <p><strong>Summarisation, L1 into L2.</strong> Instead of carrying every area prefix into Level 2 one by one, an L1/L2 router can be configured to advertise one summary that covers them, for example <code>203.0.113.0/30</code> for the loopbacks of r1, r2 and r3. Level 2 then sees one prefix per area, and flaps inside the area stop reaching the backbone. The cost is precision: the summary hides which component is down, so traffic for a failed component is still drawn into the area.</p>
   </div>
 
   <div class="card">
@@ -1760,7 +1760,7 @@ IS-IS L1 IPv4 routing table:
       <li>From area <code>49.0001</code>, Level 2 carries only what the two L1/L2 routers own: r3's loopback and the <code>lan1</code> subnet at metric 0, and r7's loopback and its link subnets <code>192.0.2.0/31</code> and <code>192.0.2.2/31</code>, learned from r7's Level-2 LSP. Like the Level-1 case above, an L1/L2 router puts its own interface prefixes in both LSPs.</li>
       <li>r1's and r2's loopbacks, <code>203.0.113.1/32</code> and <code>203.0.113.2/32</code>, are missing. Only r1 and r2 advertise them, at Level 1, and nothing carries them up.</li>
       <li>The same holds for area <code>49.0002</code>: r4's loopback is present, r5's <code>203.0.113.5/32</code> is not.</li>
-      <li>So r1's default route gets traffic to r3, but no Level-2 router has a route back to r1, and nobody outside area <code>49.0002</code> has a route to r5. In this lab, Level-1-only routers have no inter-area reachability. Part II's rungs stay within what the lab really does.</li>
+      <li>So the loopbacks of the Level-1-only routers, r1's and r2's (and r5's in area <code>49.0002</code>), are unknown outside their own area. Only prefixes that the L1/L2 routers themselves own cross between levels. r1 can still reach those: its default route takes traffic to r3, and replies come back to r1's LAN address, because r3 carries <code>198.51.100.0/24</code> into Level 2. Traffic sourced from or addressed to r1's loopback has no route outside the area.</li>
       <li>The labels <code>16004</code> and <code>16007</code> are Segment Routing, <a onclick="go('b8-sr-mpls')">chapter 8</a>.</li>
     </ul>
   </div>
@@ -1820,11 +1820,12 @@ IS-IS L1 IPv4 routing table:
 
   <div class="card">
     <h2>Multi-topology: a graph per family</h2>
-    <p><strong>Multi-topology</strong> (MT, RFC 5120) gives each topology its own edges, prefixes and SPF. Each topology has an MT ID: 0 is the standard IPv4 unicast topology, 2 is IPv6 unicast. Three TLVs carry it:</p>
+    <p><strong>Multi-topology</strong> (MT, RFC 5120) gives each topology its own edges, prefixes and SPF. Each topology has an MT ID: 0 is the standard IPv4 unicast topology, 2 is IPv6 unicast. Four TLVs carry it:</p>
     <table class="tbl">
       <tr><th>TLV</th><th>Name</th><th>Replaces, for MT ≠ 0</th></tr>
       <tr><td>229</td><td>Multi-Topology: the MT IDs this router runs, in hellos and LSPs</td><td>—</td></tr>
       <tr><td>222</td><td>MT IS Reachability: TLV 22 plus an MT ID</td><td>22</td></tr>
+      <tr><td>235</td><td>MT IP Reachability: TLV 135 plus an MT ID, for IPv4 in a non-zero topology</td><td>135</td></tr>
       <tr><td>237</td><td>MT IPv6 Reachability: TLV 236 plus an MT ID</td><td>236</td></tr>
     </table>
     <p>MT 0 keeps the classic TLVs (22, 135). An adjacency joins topology 2 only if both ends list MT 2 in their hellos' TLV 229; a hello without TLV 229 means MT 0 alone. A router with no IPv6 then has no MT-2 adjacencies and drops out of the IPv6 graph, while IPv4 keeps using it.</p>
@@ -1893,7 +1894,7 @@ IS-IS L1 IPv6 routing table:
       <li>r1 now advertises its IPv6 prefixes only in TLV 237, and no <code>MT Reachability</code> line appears: none of r1's neighbors lists MT 2 in its hellos, so r1 has no MT-2 adjacency to advertise.</li>
       <li>r1's IPv6 graph is r1 alone. Its IPv6 table keeps its own four prefixes, all at 0 with no next hop, and loses every remote one.</li>
       <li>The reverse direction breaks too (not captured): by the standard, r2, r3 and r7 run single topology and read IPv6 prefixes only from TLV 236, which r1 no longer sends.</li>
-      <li>IPv4 is untouched: it lives in MT 0 on both sides. A half-broken dual-stack network where IPv4 works and IPv6 does not is the signature of this trap.</li>
+      <li>IPv4 is untouched (by the standard): it lives in MT 0 on both sides. A half-broken dual-stack network where IPv4 works and IPv6 does not is the signature of this trap.</li>
     </ul>
   </div>
 
@@ -1933,8 +1934,8 @@ IS-IS L1 IPv6 routing table:
 
   <div class="card">
     <h2>Annotated capture: r1's LSP with SR</h2>
-    <p>r1, r2, r3 and r7 booted. r1's own LSP, trimmed to the SR-MPLS lines (<code>⋯</code> marks cut lines; the SRv6 ones are chapter 9's), then FRR's per-node summary:</p>
-    <pre class="term" data-hl="TE Router ID: 203\.0\.113\.1|Router Capability: 203\.0\.113\.1 , D:0, S:0|Segment Routing: I:1 V:1, Global Block Base: 16000 Range: 8000|SR Local Block Base: 15000 Range: 1000|0: SPF|Lan-Adjacency-SID: 150\d\d[^\n]*|Neighbor-ID: 0000\.0000\.000[23]|Adjacency-SID: 150\d\d[^\n]*|SR Prefix-SID Index: 1, Algorithm: 0, Flags: NODE PHP|16000 - 23999 +15000 - 15999"><code><!--CAP:b8.lsp-sr lines=1-13,15-23,28-34,37-40,53-61-->Area LAB:
+    <p>r1, r2, r3 and r7 booted. r1's own LSP, trimmed to the SR-MPLS lines (<code>⋯</code> marks cut lines; the SRv6 ones are chapter 9's, except the locator's <code>IPv6 Reachability</code> line, which chapter 9 refers back to), then FRR's per-node summary:</p>
+    <pre class="term" data-hl="TE Router ID: 203\.0\.113\.1|Router Capability: 203\.0\.113\.1 , D:0, S:0|Segment Routing: I:1 V:1, Global Block Base: 16000 Range: 8000|SR Local Block Base: 15000 Range: 1000|0: SPF|Lan-Adjacency-SID: 150\d\d[^\n]*|Neighbor-ID: 0000\.0000\.000[23]|Adjacency-SID: 150\d\d[^\n]*|SR Prefix-SID Index: 1, Algorithm: 0, Flags: NODE PHP|16000 - 23999 +15000 - 15999"><code><!--CAP:b8.lsp-sr lines=1-13,15-23,28-34,37-40,43,53-61-->Area LAB:
 IS-IS Level-1 link-state database:
 LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
 r1.00-00             *    536   0x00000007  0xccd1    1168    0/0/0
@@ -1971,6 +1972,8 @@ r1.00-00             *    536   0x00000007  0xccd1    1168    0/0/0
     Subtlvs:
       SR Prefix-SID Index: 1, Algorithm: 0, Flags: NODE PHP
 ⋯
+  IPv6 Reachability: fcbb:bb00:1::/48 (Metric: 0)
+⋯
 Area LAB:
  IS-IS L1 SR-Nodes:
 
@@ -1985,9 +1988,9 @@ Area LAB:
       <li><code>Segment Routing: I:1 V:1</code>: SR-Capabilities. <strong>I</strong> and <strong>V</strong> say r1 handles MPLS-labelled IPv4 and IPv6. <code>Global Block Base: 16000 Range: 8000</code> is the SRGB, 16000–23999.</li>
       <li><code>SR Local Block Base: 15000 Range: 1000</code>: the SRLB, 15000–15999. FRR allocates adjacency labels from it.</li>
       <li><code>SR Algorithm: 0: SPF</code>: r1 computes only algorithm 0, plain shortest path. Flex-Algo numbers (128–255) would be listed here too.</li>
-      <li>The edge to the pseudonode carries one <code>Lan-Adjacency-SID</code> per LAN neighbor, each followed by its <code>Neighbor-ID</code>. The point-to-point edge to r7 carries two <code>Adjacency-SID</code>s: <code>F:0</code> for IPv4 and <code>F:1</code> for IPv6. <code>V:1 L:1</code> means each SID is a local label value. The numbers are allocated per boot; read them from the capture, not from memory.</li>
+      <li>The edge to the pseudonode carries one <code>Lan-Adjacency-SID</code> per LAN neighbor, each followed by its <code>Neighbor-ID</code>. The point-to-point edge to r7 carries two <code>Adjacency-SID</code>s: <code>F:0</code> for IPv4 and <code>F:1</code> for IPv6. <code>V:1 L:1</code> means each SID is a local label value. <code>B</code> marks a backup (protected) Adj-SID, <code>S</code> one shared by a set of adjacencies, and <code>P</code> one kept across restarts; all three are 0 here. The numbers are allocated per boot; read them from the capture, not from memory.</li>
       <li><code>SR Prefix-SID Index: 1 … Flags: NODE PHP</code> on <code>203.0.113.1/32</code>: index 1, so label 16001. <code>NODE</code> is the N flag. FRR prints <code>PHP</code> when the P (no-PHP) flag is clear: the router before r1 pops the label.</li>
-      <li>The SR-Nodes table lists every router in r1's Level-1 database that advertises SR, with its SRGB and SRLB. The blocks must line up for index-based labels to be simple. <code>MSD</code> (maximum SID depth, RFC 8491) reads 0 for every node here.</li>
+      <li>The SR-Nodes table lists every router in r1's Level-1 database that advertises SR, with its SRGB and SRLB. The blocks must line up for index-based labels to be simple. <code>MSD</code> is the MPLS Base MSD (RFC 8491, MSD type 1), how many labels a node can push; it reads 0 for every node here. It is separate from the SRv6 MSD types of chapter 9.</li>
     </ul>
   </div>
 
@@ -2009,7 +2012,7 @@ Area LAB:
 
 <!--/CAP:b8.mpls-table--></code></pre>
     <ul>
-      <li>The <code>150xx</code> rows are r1's adjacency labels, from the SRLB, one per adjacency and address family: four for the two LAN neighbors (IPv4 next hops <code>198.51.100.x</code> and IPv6 link-locals) and two for r7. Each pops the label and sends the packet down that one adjacency. This capture comes from a different boot from the LSP above, so its label numbers differ. The LSP capture lists only the IPv4 (<code>F:0</code>) LAN-Adj-SIDs; this FRR build installs IPv6 ones for the LAN as well.</li>
+      <li>The <code>150xx</code> rows are r1's adjacency labels, from the SRLB, one per adjacency and address family: four for the two LAN neighbors (IPv4 next hops <code>198.51.100.x</code> and IPv6 link-locals) and two for r7. Each pops the label and sends the packet down that one adjacency. This capture comes from a different boot from the LSP above, so its label numbers differ. The LSP capture lists only IPv4 (<code>F:0</code>) LAN-Adj-SIDs; this capture also shows IPv6 adjacency labels for the LAN.</li>
       <li><code>16002</code> and <code>16003</code>: the node SIDs of r2 and r3, both direct neighbors, so the outgoing label is <code>implicit-null</code>. r1 is their penultimate hop and pops.</li>
       <li><code>16007</code>: r7's node SID, with two rows for the two ECMP next hops of chapter 5, r7 directly and r2.</li>
       <li>There is no <code>16001</code> row. With PHP, r1's neighbors pop r1's label before the packet arrives, so r1 never receives it.</li>
@@ -2022,7 +2025,7 @@ Area LAB:
   <details class="deep">
     <summary>Deep dive: why the kernel's label table is empty in this lab</summary>
     <p><code>show mpls table</code> is FRR's own table (zebra's), built from what IS-IS computed. The Linux kernel holds a separate one, and in this lab it is empty. The kernel accepts incoming labels only up to <code>net.mpls.platform_labels</code>, and that sysctl is 0 by default: no label is valid on input. Raising it means writing to <code>/proc/sys</code>, which is read-only in the container the lab runs in, and the lab kit makes no host changes. So FRR cannot install the label entries it computed.</p>
-    <p>Two observable consequences. Control plane: every LSP, SID and FRR table in this chapter is real and complete. Data plane: a route that pushes a label, such as r3's route to <code>203.0.113.4/32</code> with <code>16004</code>, sends a labelled packet to a neighbor whose kernel has no table to look it up in, so it is dropped. A traceroute to such a prefix gets past the first hop and no further. Routes with <code>implicit-null</code> on every next hop send plain IP, so they work.</p>
+    <p>Two observable consequences. Control plane: every LSP, SID and FRR table in this chapter is real and complete. Data plane: a route that pushes a label, such as r3's route to <code>203.0.113.4/32</code> with <code>16004</code>, sends a labelled packet to a neighbor whose kernel has no table to look it up in, so it is dropped. Routes with <code>implicit-null</code> on every next hop send plain IP, so they work.</p>
   </details>
 
   <div class="card">
@@ -2085,7 +2088,7 @@ Area LAB:
       <div class="sid-p bg-mpls" style="flex:1;"><div class="n">Function</div><div class="val">0003</div><div class="bits">16 bits</div></div>
       <div class="sid-p bg-pay" style="flex:4;"><div class="n">Rest</div><div class="val">0000:0000:0000:0000</div><div class="bits">64 bits, room for more uSIDs</div></div>
     </div>
-    <p>r1's End.X SID <code>fcbb:bb00:1:3::</code>, split along that layout. With uSID (the NEXT-C-SID flavor of RFC 9800), each 16-bit piece after the block is a micro-SID: <strong>uN</strong>, the node's own SID (End with NEXT-C-SID), is <code>fcbb:bb00:1::</code>; <strong>uA</strong>, an adjacency SID (End.X with NEXT-C-SID), adds a function. One IPv6 destination address can carry several uSIDs in a row after the block. What the behaviors do to a packet is the <a href="srv6-network-programming-guide.html#un-behavior">uN</a> and <a href="srv6-network-programming-guide.html#ua-behavior">uA</a> sections of the SRv6 network programming guide.</p>
+    <p>An End.X SID such as <code>fcbb:bb00:1:3::</code> on r1, split along that layout (which End.X SID r1 allocates to which adjacency changes per boot). With uSID (the NEXT-C-SID flavor of RFC 9800), each 16-bit piece after the block is a micro-SID: <strong>uN</strong>, the node's own SID (End with NEXT-C-SID), is <code>fcbb:bb00:1::</code>; <strong>uA</strong>, an adjacency SID (End.X with NEXT-C-SID), adds a function. One IPv6 destination address can carry several uSIDs in a row after the block. What the behaviors do to a packet is the <a href="srv6-network-programming-guide.html#un-behavior">uN</a> and <a href="srv6-network-programming-guide.html#ua-behavior">uA</a> sections of the SRv6 network programming guide.</p>
     <p>r1, r2, r3 and r7 booted. FRR's view of r1's locator:</p>
     <pre class="term" data-hl="fcbb:bb00:1::/48 +Up|Block-Bit-Len: 32|Node-Bit-Len: 16|Function-Bit-Len: 16|Argument-Bit-Len: 0|Behavior: uSID"><code><!--CAP:b9.locator-->Locator:
 Name                 ID      Prefix                   Status
@@ -2139,7 +2142,7 @@ Chunks:
 
   <div class="card">
     <h2>Per-node limits: MSD</h2>
-    <p>A head end needs to know how many SIDs each router can handle before it builds a SID list. RFC 9352 defines four SRv6 Maximum SID Depth types, carried in the Node MSD sub-TLV (23) of TLV 242 (RFC 8491). r1, r2, r3 and r7 booted; FRR's summary:</p>
+    <p>A head end needs to know how many SIDs each router can handle before it builds a SID list. RFC 9352 defines four SRv6 Maximum SID Depth types, carried in the Node MSD sub-TLV (23) of TLV 242 (RFC 8491). FRR's LSP decode prints no Node MSD sub-TLV (chapter 8's capture of r1's Router Capability has none), so its SRv6-node summary table is the only visible source. r1, r2, r3 and r7 booted:</p>
     <pre class="term" data-hl="SRH Max SL|SRH Max End Pop|SRH Max H\.encaps|SRH Max End D|IS-IS L2 SRv6-Nodes:"><code><!--CAP:b9.srv6-node-->Area LAB:
  IS-IS L1 SRv6-Nodes:
 
