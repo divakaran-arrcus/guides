@@ -20,7 +20,7 @@ Area LAB:
 --- r7: show isis neighbor ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r1                  r7-e0       1  Up            29       2020.2020.2020
- r4                  r7-e2       2  Up            29       2020.2020.2020
+ r1                  r7-e0       1  Up            27       2020.2020.2020
+ r4                  r7-e2       2  Up            28       2020.2020.2020
 r7_on_r2=0
 r2_on_r7=0

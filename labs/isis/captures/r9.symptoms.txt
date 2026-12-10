@@ -11,15 +11,15 @@
 # src faults/r4-circuit.sh 875eae551f1ca3699ed9e165688ea7370efff27c7c97725f46da7f273b776e4d
 # src faults/r6-metric-style.sh 2c2bf91281646962b28a2511d3e4850cac08074f7a83991dd99cdb52d93aa365
 # src faults/r8-overload.sh dd967fedadf0db4993ad1e09efe9d9f99c2c5188d9ffcbf6deea8a1b57ffc53b
-# cmd ./lab.sh up && ./lab.sh wait-converged && faults/r9-boss.sh && sleep 35; echo '--- symptom 1: r2 lists no neighbor on r2-e0, its link to r7 (r2: show isis neighbor) ---'; ./lab.sh vtysh r2 'show isis neighbor'; echo "r2_neighbors_on_r2-e0=$(./lab.sh vtysh r2 'show isis neighbor' | grep -c ' r2-e0 ')"; echo '--- symptom 2: r1 has no IPv4 route to r7 loopback 203.0.113.7 ---'; echo "r1_routes_to_203.0.113.7/32=$(./lab.sh vtysh r1 'show ip route 203.0.113.7/32' | grep -c 'Routing entry')"; echo '--- symptom 3: r1 cannot reach r4 loopback 203.0.113.4 ---'; ./lab.sh sh r1 traceroute -n -w 1 -q 1 -m 4 203.0.113.4
---- symptom 1: r2 lists no neighbor on r2-e0, its link to r7 (r2: show isis neighbor) ---
+# cmd ./lab.sh up && ./lab.sh wait-converged && faults/r9-boss.sh && sleep 35; echo '--- symptom 1: r2 has fewer IS-IS adjacencies than usual (healthy: 3) ---'; ./lab.sh vtysh r2 'show isis neighbor'; echo "r2_up_adjacencies=$(./lab.sh vtysh r2 'show isis neighbor' | grep -c ' Up ')"; echo '--- symptom 2: r1 has no IPv4 route to 203.0.113.7 ---'; echo "r1_routes_to_203.0.113.7/32=$(./lab.sh vtysh r1 'show ip route 203.0.113.7/32' | grep -c 'Routing entry')"; echo '--- symptom 3: r1 cannot reach 192.0.2.10 ---'; ./lab.sh sh r1 traceroute -n -w 1 -q 1 -m 5 192.0.2.10
+--- symptom 1: r2 has fewer IS-IS adjacencies than usual (healthy: 3) ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r1                  r2-e1       1  Up            27       0200.0000.0101
- r3                  r2-e1       1  Up            27       0200.0000.0301
-r2_neighbors_on_r2-e0=0
---- symptom 2: r1 has no IPv4 route to r7 loopback 203.0.113.7 ---
+ r1                  r2-e1       1  Up            28       0200.0000.0101
+ r3                  r2-e1       1  Up            29       0200.0000.0301
+r2_up_adjacencies=2
+--- symptom 2: r1 has no IPv4 route to 203.0.113.7 ---
 r1_routes_to_203.0.113.7/32=0
---- symptom 3: r1 cannot reach r4 loopback 203.0.113.4 ---
-traceroute to 203.0.113.4 (203.0.113.4), 4 hops max, 46 byte packets
- 1  198.51.100.3  0.013 ms !N
+--- symptom 3: r1 cannot reach 192.0.2.10 ---
+traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
+ 1  198.51.100.3  0.014 ms !N

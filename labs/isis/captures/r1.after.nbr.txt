@@ -13,4 +13,4 @@ Area LAB:
 --- r7 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r1                  r7-e0       1  Up            29       2020.2020.2020
+ r1                  r7-e0       1  Up            30       2020.2020.2020

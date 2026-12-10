@@ -11,18 +11,18 @@ wait-converged rc=0
 --- r1 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r3                  r1-e1       1  Up            28       0200.0000.0301
+ r3                  r1-e1       1  Up            30       0200.0000.0301
  r2                  r1-e1       1  Up            28       0200.0000.0201
- r7                  r1-e0       1  Up            29       2020.2020.2020
+ r7                  r1-e0       1  Up            28       2020.2020.2020
 --- r2 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
+ r3                  r2-e1       1  Up            30       0200.0000.0301
  r1                  r2-e1       1  Up            28       0200.0000.0101
- r3                  r2-e1       1  Up            28       0200.0000.0301
- r7                  r2-e0       1  Up            30       2020.2020.2020
+ r7                  r2-e0       1  Up            29       2020.2020.2020
 Routing entry for 203.0.113.2/32
   Known via "isis", distance 115, metric 20, best
-  Last update 00:00:14 ago
+  Last update 00:00:09 ago
   Flags: Selected 
   Status: Installed 
   * 198.51.100.2, via r1-e1, label implicit-null, weight 1

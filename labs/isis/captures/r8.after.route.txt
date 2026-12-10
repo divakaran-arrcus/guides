@@ -9,7 +9,7 @@
 # src configs/r7.conf 2ab0c737a0c348e4922a0b4af0f1f0a639f1e1a5ff6d966e471f4b565071a492
 # src faults/r8-overload.sh dd967fedadf0db4993ad1e09efe9d9f99c2c5188d9ffcbf6deea8a1b57ffc53b
 # src faults/r8-overload.fix.sh 04249a11446e2b411b0e73bbed64b0b7858aadffffbb8959aec61643e21a2e4f
-# cmd ./lab.sh up && ./lab.sh wait-converged && faults/r8-overload.sh && sleep 10; faults/r8-overload.fix.sh && ./lab.sh wait-converged 60; echo "wait-converged rc=$?"; ./lab.sh vtysh r3 'show ip route 203.0.113.4/32'; ./lab.sh vtysh r3 'show isis database' | grep -E '^r6\.00-00'
+# cmd ./lab.sh up && ./lab.sh wait-converged && faults/r8-overload.sh && sleep 10; faults/r8-overload.fix.sh && ./lab.sh wait-converged 60; echo "wait-converged rc=$?"; ./lab.sh vtysh r3 'show ip route 203.0.113.4/32'; ./lab.sh vtysh r3 'show isis database' | grep -E '^r6\.00-00'; echo '--- r1: traceroute to 192.0.2.10 (r4, r4-r5 link) ---'; ./lab.sh sh r1 traceroute -n -w 1 -q 1 -m 5 192.0.2.10
 wait-converged rc=0
 Routing entry for 203.0.113.4/32
   Known via "isis", distance 115, metric 30, best
@@ -18,4 +18,9 @@ Routing entry for 203.0.113.4/32
   Status: Installed 
   * 192.0.2.5, via r3-e0, label 16004, weight 1
 
-r6.00-00                  455   0x00000006  0x9468    1146    0/0/0
+r6.00-00                  443   0x00000006  0x7544    1151    0/0/0
+--- r1: traceroute to 192.0.2.10 (r4, r4-r5 link) ---
+traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
+ 1  198.51.100.3  0.014 ms
+ 2  192.0.2.5  0.013 ms
+ 3  192.0.2.10  0.016 ms

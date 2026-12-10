@@ -7,9 +7,9 @@
 # src faults/r5-dup-sysid.sh 4ce2115d6a04d9f3a0f7187f2085fe945bd0d6ccb58e5eef072f59ee8a272e95
 # cmd ./lab.sh up r1 r2 r3 r7 && ./lab.sh wait-converged && faults/r5-dup-sysid.sh && sleep 5; rm -f /tmp/r5-dup.log; ./lab.sh vtysh r3 'conf t' 'log file /tmp/r5-dup.log debugging' >/dev/null; ./lab.sh vtysh r3 'debug isis update-packets' >/dev/null; sleep 5; echo '--- r3: debug isis update-packets for 5 s, first own-LSP re-originations ---'; grep 're-originating LSP' /tmp/r5-dup.log | sed 's/^[0-9/]* [0-9:.]* ISIS: \[[A-Z0-9-]*\] //' | head -4; n=$(grep -c 're-originating LSP 0000.0000.0003.00-00' /tmp/r5-dup.log); echo "re-originations of 0000.0000.0003.00-00 in 5 s: $n"; [ "$n" -ge 10 ] && echo reorig_storm=yes || echo reorig_storm=no
 --- r3: debug isis update-packets for 5 s, first own-LSP re-originations ---
-ISIS-Upd (LAB): (2) re-originating LSP 0000.0000.0003.00-00 new seq 0x00000069
-ISIS-Upd (LAB): (2) re-originating LSP 0000.0000.0003.00-00 new seq 0x0000006b
-ISIS-Upd (LAB): (2) re-originating LSP 0000.0000.0003.00-00 new seq 0x0000006d
-ISIS-Upd (LAB): (2) re-originating LSP 0000.0000.0003.00-00 new seq 0x0000006f
-re-originations of 0000.0000.0003.00-00 in 5 s: 44
+ISIS-Upd (LAB): (2) re-originating LSP 0000.0000.0003.00-00 new seq 0x000000c9
+ISIS-Upd (LAB): (2) re-originating LSP 0000.0000.0003.00-00 new seq 0x000000cb
+ISIS-Upd (LAB): (2) re-originating LSP 0000.0000.0003.00-00 new seq 0x000000cd
+ISIS-Upd (LAB): (2) re-originating LSP 0000.0000.0003.00-00 new seq 0x000000cf
+re-originations of 0000.0000.0003.00-00 in 5 s: 40
 reorig_storm=yes

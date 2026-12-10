@@ -15,10 +15,10 @@
 --- r1: show isis neighbor ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
+ r2                  r1-e1       1  Up            28       0200.0000.0201
  r3                  r1-e1       1  Up            28       0200.0000.0301
- r2                  r1-e1       1  Up            27       0200.0000.0201
- r7                  r1-e0       1  Up            28       2020.2020.2020
+ r7                  r1-e0       1  Up            30       2020.2020.2020
 --- r1: r7 LSP ---
-r7.00-00                  281   0x00000004  0x2b0c    1127    1/0/0
+r7.00-00                  281   0x00000004  0x2b0c    1143    1/0/0
   IS Reachability: 0000.0000.0001.00 (Metric: 20)
   IP Reachability: 203.0.113.7/32 (Metric: 10)

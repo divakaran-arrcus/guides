@@ -7,7 +7,7 @@
 # src faults/r6-metric-style.sh 2c2bf91281646962b28a2511d3e4850cac08074f7a83991dd99cdb52d93aa365
 # cmd ./lab.sh up r1 r2 r3 r7 && ./lab.sh wait-converged && faults/r6-metric-style.sh && sleep 10; echo '--- r1: r7 LSP ---'; ./lab.sh vtysh r1 'show isis database detail r7.00-00' | grep -E '^r7|Reachability'; echo '--- r1: r2 LSP ---'; ./lab.sh vtysh r1 'show isis database detail r2.00-00' | grep -E '^r2|Reachability: (0000|203)'; for r in r1 r7; do echo "--- $r: show running-config ---"; ./lab.sh vtysh $r 'show running-config' | grep metric-style; done
 --- r1: r7 LSP ---
-r7.00-00                  266   0x00000005  0x2625    1155    0/0/0
+r7.00-00                  266   0x00000005  0x2625    1137    0/0/0
   IS Reachability: 0000.0000.0001.00 (Metric: 20)
   IS Reachability: 0000.0000.0002.00 (Metric: 10)
   IP Reachability: 203.0.113.7/32 (Metric: 10)
@@ -18,8 +18,8 @@ r7.00-00                  266   0x00000005  0x2625    1155    0/0/0
   IPv6 Reachability: 2001:db8:0:1::/64 (Metric: 20)
   IPv6 Reachability: 2001:db8:0:2::/64 (Metric: 10)
 --- r1: r2 LSP ---
-r2.00-00                  524   0x00000006  0xa7bb    1135    0/0/0
-  Extended Reachability: 0000.0000.0003.6e (Metric: 10)
+r2.00-00                  536   0x00000007  0x7d8b    1150    0/0/0
+  Extended Reachability: 0000.0000.0003.78 (Metric: 10)
   Extended Reachability: 0000.0000.0007.00 (Metric: 10)
   Extended IP Reachability: 203.0.113.2/32 (Metric: 10)
 --- r1: show running-config ---

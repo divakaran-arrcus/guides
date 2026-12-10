@@ -8,20 +8,20 @@
 # cmd ./lab.sh up r1 r2 r3 r7 && ./lab.sh wait-converged && faults/r6-metric-style.sh && sleep 10; ./lab.sh vtysh r1 'show isis neighbor'; echo "r1_ipv4_routes_to_203.0.113.7/32=$(./lab.sh vtysh r1 'show ip route 203.0.113.7/32' | grep -c 'Routing entry')"; ./lab.sh vtysh r1 'show ip route isis' | grep -E '^I'; echo '--- IPv6 ---'; ./lab.sh vtysh r1 'show ipv6 route 2001:db8::7/128'
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r2                  r1-e1       1  Up            30       0200.0000.0201
+ r2                  r1-e1       1  Up            28       0200.0000.0201
  r3                  r1-e1       1  Up            28       0200.0000.0301
- r7                  r1-e0       1  Up            28       2020.2020.2020
+ r7                  r1-e0       1  Up            29       2020.2020.2020
 r1_ipv4_routes_to_203.0.113.7/32=0
 IPv4 unicast VRF default:
-I   192.0.2.0/31 [115/40] via 192.0.2.1, r1-e0 inactive, weight 1, 00:00:17
-I>* 192.0.2.2/31 [115/20] via 198.51.100.2, r1-e1, weight 1, 00:00:17
-I   198.51.100.0/24 [115/20] via 198.51.100.2, r1-e1 inactive, weight 1, 00:00:17
-I>* 203.0.113.2/32 [115/20] via 198.51.100.2, r1-e1, label implicit-null, weight 1, 00:00:17
-I>* 203.0.113.3/32 [115/20] via 198.51.100.3, r1-e1, label implicit-null, weight 1, 00:00:17
+I   192.0.2.0/31 [115/40] via 192.0.2.1, r1-e0 inactive, weight 1, 00:00:15
+I>* 192.0.2.2/31 [115/20] via 198.51.100.2, r1-e1, weight 1, 00:00:15
+I   198.51.100.0/24 [115/20] via 198.51.100.2, r1-e1 inactive, weight 1, 00:00:15
+I>* 203.0.113.2/32 [115/20] via 198.51.100.2, r1-e1, label implicit-null, weight 1, 00:00:15
+I>* 203.0.113.3/32 [115/20] via 198.51.100.3, r1-e1, label implicit-null, weight 1, 00:00:15
 --- IPv6 ---
 Routing entry for 2001:db8::7/128
   Known via "isis", distance 115, metric 30, best
-  Last update 00:00:17 ago
+  Last update 00:00:15 ago
   Flags: Selected 
   Status: Installed 
   * fe80::ff:fe00:201, via r1-e1, weight 1

@@ -193,6 +193,11 @@ r5.before.db	^seq of 0000\.0000\.0003\.00-00 rose by [0-9]+ in 10 s$
 r5.before.db	^seq_climb=yes$
 r5.log	re-originating LSP 0000\.0000\.0003\.00-00 new seq
 r5.log	^reorig_storm=yes$
+r5.hostname	^r3\.00-00 +\*
+r5.hostname	^  Hostname: r3$
+r5.hostname	^  Hostname: r7$
+r5.hostname	^  Extended IP Reachability: 203\.0\.113\.3/32
+r5.hostname	^  Extended IP Reachability: 203\.0\.113\.7/32
 r5.after.db	^wait-converged rc=0$
 r5.after.db	^r3\.00-00 
 r5.after.db	^r7\.00-00 
@@ -215,6 +220,7 @@ r7.db	^r3\.00-00 .* 1/0/0
 r7.db	^r7\.00-00 .* 1/0/0
 r7.db	^IS-IS L1 IPv4 routing table:
 r7.db	^ attached-bit receive ignore$
+r7.db	^isis_default_rows=0$
 r7.after.route	^wait-converged rc=0$
 r7.after.route	Routing entry for 0\.0\.0\.0/0
 r7.after.route	via r1-e1
@@ -224,18 +230,24 @@ r8.before.route	^ *r6 +r3-e0 +2 +Up
 r8.before.route	^r3_routes_to_203\.0\.113\.4/32=0$
 r8.before.route	^r3_routes_to_203\.0\.113\.6/32=1$
 r8.before.route	^ 1  198\.51\.100\.3 .*!N
+r8.before.route	traceroute to 192\.0\.2\.10 
 r8.db	^IS-IS Level-2 link-state database:
 r8.db	^r6\.00-00 .* 0/0/1$
 r8.db	^r4\.00-00 .* 0/0/0$
 r8.db	^ r6 +TE-IS +10 +r6 +r3-e0 
 r8.db	^ 203\.0\.113\.6/32 +IP TE +20 
+r8.db	^r4_in_l2_topology=0$
 r8.after.route	^wait-converged rc=0$
 r8.after.route	Routing entry for 203\.0\.113\.4/32
 r8.after.route	via r3-e0
 r8.after.route	^r6\.00-00 .* 0/0/0$
+r8.after.route	^ 1  198\.51\.100\.3 
+r8.after.route	^ 3  192\.0\.2\.10 
 r9.symptoms	^ *r1 +r2-e1 +1 +Up 
 r9.symptoms	^r1_routes_to_203\.0\.113\.7/32=0$
 r9.symptoms	^ 1  198\.51\.100\.3 .*!N
+r9.symptoms	^r2_up_adjacencies=2$
+r9.symptoms	traceroute to 192\.0\.2\.10 
 r9.step1	^ *r1 +r7-e0 +1 +Up 
 r9.step1	^ *r4 +r7-e2 +2 +Up 
 r9.step1	^ *r3 +r2-e1 +1 +Up 
@@ -252,6 +264,6 @@ r9.after	^ *r7 +r2-e0 +1 +Up
 r9.after	Routing entry for 203\.0\.113\.7/32
 r9.after	Routing entry for 203\.0\.113\.4/32
 r9.after	^r6\.00-00 .* 0/0/0$
-r9.symptoms	^r2_neighbors_on_r2-e0=0$
+r9.after	^ 3  192\.0\.2\.10 
 r9.step1	^r7_on_r2=0$
 r9.step1	^r2_on_r7=0$

@@ -15,7 +15,7 @@
 --- r1: show ip route 203.0.113.4 ---
 Routing entry for 0.0.0.0/0
   Known via "isis", distance 115, metric 10, best
-  Last update 00:00:42 ago
+  Last update 00:00:44 ago
   Flags: Selected 
   Status: Installed 
   * 198.51.100.3, via r1-e1, weight 1
@@ -24,9 +24,9 @@ r3_routes_to_203.0.113.4/32=0
 --- r3: show isis database, level 2 ---
 IS-IS Level-2 link-state database:
 LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
-r3.00-00             *    345   0x00000007  0xa169    1111    0/0/0
-r4.00-00                  466   0x00000006  0x88ef    1141    0/0/0
-r6.00-00                  443   0x00000005  0x7b3b    1158    0/0/1
-r7.00-00                  281   0x00000006  0x71d2    1111    0/0/0
+r3.00-00             *    351   0x00000007  0x35f8    1147    0/0/0
+r4.00-00                  466   0x00000006  0x88ef    1127    0/0/0
+r6.00-00                  443   0x00000004  0x7d3a    1122    0/0/1
+r7.00-00                  281   0x00000005  0x73d1    1121    0/0/0
     4 LSPs
 

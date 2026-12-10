@@ -14,18 +14,18 @@
 # src faults/r4-circuit.fix.sh 539fec3e172d75d265b0134b3424b886a1fad1b86cc39647f8666398079638b3
 # src faults/r6-metric-style.fix.sh 2e95c5770b8b0d3f01e72e837f6eaf77aac7d0b5902a928b4eb2de66616a5669
 # src faults/r8-overload.fix.sh 04249a11446e2b411b0e73bbed64b0b7858aadffffbb8959aec61643e21a2e4f
-# cmd ./lab.sh up && ./lab.sh wait-converged && faults/r9-boss.sh && sleep 35; for x in r4-circuit r6-metric-style r8-overload; do faults/$x.fix.sh; done && ./lab.sh wait-converged 90; echo "wait-converged rc=$?"; echo '--- r2 ---'; ./lab.sh vtysh r2 'show isis neighbor'; echo '--- r1 ---'; ./lab.sh vtysh r1 'show ip route 203.0.113.7/32'; echo '--- r3 ---'; ./lab.sh vtysh r3 'show ip route 203.0.113.4/32'; ./lab.sh vtysh r3 'show isis database' | grep -E '^r6\.00-00'
+# cmd ./lab.sh up && ./lab.sh wait-converged && faults/r9-boss.sh && sleep 35; for x in r4-circuit r6-metric-style r8-overload; do faults/$x.fix.sh; done && ./lab.sh wait-converged 90; echo "wait-converged rc=$?"; echo '--- r2 ---'; ./lab.sh vtysh r2 'show isis neighbor'; echo '--- r1 ---'; ./lab.sh vtysh r1 'show ip route 203.0.113.7/32'; echo '--- r3 ---'; ./lab.sh vtysh r3 'show ip route 203.0.113.4/32'; ./lab.sh vtysh r3 'show isis database' | grep -E '^r6\.00-00'; echo '--- r1: traceroute to 192.0.2.10 ---'; ./lab.sh sh r1 traceroute -n -w 1 -q 1 -m 5 192.0.2.10
 wait-converged rc=0
 --- r2 ---
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
  r1                  r2-e1       1  Up            28       0200.0000.0101
- r3                  r2-e1       1  Up            30       0200.0000.0301
- r7                  r2-e0       1  Up            29       2020.2020.2020
+ r3                  r2-e1       1  Up            28       0200.0000.0301
+ r7                  r2-e0       1  Up            28       2020.2020.2020
 --- r1 ---
 Routing entry for 203.0.113.7/32
   Known via "isis", distance 115, metric 30, best
-  Last update 00:00:11 ago
+  Last update 00:00:07 ago
   Flags: Selected 
   Status: Installed 
   * 192.0.2.1, via r1-e0, label implicit-null, weight 1
@@ -34,9 +34,14 @@ Routing entry for 203.0.113.7/32
 --- r3 ---
 Routing entry for 203.0.113.4/32
   Known via "isis", distance 115, metric 30, best
-  Last update 00:00:11 ago
+  Last update 00:00:07 ago
   Flags: Selected 
   Status: Installed 
   * 192.0.2.5, via r3-e0, label 16004, weight 1
 
-r6.00-00                  443   0x00000005  0x7743    1157    0/0/0
+r6.00-00                  443   0x00000006  0x7544    1168    0/0/0
+--- r1: traceroute to 192.0.2.10 ---
+traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
+ 1  198.51.100.3  0.009 ms
+ 2  192.0.2.5  0.014 ms
+ 3  192.0.2.10  0.009 ms

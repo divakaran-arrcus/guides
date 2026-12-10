@@ -17,7 +17,7 @@
     Type: p2p, Level: L1
       Metric: 10, Active neighbors: 0
 --- r7 ---
-  Interface: r7-e1, State: Up, Active, Circuit Id: 0x15
+  Interface: r7-e1, State: Up, Active, Circuit Id: 0x1f
     Type: lan, Level: L1L2, SNPA: 0200.0000.0701
       Metric: 10, Active neighbors: 0
       Metric: 10, Active neighbors: 0
