@@ -1620,22 +1620,564 @@ IS-IS paths to level-1 routers that speak IP
 <!--PART:part1b-->
 <section id="b6-levels" class="section">
   <h1>6. Levels &amp; the ATT bit</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">Levels keep each area's detail inside the area. A Level-1 router knows its own area in full and reaches everything else through a default route that the ATT bit gives it. What crosses between levels, and in which direction, decides which prefixes a router can see at all.</p>
+
+  <div class="card">
+    <h2>Two databases, two SPFs</h2>
+    <p>Chapters 1–5 stayed inside area <code>49.0001</code> at Level 1. With all seven routers booted, the picture has two layers:</p>
+    <ul>
+      <li><strong>Level 1</strong> is per area. r1, r2, r3 and r7 share one Level-1 database for <code>49.0001</code>; r4 and r5 share another for <code>49.0002</code>. The two never see each other's Level-1 LSPs.</li>
+      <li><strong>Level 2</strong> is the backbone: r3, r7, r4 and r6, joined by the Level-2 links r3–r6, r6–r4 and r7–r4. They share one Level-2 database, whatever their area addresses.</li>
+      <li>An <strong>L1/L2 router</strong> (r3, r7, r4) keeps both databases and runs a separate SPF on each. It is the only kind of router that can move a prefix from one level to the other.</li>
+    </ul>
+    <p>The Level-2 backbone must be contiguous: every L2-capable router must be reachable from every other over Level-2 adjacencies. Level 2 cannot pass through a Level-1-only area. OSPF does this instead with an area 0 that every area must touch.</p>
+  </div>
+
+  <div class="card">
+    <h2>The ATT bit and the Level-1 default route</h2>
+    <p>An L1/L2 router that can reach at least one <em>other</em> area through its Level-2 database is <strong>attached</strong>. It says so by setting the ATT bit in the header of its Level-1 LSP (ISO/IEC 10589). A Level-1 router that sees ATT set installs a default route toward the <strong>nearest</strong> L1/L2 router with ATT set, by SPF distance (ISO/IEC 10589, RFC 1195). That one default is how a Level-1 router leaves its area.</p>
+    <p>All seven routers booted. r1's database, then r3's:</p>
+    <pre class="term" data-hl="r[37]\.00-00 [^\n]*1/0/0|r3\.(?!00)[0-9a-f]{2}-00 [^\n]*1/0/0|IS-IS Level-2 link-state database:"><code><!--CAP:b6.db-att-->Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    524   0x00000008  0xb987    1154    0/0/0
+r2.00-00                  536   0x00000007  0xa854    1135    0/0/0
+r3.00-00                  425   0x00000005  0x26e8    1178    1/0/0
+r3.84-00                   62   0x00000001  0x4ee0    1169    1/0/0
+r7.00-00                  466   0x00000003  0x5a11    1154    1/0/0
+    5 LSPs
+
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00                  524   0x00000008  0xb987    1154    0/0/0
+r2.00-00                  536   0x00000007  0xa854    1135    0/0/0
+r3.00-00             *    425   0x00000005  0x26e8    1178    1/0/0
+r3.84-00             *     62   0x00000001  0x4ee0    1169    1/0/0
+r7.00-00                  466   0x00000003  0x5a11    1154    1/0/0
+    5 LSPs
+
+IS-IS Level-2 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r3.00-00             *    345   0x00000007  0x1eec    1182    0/0/0
+r4.00-00                  466   0x00000005  0x0772    1182    0/0/0
+r6.00-00                  455   0x00000003  0x9a65    1187    0/0/0
+r7.00-00                  369   0x00000004  0x799f    1147    0/0/0
+    4 LSPs
+
+<!--/CAP:b6.db-att--></code></pre>
+    <ul>
+      <li>In the Level-1 database, <code>r3.00-00</code> and <code>r7.00-00</code> now read <code>1/0/0</code>: both are attached. r3 reaches areas <code>49.0003</code> (r6) and <code>49.0002</code> (r4) at Level 2; r7 reaches <code>49.0002</code> through r4. Compare chapter 4, where the same two routers had no Level-2 neighbor and showed <code>0/0/0</code>.</li>
+      <li>FRR also sets the bit on the <code>lan1</code> pseudonode LSP that r3 originates as DIS. A pseudonode is not a router, so it is not an exit; the bit that matters is on the router LSPs.</li>
+      <li>r1 and r2 are Level-1 only: they have one database. r3 has a second one, Level 2, with r3, r4, r6 and r7. r5 is absent: it is Level-1 only, in area <code>49.0002</code>.</li>
+      <li>Every Level-2 LSP reads <code>0/0/0</code>. ATT is meaningful only in Level-1 LSPs; Level 2 has no default route to hand out.</li>
+    </ul>
+    <p>The default route on r1, first in the routing table and then in IS-IS's own view:</p>
+    <pre class="term" data-hl="Known via &quot;isis&quot;, distance 115, metric 10, best|\* 198\.51\.100\.3, via r1-e1|0\.0\.0\.0/0 +10 +r1-e1 +198\.51\.100\.3"><code><!--CAP:b6.route-default-->Routing entry for 0.0.0.0/0
+  Known via &quot;isis&quot;, distance 115, metric 10, best
+  Last update 00:00:07 ago
+  Flags: Selected 
+  Status: Installed 
+  * 198.51.100.3, via r1-e1, weight 1
+
+IS-IS L1 IPv4 routing table:
+
+ Prefix           Metric  Interface  Nexthop       Label(s)       
+ -----------------------------------------------------------------
+ 0.0.0.0/0        10      r1-e1      198.51.100.3  -              
+ 192.0.2.0/31     40      r1-e0      192.0.2.1     -              
+                          r1-e1      198.51.100.2  -              
+ 192.0.2.2/31     20      r1-e1      198.51.100.2  -              
+ 192.0.2.4/31     20      r1-e1      198.51.100.3  -              
+ 192.0.2.8/31     30      r1-e0      192.0.2.1     -              
+                          r1-e1      198.51.100.2  -              
+ 198.51.100.0/24  20      r1-e1      198.51.100.3  -              
+                          r1-e1      198.51.100.2  -              
+ 203.0.113.1/32   0       -          -             -              
+ 203.0.113.2/32   20      r1-e1      198.51.100.2  implicit-null  
+ 203.0.113.3/32   20      r1-e1      198.51.100.3  implicit-null  
+ 203.0.113.7/32   30      r1-e0      192.0.2.1     implicit-null  
+                          r1-e1      198.51.100.2  implicit-null  
+
+<!--/CAP:b6.route-default--></code></pre>
+    <ul>
+      <li><code>0.0.0.0/0</code> at metric 10 via <code>198.51.100.3</code>, r3's LAN address. r3 is 10 away from r1 across <code>lan1</code>; r7 is 20 away (chapter 5). The nearest attached router wins, so r7's ATT bit adds nothing to r1's table.</li>
+      <li>Every other entry is inside area <code>49.0001</code>. <code>192.0.2.4/31</code> (r3–r6) and <code>192.0.2.8/31</code> (r7–r4) are Level-2 links, but r3 and r7 put their own interface subnets in their Level-1 LSPs too, so r1 sees them as ordinary area prefixes.</li>
+      <li>Nothing from areas <code>49.0002</code> or <code>49.0003</code> is listed: no <code>203.0.113.4</code>, <code>.5</code> or <code>.6</code>. For r1, the whole rest of the network is the default route.</li>
+    </ul>
+    <div class="info orange">
+      <strong>Suboptimal exit.</strong> The default goes to the nearest attached router, not to the one nearest the destination. If r7 were the shorter way to some prefix in another area, r1 would still send that traffic to r3, because r1 cannot see the prefix and so cannot compare. The fix is to leak specific Level-2 prefixes into Level 1 (below). When the ATT bit is ignored or never set, there is no default at all: <a onclick="go('r7-att')">R7</a> walks that case.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Between levels: what the standard defines</h2>
+    <figure class="diagram"><!--DIAGRAM:levels-->
+<svg id="d-levels-n0" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-64 -10 1272 553" role="img" style="max-width:100%;height:auto"><title>Prefixes between levels as the standard defines them: L1 into L2 by default, the ATT default route, and the optional L2 into L1 leak marked with the up/down bit</title><desc>Prefixes between levels as the standard defines them: L1 into L2 by default, the ATT default route, and the optional L2 into L1 leak marked with the up/down bit</desc><g><rect x="1008" y="467" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r5" rx="3" ry="3" class="actor actor-bottom"/><text x="1083" y="499.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="1083" dy="0">r5 (L1)</tspan></text></g><g><rect x="696" y="467" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r4" rx="3" ry="3" class="actor actor-bottom"/><text x="771" y="499.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="771" dy="0">r4 (L1/L2)</tspan></text></g><g><rect x="472" y="467" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r6" rx="3" ry="3" class="actor actor-bottom"/><text x="547" y="499.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="547" dy="0">r6 (L2)</tspan></text></g><g><rect x="224" y="467" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r3" rx="3" ry="3" class="actor actor-bottom"/><text x="299" y="499.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="299" dy="0">r3 (L1/L2)</tspan></text></g><g><rect x="0" y="467" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r1" rx="3" ry="3" class="actor actor-bottom"/><text x="75" y="499.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="75" dy="0">r1 (L1)</tspan></text></g><g><line id="d-levels-n1" x1="1083" y1="65" x2="1083" y2="467" class="actor-line 200" stroke-width="0.5px" stroke="var(--text-muted)" name="r5" data-et="life-line" data-id="d-levels-n2"/><g id="d-levels-n3" data-et="participant" data-type="participant" data-id="d-levels-n2"><rect x="1008" y="0" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r5" rx="3" ry="3" class="actor actor-top"/><text x="1083" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="1083" dy="0">r5 (L1)</tspan></text></g></g><g><line id="d-levels-n4" x1="771" y1="65" x2="771" y2="467" class="actor-line 200" stroke-width="0.5px" stroke="var(--text-muted)" name="r4" data-et="life-line" data-id="d-levels-n5"/><g id="d-levels-n6" data-et="participant" data-type="participant" data-id="d-levels-n5"><rect x="696" y="0" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r4" rx="3" ry="3" class="actor actor-top"/><text x="771" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="771" dy="0">r4 (L1/L2)</tspan></text></g></g><g><line id="d-levels-n7" x1="547" y1="65" x2="547" y2="467" class="actor-line 200" stroke-width="0.5px" stroke="var(--text-muted)" name="r6" data-et="life-line" data-id="d-levels-n8"/><g id="d-levels-n9" data-et="participant" data-type="participant" data-id="d-levels-n8"><rect x="472" y="0" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r6" rx="3" ry="3" class="actor actor-top"/><text x="547" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="547" dy="0">r6 (L2)</tspan></text></g></g><g><line id="d-levels-n10" x1="299" y1="65" x2="299" y2="467" class="actor-line 200" stroke-width="0.5px" stroke="var(--text-muted)" name="r3" data-et="life-line" data-id="d-levels-n11"/><g id="d-levels-n12" data-et="participant" data-type="participant" data-id="d-levels-n11"><rect x="224" y="0" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r3" rx="3" ry="3" class="actor actor-top"/><text x="299" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="299" dy="0">r3 (L1/L2)</tspan></text></g></g><g><line id="d-levels-n13" x1="75" y1="65" x2="75" y2="467" class="actor-line 200" stroke-width="0.5px" stroke="var(--text-muted)" name="r1" data-et="life-line" data-id="d-levels-n14"/><g id="d-levels-n15" data-et="participant" data-type="participant" data-id="d-levels-n14"><rect x="0" y="0" fill="var(--border)" stroke="var(--text-muted)" width="150" height="65" name="r1" rx="3" ry="3" class="actor actor-top"/><text x="75" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 16px; font-weight: 400;"><tspan x="75" dy="0">r1 (L1)</tspan></text></g></g><style>#d-levels-n0{font-family:inherit;font-size:16px;fill:currentColor;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#d-levels-n0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#d-levels-n0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#d-levels-n0 .error-icon{fill:var(--surface3);}#d-levels-n0 .error-text{fill:currentColor;stroke:currentColor;}#d-levels-n0 .edge-thickness-normal{stroke-width:1px;}#d-levels-n0 .edge-thickness-thick{stroke-width:3.5px;}#d-levels-n0 .edge-pattern-solid{stroke-dasharray:0;}#d-levels-n0 .edge-thickness-invisible{stroke-width:0;fill:none;}#d-levels-n0 .edge-pattern-dashed{stroke-dasharray:3;}#d-levels-n0 .edge-pattern-dotted{stroke-dasharray:2;}#d-levels-n0 .marker{fill:var(--text-dim);stroke:var(--text-dim);}#d-levels-n0 .marker.cross{stroke:var(--text-dim);}#d-levels-n0 svg{font-family:inherit;font-size:16px;}#d-levels-n0 p{margin:0;}#d-levels-n0 .actor{stroke:var(--border);fill:var(--surface2);stroke-width:1;}#d-levels-n0 rect.actor.outer-path[data-look="neo"]{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-levels-n0 rect.note[data-look="neo"]{stroke:var(--border);fill:var(--blue);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-levels-n0 text.actor&gt;tspan{fill:currentColor;stroke:none;}#d-levels-n0 .actor-line{stroke:var(--border);}#d-levels-n0 .innerArc{stroke-width:1.5;stroke-dasharray:none;}#d-levels-n0 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:var(--text-dim);}#d-levels-n0 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:var(--text-dim);}#d-levels-n0 [id$="-arrowhead"] path{fill:var(--text-dim);stroke:var(--text-dim);}#d-levels-n0 .sequenceNumber{fill:var(--text-dim);}#d-levels-n0 [id$="-sequencenumber"]{fill:var(--text-dim);}#d-levels-n0 [id$="-crosshead"] path{fill:var(--text-dim);stroke:var(--text-dim);}#d-levels-n0 .messageText{fill:currentColor;stroke:none;}#d-levels-n0 .labelBox{stroke:var(--border);fill:var(--surface2);filter:none;}#d-levels-n0 .labelText,#d-levels-n0 .labelText&gt;tspan{fill:currentColor;stroke:none;}#d-levels-n0 .loopText,#d-levels-n0 .loopText&gt;tspan{fill:currentColor;stroke:none;}#d-levels-n0 .sectionTitle,#d-levels-n0 .sectionTitle&gt;tspan{fill:currentColor;stroke:none;}#d-levels-n0 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:var(--border);fill:var(--border);}#d-levels-n0 .note{stroke:var(--border);fill:var(--blue);}#d-levels-n0 .noteText,#d-levels-n0 .noteText&gt;tspan{fill:currentColor;stroke:none;font-weight:normal;}#d-levels-n0 .activation0{fill:var(--blue);stroke:hsl(39.4871794872, 95.1219512195%, 38.2352941176%);}#d-levels-n0 .activation1{fill:var(--blue);stroke:hsl(39.4871794872, 95.1219512195%, 38.2352941176%);}#d-levels-n0 .activation2{fill:var(--blue);stroke:hsl(39.4871794872, 95.1219512195%, 38.2352941176%);}#d-levels-n0 .actorPopupMenu{position:absolute;}#d-levels-n0 .actorPopupMenuPanel{position:absolute;fill:var(--surface2);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#d-levels-n0 .actor-man circle,#d-levels-n0 line{fill:var(--surface2);stroke-width:2px;}#d-levels-n0 g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:var(--border);}#d-levels-n0 .node .neo-node{stroke:var(--border);}#d-levels-n0 [data-look="neo"].node rect,#d-levels-n0 [data-look="neo"].cluster rect,#d-levels-n0 [data-look="neo"].node polygon{stroke:url(#d-levels-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-levels-n0 [data-look="neo"].node path{stroke:url(#d-levels-gradient);stroke-width:1px;}#d-levels-n0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-levels-n0 [data-look="neo"].node .neo-line path{stroke:var(--border);filter:none;}#d-levels-n0 [data-look="neo"].node circle{stroke:url(#d-levels-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-levels-n0 [data-look="neo"].node circle .state-start{fill:currentColor;}#d-levels-n0 [data-look="neo"].icon-shape .icon{fill:url(#d-levels-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-levels-n0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#d-levels-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-levels-n0 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g/><defs><symbol id="d-levels-n16" width="24" height="24"><path transform="scale(.5)" d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"/></symbol></defs><defs><symbol id="d-levels-n17" fill-rule="evenodd" clip-rule="evenodd"><path transform="scale(.5)" d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"/></symbol></defs><defs><symbol id="d-levels-n18" width="24" height="24"><path transform="scale(.5)" d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"/></symbol></defs><defs><marker id="d-levels-n19" refX="7.9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M -1 0 L 10 5 L 0 10 z"/></marker></defs><defs><marker id="d-levels-n20" markerWidth="15" markerHeight="8" orient="auto" refX="4" refY="4.5"><path fill="none" stroke="currentColor" stroke-width="1pt" d="M 1,2 L 6,7 M 6,2 L 1,7" style="stroke-dasharray: 0, 0;"/></marker></defs><defs><marker id="d-levels-n21" refX="15.5" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 18,7 L9,13 L14,7 L9,1 Z"/></marker></defs><defs><marker id="d-levels-n22" refX="15" refY="15" markerWidth="60" markerHeight="40" orient="auto"><circle cx="15" cy="15" r="6"/></marker></defs><defs><marker id="d-levels-n23" refX="7.9" refY="7.25" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 8 L 0 8 z"/></marker></defs><defs><marker id="d-levels-n24" refX="7.9" refY="0.75" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 0 L 0 8 z"/></marker></defs><defs><marker id="d-levels-n25" refX="7.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 7 7" stroke="black" stroke-width="1.5" fill="none"/></marker></defs><defs><marker id="d-levels-n26" refX="7.5" refY="0" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 7 L 7 0" stroke="black" stroke-width="1.5" fill="none"/></marker></defs><text x="186" y="80" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">L1 LSP: 203.0.113.1/32</text><line x1="76" y1="111" x2="295" y2="111" class="messageLine0" data-et="message" data-id="d-levels-n27" data-from="r1" data-to="r3" stroke-width="2" stroke="none" marker-end="url(#d-levels-n19)" style="fill: none;"/><text x="422" y="126" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">L2 LSP: 203.0.113.1/32, up</text><line x1="300" y1="157" x2="543" y2="157" class="messageLine0" data-et="message" data-id="d-levels-n28" data-from="r3" data-to="r6" stroke-width="2" stroke="none" marker-end="url(#d-levels-n19)" style="fill: none;"/><text x="658" y="172" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">flooded through Level 2</text><line x1="548" y1="203" x2="767" y2="203" class="messageLine0" data-et="message" data-id="d-levels-n29" data-from="r6" data-to="r4" stroke-width="2" stroke="none" marker-end="url(#d-levels-n19)" style="fill: none;"/><text x="189" y="218" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">L1 LSP, ATT = 1</text><line x1="298" y1="249" x2="79" y2="249" class="messageLine0" data-et="message" data-id="d-levels-n30" data-from="r3" data-to="r1" stroke-width="2" stroke="none" marker-end="url(#d-levels-n19)" style="fill: none;"/><text x="76" y="264" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">default route to nearest ATT</text><path d="M 76,295 C 136,285 136,325 76,315" class="messageLine0" data-et="message" data-id="d-levels-n31" data-from="r1" data-to="r1" stroke-width="2" stroke="none" marker-end="url(#d-levels-n19)" style="fill: none;"/><text x="926" y="340" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">leak (optional): 203.0.113.1/32, down</text><line x1="772" y1="371" x2="1079" y2="371" class="messageLine0" data-et="message" data-id="d-levels-n32" data-from="r4" data-to="r5" stroke-width="2" stroke="none" marker-end="url(#d-levels-n19)" style="fill: none;"/><text x="772" y="386" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">down prefixes never go back into L2</text><path d="M 772,417 C 832,407 832,447 772,437" class="messageLine0" data-et="message" data-id="d-levels-n33" data-from="r4" data-to="r4" stroke-width="2" stroke="none" marker-end="url(#d-levels-n19)" style="fill: none;"/></svg>
+<!--/DIAGRAM:levels--><figcaption class="ann">r1, r3 in area <code>49.0001</code>; r6 in the Level-2 core; r4, r5 in area <code>49.0002</code>. "up" and "down" are the up/down bit at 0 and 1. Drawn from ISO/IEC 10589, RFC 1195, RFC 5302 and RFC 5305 (not captured). This lab's FRR does neither the Level-1 into Level-2 advertisement nor the Level-2 into Level-1 leak; the captures below show the result.</figcaption></figure>
+    <p><strong>Level 1 into Level 2, by default.</strong> The standard has an L1/L2 router advertise the IP prefixes it learns at Level 1 into its Level-2 LSP (RFC 1195). That is how the backbone, and through it every other area, learns what is inside an area. In this example r3 would carry r1's <code>203.0.113.1/32</code> into Level 2, and r6 and r4 would learn it.</p>
+    <p><strong>Level 2 into Level 1, only if configured.</strong> Level-1 routers get only the default route unless an L1/L2 router is configured to <strong>leak</strong> selected Level-2 prefixes into its Level-1 LSP. Leaking cures the suboptimal exit, because a Level-1 router can now compare real distances to each exit. It also opens a loop: a leaked prefix sits in Level 1, and another L1/L2 router in the same area could advertise it back into Level 2 as if it were an area prefix.</p>
+    <p><strong>The up/down bit</strong> closes the loop. A router that leaks a prefix down into Level 1 sets the bit to 1 ("down"). An L1/L2 router never advertises a prefix with the bit set into Level 2. Where the bit lives:</p>
+    <table class="tbl">
+      <tr><th>TLV</th><th>Where the up/down bit is</th><th>Standard</th></tr>
+      <tr><td>128 / 130 (narrow IPv4 reachability)</td><td>The top bit of the default-metric byte, unused before</td><td>RFC 5302</td></tr>
+      <tr><td>135 (Extended IP Reachability)</td><td>Bit 7 of the control byte; bit 6 says sub-TLVs follow, bits 5–0 hold the prefix length</td><td>RFC 5305</td></tr>
+      <tr><td>236 / 237 (IPv6 Reachability, MT IPv6)</td><td>The U flag, next to X (external) and S (sub-TLVs)</td><td>RFC 5308, RFC 5120</td></tr>
+    </table>
+    <div class="pkt wrap">
+      <div class="pkt-c bg-seg" style="--w:4"><div class="l">Metric</div><div class="v">0 – 0xFE000000</div><div class="b">4 B</div></div>
+      <div class="pkt-c bg-srh" style="--w:1"><div class="l">U/D</div><div class="v">1 = down</div><div class="b">1 bit</div></div>
+      <div class="pkt-c bg-srh" style="--w:1"><div class="l">S</div><div class="v">sub-TLVs</div><div class="b">1 bit</div></div>
+      <div class="pkt-c bg-srh" style="--w:2"><div class="l">Prefix length</div><div class="v">0–32</div><div class="b">6 bits</div></div>
+      <div class="pkt-c bg-vpn" style="--w:4"><div class="l">Prefix</div><div class="v">only the significant bytes</div><div class="b">0–4 B</div></div>
+      <div class="pkt-c bg-pay" style="--w:4"><div class="l">Sub-TLVs</div><div class="v">if S = 1: Prefix-SID…</div><div class="b">optional</div></div>
+    </div>
+    <div class="ann">One prefix entry in TLV 135 (RFC 5305). A TLV holds as many entries as fit. The Prefix-SID sub-TLV of <a onclick="go('b8-sr-mpls')">chapter 8</a> rides in the sub-TLV part.</div>
+    <p><strong>Summarisation, L1 into L2.</strong> Instead of carrying every area prefix into Level 2 one by one, an L1/L2 router can be configured to advertise one summary that covers them, for example <code>203.0.113.0/29</code> for the area's loopbacks. Level 2 then sees one prefix per area, and flaps inside the area stop reaching the backbone. The cost is precision: the summary hides which component is down, so traffic for a failed component is still drawn into the area.</p>
+  </div>
+
+  <div class="card">
+    <h2>What this lab shows instead</h2>
+    <p>FRR 10.7.1 as configured here advertises neither direction: Level-1 prefixes are not carried into Level 2, and nothing is leaked from Level 2 into Level 1. The consequence is visible from both sides. From r1, above: only the default route leads out of the area. From r3, its Level-2 table:</p>
+    <pre class="term" data-hl="198\.51\.100\.0/24 +0|203\.0\.113\.3/32 +0|192\.0\.2\.[02]/31 +\d+|203\.0\.113\.[467]/32 +\d+"><code><!--CAP:b6.route-r3-l2-->IS-IS L2 IPv4 routing table:
+
+ Prefix           Metric  Interface  Nexthop    Label(s)       
+ --------------------------------------------------------------
+ 192.0.2.0/31     50      r3-e0      192.0.2.5  -              
+ 192.0.2.2/31     40      r3-e0      192.0.2.5  -              
+ 192.0.2.4/31     20      r3-e0      192.0.2.5  -              
+ 192.0.2.6/31     20      r3-e0      192.0.2.5  -              
+ 192.0.2.8/31     30      r3-e0      192.0.2.5  -              
+ 192.0.2.10/31    30      r3-e0      192.0.2.5  -              
+ 198.51.100.0/24  0       -          -          -              
+ 203.0.113.3/32   0       -          -          -              
+ 203.0.113.4/32   30      r3-e0      192.0.2.5  16004          
+ 203.0.113.6/32   20      r3-e0      192.0.2.5  implicit-null  
+ 203.0.113.7/32   40      r3-e0      192.0.2.5  16007          
+
+<!--/CAP:b6.route-r3-l2--></code></pre>
+    <ul>
+      <li>From area <code>49.0001</code>, Level 2 carries only what the two L1/L2 routers own: r3's loopback and the <code>lan1</code> subnet at metric 0, and r7's loopback and its link subnets <code>192.0.2.0/31</code> and <code>192.0.2.2/31</code>, learned from r7's Level-2 LSP. Like the Level-1 case above, an L1/L2 router puts its own interface prefixes in both LSPs.</li>
+      <li>r1's and r2's loopbacks, <code>203.0.113.1/32</code> and <code>203.0.113.2/32</code>, are missing. Only r1 and r2 advertise them, at Level 1, and nothing carries them up.</li>
+      <li>The same holds for area <code>49.0002</code>: r4's loopback is present, r5's <code>203.0.113.5/32</code> is not.</li>
+      <li>So r1's default route gets traffic to r3, but no Level-2 router has a route back to r1, and nobody outside area <code>49.0002</code> has a route to r5. In this lab, Level-1-only routers have no inter-area reachability. Part II's rungs stay within what the lab really does.</li>
+      <li>The labels <code>16004</code> and <code>16007</code> are Segment Routing, <a onclick="go('b8-sr-mpls')">chapter 8</a>.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Show field → source</h2>
+    <table class="tbl">
+      <tr><th>Show field</th><th>Source</th></tr>
+      <tr><td><code>IS-IS Level-1</code> / <code>Level-2 link-state database</code></td><td>One database per level: L1 LSPs (PDU type 18), L2 LSPs (type 20)</td></tr>
+      <tr><td><code>ATT/P/OL</code> = <code>1/…</code></td><td>The ATT bits in the LSP header flags byte, set by an attached L1/L2 router in its Level-1 LSP</td></tr>
+      <tr><td><code>0.0.0.0/0</code> in <code>show isis route</code></td><td>Not advertised by anyone: computed by r1 from the nearest Level-1 LSP with ATT set</td></tr>
+      <tr><td><code>Known via "isis", distance 115</code></td><td>FRR's administrative distance for IS-IS routes; not a PDU field</td></tr>
+      <tr><td>Prefixes in <code>show isis route level-2</code></td><td>TLV 135 / 236 entries in Level-2 LSPs; the up/down bit says whether one was leaked down</td></tr>
+    </table>
+  </div>
 </section>
 
 <section id="b7-dual-stack" class="section">
   <h1>7. Dual stack</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">IPv6 needs no second protocol: IS-IS carries IPv6 prefixes in its own TLVs. The choice that matters is whether IPv6 shares IPv4's graph or gets its own.</p>
+
+  <div class="card">
+    <h2>Single topology: IPv6 on the IPv4 graph</h2>
+    <p>RFC 5308 adds two TLVs and nothing else:</p>
+    <ul>
+      <li><strong>IPv6 Interface Address (232)</strong>, in hellos and LSPs. In a hello it carries the link-local address, which becomes the neighbor's IPv6 next hop (chapter 2's decode).</li>
+      <li><strong>IPv6 Reachability (236)</strong>, in LSPs: prefix, metric and the U/X/S flags, the IPv6 twin of TLV 135.</li>
+    </ul>
+    <p>The edges are still TLV 22 entries, the ones IPv4 uses. So in the default <strong>single-topology</strong> mode there is one SPF over one graph, and IPv6 prefixes hang off the same vertices as IPv4 prefixes. The lab runs this mode. r1, r2, r3 and r7 booted:</p>
+    <pre class="term" data-hl="2001:db8::7/128 +30[^\n]*\n[^\n]*|fe80::[0-9a-f:]+|fcbb:bb00:\d::/48"><code><!--CAP:b7.route6-->IS-IS L1 IPv6 routing table:
+
+ Prefix               Metric  Interface  Nexthop            Label(s)  
+ ---------------------------------------------------------------------
+ 2001:db8::1/128      0       -          -                  -         
+ 2001:db8::2/128      20      r1-e1      fe80::ff:fe00:201  -         
+ 2001:db8::3/128      20      r1-e1      fe80::ff:fe00:301  -         
+ 2001:db8::7/128      30      r1-e0      fe80::ff:fe00:700  -         
+                              r1-e1      fe80::ff:fe00:201  -         
+ 2001:db8:0:1::/64    0       -          -                  -         
+ 2001:db8:0:2::/64    20      r1-e1      fe80::ff:fe00:201  -         
+ 2001:db8:0:100::/64  0       -          -                  -         
+ fcbb:bb00:1::/48     0       -          -                  -         
+ fcbb:bb00:2::/48     10      r1-e1      fe80::ff:fe00:201  -         
+ fcbb:bb00:3::/48     10      r1-e1      fe80::ff:fe00:301  -         
+ fcbb:bb00:7::/48     20      r1-e0      fe80::ff:fe00:700  -         
+                              r1-e1      fe80::ff:fe00:201  -         
+
+<!--/CAP:b7.route6--></code></pre>
+    <ul>
+      <li>The distances match the IPv4 table of chapter 5: <code>2001:db8::7/128</code> at 30 with the same two next hops, r7 directly and r2. One SPF served both.</li>
+      <li>Every next hop is a link-local <code>fe80::</code> address, learned from the neighbor's TLV 232 in its hellos.</li>
+      <li>The <code>fcbb:bb00:N::/48</code> entries are the routers' SRv6 locators, carried as ordinary TLV 236 prefixes too (<a onclick="go('b9-srv6')">chapter 9</a>).</li>
+    </ul>
+    <p>The catch is in the name. Single topology assumes every router and link on a path routes both families. Put a router that does not route IPv6 in the middle: its LSP still lists TLV 22 edges, SPF still sends IPv6 paths through it, and it drops the packets. Nothing in the IS-IS show output on the other routers looks wrong.</p>
+    <p>IPv6 transit forwarding is off in this lab: it needs a sysctl, and <code>/proc/sys</code> is read-only in the container. Data-plane checks in this guide are therefore IPv4 only; the IPv6 captures are control plane.</p>
+  </div>
+
+  <div class="card">
+    <h2>Multi-topology: a graph per family</h2>
+    <p><strong>Multi-topology</strong> (MT, RFC 5120) gives each topology its own edges, prefixes and SPF. Each topology has an MT ID: 0 is the standard IPv4 unicast topology, 2 is IPv6 unicast. Three TLVs carry it:</p>
+    <table class="tbl">
+      <tr><th>TLV</th><th>Name</th><th>Replaces, for MT ≠ 0</th></tr>
+      <tr><td>229</td><td>Multi-Topology: the MT IDs this router runs, in hellos and LSPs</td><td>—</td></tr>
+      <tr><td>222</td><td>MT IS Reachability: TLV 22 plus an MT ID</td><td>22</td></tr>
+      <tr><td>237</td><td>MT IPv6 Reachability: TLV 236 plus an MT ID</td><td>236</td></tr>
+    </table>
+    <p>MT 0 keeps the classic TLVs (22, 135). An adjacency joins topology 2 only if both ends list MT 2 in their hellos' TLV 229; a hello without TLV 229 means MT 0 alone. A router with no IPv6 then has no MT-2 adjacencies and drops out of the IPv6 graph, while IPv4 keeps using it.</p>
+    <p>The capture: r1, r2, r3 and r7 booted, then <code>topology ipv6-unicast</code> configured on all four. The MT lines of r7's LSP, then r1's IPv6 routes:</p>
+    <pre class="term" data-hl="MT Router Info: ipv[46]-unicast|MT Reachability: [0-9.]+ \(Metric: \d+\) ipv6-unicast|MT IPv6 Reachability|Extended Reachability: [0-9.]+ \(Metric: \d+\)"><code><!--CAP:b7.mt-db-->  Protocols Supported: IPv4, IPv6
+  MT Router Info: ipv4-unicast
+  MT Router Info: ipv6-unicast
+  Extended Reachability: 0000.0000.0001.00 (Metric: 20)
+  Extended Reachability: 0000.0000.0002.00 (Metric: 10)
+  MT Reachability: 0000.0000.0001.00 (Metric: 20) ipv6-unicast
+  MT Reachability: 0000.0000.0002.00 (Metric: 10) ipv6-unicast
+  Extended IP Reachability: 203.0.113.7/32 (Metric: 10)
+  Extended IP Reachability: 192.0.2.0/31 (Metric: 20)
+  Extended IP Reachability: 192.0.2.2/31 (Metric: 10)
+  MT IPv6 Reachability: fcbb:bb00:7::/48 (Metric: 0) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8::7/128 (Metric: 10) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8:0:1::/64 (Metric: 20) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8:0:2::/64 (Metric: 10) ipv6-unicast
+IS-IS L1 IPv6 routing table:
+
+ Prefix               Metric  Interface  Nexthop            Label(s)  
+ ---------------------------------------------------------------------
+ 2001:db8::1/128      0       -          -                  -         
+ 2001:db8::2/128      20      r1-e1      fe80::ff:fe00:201  -         
+ 2001:db8::3/128      20      r1-e1      fe80::ff:fe00:301  -         
+ 2001:db8::7/128      30      r1-e0      fe80::ff:fe00:700  -         
+                              r1-e1      fe80::ff:fe00:201  -         
+ 2001:db8:0:1::/64    0       -          -                  -         
+ 2001:db8:0:2::/64    20      r1-e1      fe80::ff:fe00:201  -         
+ 2001:db8:0:100::/64  0       -          -                  -         
+ fcbb:bb00:1::/48     0       -          -                  -         
+ fcbb:bb00:2::/48     10      r1-e1      fe80::ff:fe00:201  -         
+ fcbb:bb00:3::/48     10      r1-e1      fe80::ff:fe00:301  -         
+ fcbb:bb00:7::/48     20      r1-e0      fe80::ff:fe00:700  -         
+                              r1-e1      fe80::ff:fe00:201  -         
+
+<!--/CAP:b7.mt-db--></code></pre>
+    <ul>
+      <li><code>MT Router Info: ipv4-unicast</code> and <code>ipv6-unicast</code>: TLV 229 listing MT 0 and MT 2.</li>
+      <li>Each neighbor is now listed twice: <code>Extended Reachability</code> (TLV 22, MT 0, IPv4) and <code>MT Reachability … ipv6-unicast</code> (TLV 222, MT 2). The metrics may differ; here they are the same.</li>
+      <li>IPv6 prefixes moved from <code>IPv6 Reachability</code> (236) to <code>MT IPv6 Reachability</code> (237). IPv4 prefixes stay in TLV 135.</li>
+      <li>r1's IPv6 table is identical to the single-topology one above: same links, same metrics, so the separate SPF finds the same paths.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>The trap: MT on one router only</h2>
+    <p>Single topology and multi-topology are not two views of the same data. They use different TLVs, so the routers must agree. The capture: r1, r2, r3 and r7 booted, then <code>topology ipv6-unicast</code> configured on r1 alone. The MT lines of r1's own LSP, then r1's IPv6 routes:</p>
+    <pre class="term" data-hl="MT IPv6 Reachability: [0-9a-f:/]+ \(Metric: \d+\) ipv6-unicast|IS-IS L1 IPv6 routing table:"><code><!--CAP:b7.mt-mismatch-->  MT Router Info: ipv4-unicast
+  MT Router Info: ipv6-unicast
+  MT IPv6 Reachability: fcbb:bb00:1::/48 (Metric: 0) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8::1/128 (Metric: 10) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8:0:100::/64 (Metric: 10) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8:0:1::/64 (Metric: 20) ipv6-unicast
+IS-IS L1 IPv6 routing table:
+
+ Prefix               Metric  Interface  Nexthop  Label(s)  
+ -----------------------------------------------------------
+ 2001:db8::1/128      0       -          -        -         
+ 2001:db8:0:1::/64    0       -          -        -         
+ 2001:db8:0:100::/64  0       -          -        -         
+ fcbb:bb00:1::/48     0       -          -        -         
+
+<!--/CAP:b7.mt-mismatch--></code></pre>
+    <ul>
+      <li>r1 now advertises its IPv6 prefixes only in TLV 237, and no <code>MT Reachability</code> line appears: none of r1's neighbors lists MT 2 in its hellos, so r1 has no MT-2 adjacency to advertise.</li>
+      <li>r1's IPv6 graph is r1 alone. Its IPv6 table keeps its own four prefixes, all at 0 with no next hop, and loses every remote one.</li>
+      <li>The reverse direction breaks too (not captured): by the standard, r2, r3 and r7 run single topology and read IPv6 prefixes only from TLV 236, which r1 no longer sends.</li>
+      <li>IPv4 is untouched: it lives in MT 0 on both sides. A half-broken dual-stack network where IPv4 works and IPv6 does not is the signature of this trap.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Show field → source</h2>
+    <table class="tbl">
+      <tr><th>Show field</th><th>Source</th></tr>
+      <tr><td><code>IPv6 Reachability</code></td><td>TLV 236 (RFC 5308), single topology</td></tr>
+      <tr><td><code>MT Router Info</code></td><td>TLV 229 (RFC 5120): the MT IDs a router runs</td></tr>
+      <tr><td><code>MT Reachability … ipv6-unicast</code></td><td>TLV 222: an MT-2 edge</td></tr>
+      <tr><td><code>MT IPv6 Reachability</code></td><td>TLV 237: an IPv6 prefix in MT 2</td></tr>
+      <tr><td>IPv6 <code>Nexthop</code> <code>fe80::…</code></td><td>TLV 232 in the neighbor's hellos (its link-local address)</td></tr>
+    </table>
+  </div>
 </section>
 
 <section id="b8-sr-mpls" class="section">
   <h1>8. SR-MPLS</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">Segment Routing for MPLS adds no protocol of its own: IS-IS carries the labels. A router advertises the label range it uses, a label for its loopback and a label for each adjacency, all as sub-TLVs of TLVs you have already met.</p>
+
+  <div class="card">
+    <h2>What gets advertised</h2>
+    <ul>
+      <li><strong>Router Capability (TLV 242, RFC 7981)</strong> describes the router itself. For SR-MPLS it carries three sub-TLVs (RFC 8667): <strong>SR-Capabilities</strong> (2) with the <strong>SRGB</strong>, the global label block; <strong>SR-Algorithm</strong> (19), the algorithms the router computes; and <strong>SRLB</strong> (22), the block it uses for local labels.</li>
+      <li><strong>Prefix-SID</strong> (sub-TLV 3) rides on a prefix in TLV 135 or 236. It is usually an <em>index</em>. Every router turns it into a label by adding the index to the base of the SRGB of the router it sends to. The lab uses SRGB 16000–23999 everywhere and index N for rN, so r7's loopback is label 16007 on every router.</li>
+      <li><strong>Adj-SID</strong> (sub-TLV 31) rides on a point-to-point edge in TLV 22; <strong>LAN-Adj-SID</strong> (32) on the edge to a pseudonode, with the neighbor's system ID, because that edge points at the LAN, not at a router. Adjacency labels are local: only the advertising router acts on them.</li>
+    </ul>
+    <div class="pkt wrap">
+      <div class="pkt-c bg-vpn" style="--w:1"><div class="l">Type</div><div class="v">3</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-vpn" style="--w:1"><div class="l">Length</div><div class="v">5 or 6</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-mpls" style="--w:2"><div class="l">Flags</div><div class="v">R N P E V L</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-mpls" style="--w:1"><div class="l">Algorithm</div><div class="v">0 = SPF</div><div class="b">1 B</div></div>
+      <div class="pkt-c bg-seg" style="--w:4"><div class="l">SID / label</div><div class="v">4-byte index, or 3-byte label if V and L</div><div class="b">3 or 4 B</div></div>
+    </div>
+    <div class="ann">Prefix-SID sub-TLV (RFC 8667). N: node SID, the prefix names this router. P: no-PHP, set to make the penultimate hop keep the label. E: explicit null. V: the SID is a label value, not an index. L: it has local significance. R: re-advertised from another level or protocol.</div>
+  </div>
+
+  <div class="card">
+    <h2>Annotated capture: r1's LSP with SR</h2>
+    <p>r1, r2, r3 and r7 booted. r1's own LSP, trimmed to the SR-MPLS lines (<code>⋯</code> marks cut lines; the SRv6 ones are chapter 9's), then FRR's per-node summary:</p>
+    <pre class="term" data-hl="TE Router ID: 203\.0\.113\.1|Router Capability: 203\.0\.113\.1 , D:0, S:0|Segment Routing: I:1 V:1, Global Block Base: 16000 Range: 8000|SR Local Block Base: 15000 Range: 1000|0: SPF|Lan-Adjacency-SID: 150\d\d[^\n]*|Neighbor-ID: 0000\.0000\.000[23]|Adjacency-SID: 150\d\d[^\n]*|SR Prefix-SID Index: 1, Algorithm: 0, Flags: NODE PHP|16000 - 23999 +15000 - 15999"><code><!--CAP:b8.lsp-sr lines=1-13,15-23,28-34,37-40,53-61-->Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    536   0x00000007  0xccd1    1168    0/0/0
+  Protocols Supported: IPv4, IPv6
+  Area Address: 49.0001
+  Hostname: r1
+  TE Router ID: 203.0.113.1
+  Router Capability: 203.0.113.1 , D:0, S:0
+    Segment Routing: I:1 V:1, Global Block Base: 16000 Range: 8000
+    SR Local Block Base: 15000 Range: 1000
+    SR Algorithm:
+      0: SPF
+⋯
+  Extended Reachability: 0000.0000.0003.d8 (Metric: 10)
+    Local Interface IP Address(es): 198.51.100.1
+    Remote Interface IP Address(es): 198.51.100.3
+    Local Interface IPv6 Address(es): 2001:db8:0:100::1
+    Remote Interface IPv6 Address(es): 2001:db8:0:100::3
+    Lan-Adjacency-SID: 15001, Weight: 0, Flags: F:0 B:0, V:1, L:1, S:0, P:0
+    Neighbor-ID: 0000.0000.0002
+    Lan-Adjacency-SID: 15002, Weight: 0, Flags: F:0 B:0, V:1, L:1, S:0, P:0
+    Neighbor-ID: 0000.0000.0003
+⋯
+  Extended Reachability: 0000.0000.0007.00 (Metric: 20)
+    Local Interface IP Address(es): 192.0.2.0
+    Remote Interface IP Address(es): 192.0.2.1
+    Local Interface IPv6 Address(es): 2001:db8:0:1::1
+    Remote Interface IPv6 Address(es): 2001:db8:0:1::2
+    Adjacency-SID: 15004, Weight: 0, Flags: F:0 B:0, V:1, L:1, S:0, P:0
+    Adjacency-SID: 15005, Weight: 0, Flags: F:1 B:0, V:1, L:1, S:0, P:0
+⋯
+  IPv4 Interface Address: 203.0.113.1
+  Extended IP Reachability: 203.0.113.1/32 (Metric: 10)
+    Subtlvs:
+      SR Prefix-SID Index: 1, Algorithm: 0, Flags: NODE PHP
+⋯
+Area LAB:
+ IS-IS L1 SR-Nodes:
+
+ System ID       SRGB           SRLB           Algorithm  MSD  
+ --------------------------------------------------------------
+ 0000.0000.0001  16000 - 23999  15000 - 15999  SPF        0    
+ 0000.0000.0002  16000 - 23999  15000 - 15999  SPF        0    
+ 0000.0000.0003  16000 - 23999  15000 - 15999  SPF        0    
+ 0000.0000.0007  16000 - 23999  15000 - 15999  SPF        0    <!--/CAP:b8.lsp-sr--></code></pre>
+    <ul>
+      <li><code>Router Capability: 203.0.113.1 , D:0, S:0</code>: TLV 242 with r1's router ID. <strong>S</strong> = 1 would flood it beyond its level; <strong>D</strong> = 1 would mark it as leaked down from Level 2 (the up/down idea of chapter 6). The router ID matches <code>TE Router ID</code>, TLV 134 (RFC 5305).</li>
+      <li><code>Segment Routing: I:1 V:1</code>: SR-Capabilities. <strong>I</strong> and <strong>V</strong> say r1 handles MPLS-labelled IPv4 and IPv6. <code>Global Block Base: 16000 Range: 8000</code> is the SRGB, 16000–23999.</li>
+      <li><code>SR Local Block Base: 15000 Range: 1000</code>: the SRLB, 15000–15999. FRR allocates adjacency labels from it.</li>
+      <li><code>SR Algorithm: 0: SPF</code>: r1 computes only algorithm 0, plain shortest path. Flex-Algo numbers (128–255) would be listed here too.</li>
+      <li>The edge to the pseudonode carries one <code>Lan-Adjacency-SID</code> per LAN neighbor, each followed by its <code>Neighbor-ID</code>. The point-to-point edge to r7 carries two <code>Adjacency-SID</code>s: <code>F:0</code> for IPv4 and <code>F:1</code> for IPv6. <code>V:1 L:1</code> means each SID is a local label value. The numbers are allocated per boot; read them from the capture, not from memory.</li>
+      <li><code>SR Prefix-SID Index: 1 … Flags: NODE PHP</code> on <code>203.0.113.1/32</code>: index 1, so label 16001. <code>NODE</code> is the N flag. FRR prints <code>PHP</code> when the P (no-PHP) flag is clear: the router before r1 pops the label.</li>
+      <li>The SR-Nodes table lists every router in r1's Level-1 database that advertises SR, with its SRGB and SRLB. The blocks must line up for index-based labels to be simple. <code>MSD</code> (maximum SID depth, RFC 8491) reads 0 for every node here.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>The label table</h2>
+    <p>r1, r2, r3 and r7 booted; r1's MPLS table as FRR holds it:</p>
+    <pre class="term" data-hl="15\d{3} +SR \(IS-IS\)|1600[237] +SR \(IS-IS\)|implicit-null"><code><!--CAP:b8.mpls-table--> Inbound Label  Type        Nexthop            Outbound Label  
+ --------------------------------------------------------------
+ 15000          SR (IS-IS)  198.51.100.2       implicit-null   
+ 15001          SR (IS-IS)  198.51.100.3       implicit-null   
+ 15002          SR (IS-IS)  fe80::ff:fe00:301  implicit-null   
+ 15003          SR (IS-IS)  fe80::ff:fe00:201  implicit-null   
+ 15004          SR (IS-IS)  192.0.2.1          implicit-null   
+ 15005          SR (IS-IS)  fe80::ff:fe00:700  implicit-null   
+ 16002          SR (IS-IS)  198.51.100.2       implicit-null   
+ 16003          SR (IS-IS)  198.51.100.3       implicit-null   
+ 16007          SR (IS-IS)  198.51.100.2       implicit-null   
+ 16007          SR (IS-IS)  192.0.2.1          implicit-null   
+
+<!--/CAP:b8.mpls-table--></code></pre>
+    <ul>
+      <li>The <code>150xx</code> rows are r1's adjacency labels, from the SRLB, one per adjacency and address family: four for the two LAN neighbors (IPv4 next hops <code>198.51.100.x</code> and IPv6 link-locals) and two for r7. Each pops the label and sends the packet down that one adjacency. This capture comes from a different boot from the LSP above, so its label numbers differ. The LSP capture lists only the IPv4 (<code>F:0</code>) LAN-Adj-SIDs; this FRR build installs IPv6 ones for the LAN as well.</li>
+      <li><code>16002</code> and <code>16003</code>: the node SIDs of r2 and r3, both direct neighbors, so the outgoing label is <code>implicit-null</code>. r1 is their penultimate hop and pops.</li>
+      <li><code>16007</code>: r7's node SID, with two rows for the two ECMP next hops of chapter 5, r7 directly and r2.</li>
+      <li>There is no <code>16001</code> row. With PHP, r1's neighbors pop r1's label before the packet arrives, so r1 never receives it.</li>
+    </ul>
+    <div class="info orange">
+      <strong>Read the label per next hop.</strong> On the branch via r2, r2 is the penultimate hop toward r7, not r1, so by the standard r1 should send <code>16007</code> to r2 and let r2 pop it. FRR 10.7.1 shows <code>implicit-null</code> on both branches, in this table and in <code>show isis route</code> (chapter 5). Plain IP still arrives, but anything under the label would reach r2 exposed. Compare r3's Level-2 table in chapter 6, where the labels <code>16004</code> and <code>16007</code> are pushed toward non-final hops as expected.
+    </div>
+  </div>
+
+  <details class="deep">
+    <summary>Deep dive: why the kernel's label table is empty in this lab</summary>
+    <p><code>show mpls table</code> is FRR's own table (zebra's), built from what IS-IS computed. The Linux kernel holds a separate one, and in this lab it is empty. The kernel accepts incoming labels only up to <code>net.mpls.platform_labels</code>, and that sysctl is 0 by default: no label is valid on input. Raising it means writing to <code>/proc/sys</code>, which is read-only in the container the lab runs in, and the lab kit makes no host changes. So FRR cannot install the label entries it computed.</p>
+    <p>Two observable consequences. Control plane: every LSP, SID and FRR table in this chapter is real and complete. Data plane: a route that pushes a label, such as r3's route to <code>203.0.113.4/32</code> with <code>16004</code>, sends a labelled packet to a neighbor whose kernel has no table to look it up in, so it is dropped. A traceroute to such a prefix gets past the first hop and no further. Routes with <code>implicit-null</code> on every next hop send plain IP, so they work.</p>
+  </details>
+
+  <div class="card">
+    <h2>Flex-Algo: one decode</h2>
+    <p>A Flex-Algo Definition (FAD, RFC 9350) tells every router how to compute algorithm N: which metric, which links to include or exclude. Computing it is the SR guides' topic (<a href="sr-mpls-guide.html#flex-algo">SR-MPLS Flex-Algo</a>, <a href="srv6-complete-guide.html#flexalgo">SRv6 Flex-Algo</a>); here is only what it looks like in the database. r1, r2, r3 and r7 booted, then <code>flex-algo 128</code> with <code>advertise-definition</code> on r7. r7's Router Capability as r1 sees it:</p>
+    <pre class="term" data-hl="Flex-Algo Definition: 128|Metric-Type: 0|Calc-Type: 0|Priority: 128|M-Flag: 0|0: SPF"><code><!--CAP:b8.fad-->  Router Capability: 203.0.113.7 , D:0, S:0
+    Segment Routing: I:1 V:1, Global Block Base: 16000 Range: 8000
+    SR Local Block Base: 15000 Range: 1000
+    SR Algorithm:
+      0: SPF
+    Flex-Algo Definition: 128
+      Metric-Type: 0
+      Calc-Type: 0
+      Priority: 128
+      Exclude-Any: not-set
+      Include-Any: not-set
+      Include-All: not-set
+      M-Flag: 0
+    SRv6: O:0
+<!--/CAP:b8.fad--></code></pre>
+    <table class="tbl">
+      <tr><th>Show line</th><th>FAD field (sub-TLV 26 of TLV 242)</th></tr>
+      <tr><td><code>Flex-Algo Definition: 128</code></td><td>Flex-Algorithm, 128–255</td></tr>
+      <tr><td><code>Metric-Type: 0</code></td><td>0 = the IGP metric; 1 = minimum link delay; 2 = TE metric</td></tr>
+      <tr><td><code>Calc-Type: 0</code></td><td>0 = SPF</td></tr>
+      <tr><td><code>Priority: 128</code></td><td>When routers advertise different definitions for the same algorithm, the highest priority wins, then the highest system ID</td></tr>
+      <tr><td><code>Exclude-Any</code>, <code>Include-Any</code>, <code>Include-All</code></td><td>Admin-group (link colour) constraints, sub-sub-TLVs 1–3; none here</td></tr>
+      <tr><td><code>M-Flag: 0</code></td><td>FAD Flags sub-sub-TLV: if set, use the per-algorithm prefix metric between areas</td></tr>
+    </table>
+    <p><code>SR Algorithm</code> above the FAD still lists only <code>0: SPF</code>. Defining algorithm 128 is not taking part in it: for SR-MPLS, a router takes part by listing 128 in its SR-Algorithm sub-TLV (RFC 9350), and r7 does not.</p>
+  </div>
+
+  <div class="card">
+    <h2>Show field → source</h2>
+    <table class="tbl">
+      <tr><th>Show field</th><th>Source</th></tr>
+      <tr><td><code>Router Capability: … D: S:</code></td><td>TLV 242 (RFC 7981)</td></tr>
+      <tr><td><code>Segment Routing: I: V:, Global Block</code>; SR-Nodes <code>SRGB</code></td><td>SR-Capabilities sub-TLV 2 (RFC 8667)</td></tr>
+      <tr><td><code>SR Local Block</code>; SR-Nodes <code>SRLB</code></td><td>SRLB sub-TLV 22</td></tr>
+      <tr><td><code>SR Algorithm</code>; SR-Nodes <code>Algorithm</code></td><td>SR-Algorithm sub-TLV 19</td></tr>
+      <tr><td><code>SR Prefix-SID Index</code></td><td>Prefix-SID sub-TLV 3 in TLV 135</td></tr>
+      <tr><td><code>Adjacency-SID</code> / <code>Lan-Adjacency-SID</code></td><td>Sub-TLVs 31 / 32 in TLV 22</td></tr>
+      <tr><td><code>Flex-Algo Definition</code></td><td>FAD sub-TLV 26 in TLV 242 (RFC 9350)</td></tr>
+      <tr><td><code>show mpls table</code>; <code>Label(s)</code> in <code>show isis route</code></td><td>Computed by FRR from the SIDs above plus SPF; not a PDU field</td></tr>
+    </table>
+    <p>What the labels are for, and how TI-LFA and Flex-Algo use them: <a href="sr-mpls-guide.html#isis-sr">SR-MPLS: IS-IS extensions</a>, <a href="sr-mpls-guide.html#ti-lfa-fundamentals">TI-LFA</a>.</p>
+  </div>
 </section>
 
 <section id="b9-srv6" class="section">
   <h1>9. SRv6</h1>
-  <p>Stub: content for this section is written in a later task.</p>
+  <p class="lede">SRv6 SIDs are IPv6 addresses, so IS-IS advertises them as IPv6 prefixes plus a little structure. Each router owns a locator; its SIDs are carved from it. This lab uses the compressed uSID form only.</p>
+
+  <div class="card">
+    <h2>The locator and the uSID layout</h2>
+    <p>Each router has one locator, <code>fcbb:bb00:N::/48</code> for rN, defined in FRR's SRv6 configuration with <code>block-len 32 node-len 16</code> and <code>behavior usid</code>. The SIDs inside it share a fixed layout:</p>
+    <div class="sid-fmt">
+      <div class="sid-p bg-srh" style="flex:2;"><div class="n">Locator block</div><div class="val">fcbb:bb00</div><div class="bits">32 bits, shared by the domain</div></div>
+      <div class="sid-p bg-seg" style="flex:1;"><div class="n">Node</div><div class="val">0001</div><div class="bits">16 bits: r1</div></div>
+      <div class="sid-p bg-mpls" style="flex:1;"><div class="n">Function</div><div class="val">0003</div><div class="bits">16 bits</div></div>
+      <div class="sid-p bg-pay" style="flex:4;"><div class="n">Rest</div><div class="val">0000:0000:0000:0000</div><div class="bits">64 bits, room for more uSIDs</div></div>
+    </div>
+    <p>r1's End.X SID <code>fcbb:bb00:1:3::</code>, split along that layout. With uSID (the NEXT-C-SID flavor of RFC 9800), each 16-bit piece after the block is a micro-SID: <strong>uN</strong>, the node's own SID (End with NEXT-C-SID), is <code>fcbb:bb00:1::</code>; <strong>uA</strong>, an adjacency SID (End.X with NEXT-C-SID), adds a function. One IPv6 destination address can carry several uSIDs in a row after the block. What the behaviors do to a packet is the <a href="srv6-network-programming-guide.html#un-behavior">uN</a> and <a href="srv6-network-programming-guide.html#ua-behavior">uA</a> sections of the SRv6 network programming guide.</p>
+    <p>r1, r2, r3 and r7 booted. FRR's view of r1's locator:</p>
+    <pre class="term" data-hl="fcbb:bb00:1::/48 +Up|Block-Bit-Len: 32|Node-Bit-Len: 16|Function-Bit-Len: 16|Argument-Bit-Len: 0|Behavior: uSID"><code><!--CAP:b9.locator-->Locator:
+Name                 ID      Prefix                   Status
+-------------------- ------- ------------------------ -------
+MAIN                       1 fcbb:bb00:1::/48         Up
+
+Name: MAIN
+Prefix: fcbb:bb00:1::/48
+Block-Bit-Len: 32
+Node-Bit-Len: 16
+Function-Bit-Len: 16
+Argument-Bit-Len: 0
+Behavior: uSID
+Chunks:
+- prefix: fcbb:bb00:1::/48, owner: system
+<!--/CAP:b9.locator--></code></pre>
+    <p>The status <code>Up</code> and the four lengths are what IS-IS copies into the SID Structure below. This is configuration state, not a PDU.</p>
+  </div>
+
+  <div class="card">
+    <h2>What gets advertised</h2>
+    <table class="tbl">
+      <tr><th>Item</th><th>Where (RFC 9352)</th><th>Carries</th></tr>
+      <tr><td>SRv6 Capabilities</td><td>Sub-TLV 25 of Router Capability (242)</td><td>The router supports SRv6; the O flag (OAM)</td></tr>
+      <tr><td>SRv6 Locator</td><td>TLV 27</td><td>Locator prefix, metric, algorithm, flags; holds the End SIDs</td></tr>
+      <tr><td>End SID (uN here)</td><td>Sub-TLV 5 of TLV 27</td><td>Endpoint behavior + the SID</td></tr>
+      <tr><td>End.X SID (uA here)</td><td>Sub-TLV 43 of TLV 22</td><td>An adjacency SID on a point-to-point edge</td></tr>
+      <tr><td>LAN End.X SID</td><td>Sub-TLV 44 of TLV 22</td><td>The same on a pseudonode edge, with the neighbor's system ID</td></tr>
+      <tr><td>SID Structure</td><td>Sub-sub-TLV 1 of each SID sub-TLV</td><td>Block, node, function and argument lengths</td></tr>
+    </table>
+    <p>r1's LSP, filtered to the SRv6 lines:</p>
+    <pre class="term" data-hl="SRv6: O:0|SRv6 Lan End\.X SID: fcbb:bb00:1:\d::|SRv6 End\.X SID: fcbb:bb00:1:\d::|Endpoint Behavior: uA|Neighbor-ID: 0000\.0000\.000[23]|SRv6 Locator: fcbb:bb00:1::/48 \(Metric: 0\)|Endpoint Behavior: uN, SID value: fcbb:bb00:1::|Locator Block length: 32, Locator Node length: 16, Function length: 16, Argument length: 0"><code><!--CAP:b9.lsp-srv6-->    SRv6: O:0
+    SRv6 Lan End.X SID: fcbb:bb00:1:1::, Algorithm: SPF, Weight: 0, Endpoint Behavior: uA, Flags: B:0, S:0, P:0 Neighbor-ID: 0000.0000.0003
+        SRv6 SID Structure Locator Block length: 32, Locator Node length: 16, Function length: 16, Argument length: 0, 
+    SRv6 Lan End.X SID: fcbb:bb00:1:2::, Algorithm: SPF, Weight: 0, Endpoint Behavior: uA, Flags: B:0, S:0, P:0 Neighbor-ID: 0000.0000.0002
+        SRv6 SID Structure Locator Block length: 32, Locator Node length: 16, Function length: 16, Argument length: 0, 
+    SRv6 End.X SID: fcbb:bb00:1:3::, Algorithm: SPF, Weight: 0, Endpoint Behavior: uA, Flags: B:0, S:0, P:0
+        SRv6 SID Structure Locator Block length: 32, Locator Node length: 16, Function length: 16, Argument length: 0, 
+  SRv6 Locator: fcbb:bb00:1::/48 (Metric: 0) standard
+      SRv6 End SID Endpoint Behavior: uN, SID value: fcbb:bb00:1::
+          SRv6 SID Structure Locator Block length: 32, Locator Node length: 16, Function length: 16, Argument length: 0, 
+<!--/CAP:b9.lsp-srv6--></code></pre>
+    <ul>
+      <li><code>SRv6: O:0</code>: the SRv6 Capabilities sub-TLV in TLV 242, with the OAM flag clear.</li>
+      <li><code>SRv6 Locator: fcbb:bb00:1::/48 (Metric: 0)</code>: TLV 27. FRR prints <code>standard</code> after it; r1 runs no Flex-Algo, so the locator belongs to algorithm 0. Inside it, the End SID sub-TLV: <code>Endpoint Behavior: uN, SID value: fcbb:bb00:1::</code>, the node's own uSID.</li>
+      <li>Two <code>SRv6 Lan End.X SID</code>s, one per LAN neighbor with its <code>Neighbor-ID</code>, and one <code>SRv6 End.X SID</code> on the point-to-point edge to r7, all <code>uA</code>. Like the MPLS Adj-SIDs, which uA goes to which neighbor is allocated per boot. Flags B (backup), S (part of a set) and P (persistent) are all 0.</li>
+      <li>Every SID carries the SID Structure sub-sub-TLV: block 32, node 16, function 16, argument 0, the same as the locator's configuration above.</li>
+    </ul>
+    <p>The locator also appears as an ordinary prefix, <code>IPv6 Reachability: fcbb:bb00:1::/48 (Metric: 0)</code> in chapter 8's capture. RFC 9352 has a router advertise an algorithm-0 locator in TLV 236 (or 237) as well, so routers that don't understand TLV 27 still route to it. That is why the locators showed up in chapter 7's IPv6 table.</p>
+  </div>
+
+  <div class="card">
+    <h2>Per-node limits: MSD</h2>
+    <p>A head end needs to know how many SIDs each router can handle before it builds a SID list. RFC 9352 defines four SRv6 Maximum SID Depth types, carried in the Node MSD sub-TLV (23) of TLV 242 (RFC 8491). r1, r2, r3 and r7 booted; FRR's summary:</p>
+    <pre class="term" data-hl="SRH Max SL|SRH Max End Pop|SRH Max H\.encaps|SRH Max End D|IS-IS L2 SRv6-Nodes:"><code><!--CAP:b9.srv6-node-->Area LAB:
+ IS-IS L1 SRv6-Nodes:
+
+ System ID       Algorithm  SRH Max SL  SRH Max End Pop  SRH Max H.encaps  SRH Max End D  
+ -----------------------------------------------------------------------------------------
+ 0000.0000.0001  SPF        3           3                2                 5              
+ 0000.0000.0002  SPF        3           3                2                 5              
+ 0000.0000.0003  SPF        3           3                2                 5              
+ 0000.0000.0007  SPF        3           3                2                 5              
+
+ IS-IS L2 SRv6-Nodes:
+
+<!--/CAP:b9.srv6-node--></code></pre>
+    <table class="tbl">
+      <tr><th>Column</th><th>MSD type</th><th>Meaning</th></tr>
+      <tr><td><code>SRH Max SL</code></td><td>41, Maximum Segments Left</td><td>The largest Segments Left value in a received SRH the router can process</td></tr>
+      <tr><td><code>SRH Max End Pop</code></td><td>42</td><td>The most SIDs in an SRH the router can handle when it pops the SRH</td></tr>
+      <tr><td><code>SRH Max H.encaps</code></td><td>44</td><td>The most SIDs the router can push when it encapsulates (H.Encaps)</td></tr>
+      <tr><td><code>SRH Max End D</code></td><td>45</td><td>The most SIDs in an SRH when it decapsulates at the end of the path</td></tr>
+    </table>
+    <p>The Level-2 list is empty: r1 is Level-1 only. With uSID, one IPv6 destination address already carries several micro-SIDs, so a short SID list goes a long way before any SRH is needed.</p>
+    <p>As with MPLS, the lab cannot forward SRv6: the SRv6 endpoint behaviors need sysctls that the read-only <code>/proc/sys</code> blocks. Everything here is control plane.</p>
+  </div>
+
+  <div class="card">
+    <h2>Show field → source</h2>
+    <table class="tbl">
+      <tr><th>Show field</th><th>Source</th></tr>
+      <tr><td><code>SRv6: O:</code></td><td>SRv6 Capabilities sub-TLV 25 in TLV 242 (RFC 9352)</td></tr>
+      <tr><td><code>SRv6 Locator</code></td><td>SRv6 Locator TLV 27</td></tr>
+      <tr><td><code>SRv6 End SID … uN</code></td><td>End SID sub-TLV 5 in TLV 27; uN behavior from RFC 9800</td></tr>
+      <tr><td><code>SRv6 End.X SID</code> / <code>SRv6 Lan End.X SID … uA</code></td><td>Sub-TLVs 43 / 44 in TLV 22</td></tr>
+      <tr><td><code>SRv6 SID Structure</code></td><td>SID Structure sub-sub-TLV 1</td></tr>
+      <tr><td><code>SRH Max …</code> columns</td><td>Node MSD sub-TLV 23 in TLV 242, MSD types 41, 42, 44, 45</td></tr>
+      <tr><td><code>show segment-routing srv6 locator</code></td><td>Local configuration; not a PDU field</td></tr>
+    </table>
+    <p>Using these SIDs, for TE paths, TI-LFA and Flex-Algo: <a href="srv6-complete-guide.html#tilfa">SRv6 TI-LFA</a>, <a href="srv6-complete-guide.html#flexalgo">SRv6 Flex-Algo</a>, and <a href="srv6-network-programming-guide.html">SRv6 network programming</a> for the behaviors themselves.</p>
+  </div>
 </section>
 <!--/PART:part1b-->
 <!--PART:part2-->
