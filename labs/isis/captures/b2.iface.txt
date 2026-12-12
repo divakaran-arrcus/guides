@@ -1,0 +1,28 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r7.conf 2ab0c737a0c348e4922a0b4af0f1f0a639f1e1a5ff6d966e471f4b565071a492
+# cmd ./lab.sh up r1 r7 && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis interface detail'
+Area LAB:
+  Interface: lo, State: Up, Passive, Circuit Id: 0x0
+    Type: loopback, Level: L1
+    Level-1 Information:
+      Metric: 10
+    IP Prefix(es):
+      203.0.113.1/32
+    IPv6 Prefixes:
+      2001:db8::1/128
+
+  Interface: r1-e0, State: Up, Active, Circuit Id: 0x0
+    Type: p2p, Level: L1
+    Level-1 Information:
+      Metric: 20, Active neighbors: 1
+      Hello interval: 3, Holddown count: 10, Padding: yes
+      CNSP interval: 10, PSNP interval: 2
+    IP Prefix(es):
+      192.0.2.0/31
+    IPv6 Link-Locals:
+      fe80::ff:fe00:100/64
+    IPv6 Prefixes:
+      2001:db8:0:1::1/64
+

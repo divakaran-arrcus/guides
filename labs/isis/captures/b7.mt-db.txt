@@ -1,0 +1,39 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r2.conf 871549d5af20f5da1e6ccb67922917560ffc06a1ee6b41043347e69bc0c38381
+# src configs/r3.conf 81c737666a4ea903568e5c10bf264baa09f6968259ff3e39c15a663b20f3838f
+# src configs/r7.conf 2ab0c737a0c348e4922a0b4af0f1f0a639f1e1a5ff6d966e471f4b565071a492
+# cmd ./lab.sh up r1 r2 r3 r7 && ./lab.sh wait-converged && for r in r1 r2 r3 r7; do ./lab.sh vtysh $r 'conf t' 'router isis LAB' 'topology ipv6-unicast' >/dev/null; done; sleep 10 && ./lab.sh vtysh r1 'show isis database detail r7.00-00' | grep -E 'MT |IPv6 Reach|Protocols|Reachability' ; ./lab.sh vtysh r1 'show isis route' | awk '/IPv6 routing table/{p=1} p'
+  Protocols Supported: IPv4, IPv6
+  MT Router Info: ipv4-unicast
+  MT Router Info: ipv6-unicast
+  Extended Reachability: 0000.0000.0001.00 (Metric: 20)
+  Extended Reachability: 0000.0000.0002.00 (Metric: 10)
+  MT Reachability: 0000.0000.0001.00 (Metric: 20) ipv6-unicast
+  MT Reachability: 0000.0000.0002.00 (Metric: 10) ipv6-unicast
+  Extended IP Reachability: 203.0.113.7/32 (Metric: 10)
+  Extended IP Reachability: 192.0.2.0/31 (Metric: 20)
+  Extended IP Reachability: 192.0.2.2/31 (Metric: 10)
+  MT IPv6 Reachability: fcbb:bb00:7::/48 (Metric: 0) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8::7/128 (Metric: 10) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8:0:1::/64 (Metric: 20) ipv6-unicast
+  MT IPv6 Reachability: 2001:db8:0:2::/64 (Metric: 10) ipv6-unicast
+IS-IS L1 IPv6 routing table:
+
+ Prefix               Metric  Interface  Nexthop            Label(s)  
+ ---------------------------------------------------------------------
+ 2001:db8::1/128      0       -          -                  -         
+ 2001:db8::2/128      20      r1-e1      fe80::ff:fe00:201  -         
+ 2001:db8::3/128      20      r1-e1      fe80::ff:fe00:301  -         
+ 2001:db8::7/128      30      r1-e0      fe80::ff:fe00:700  -         
+                              r1-e1      fe80::ff:fe00:201  -         
+ 2001:db8:0:1::/64    0       -          -                  -         
+ 2001:db8:0:2::/64    20      r1-e1      fe80::ff:fe00:201  -         
+ 2001:db8:0:100::/64  0       -          -                  -         
+ fcbb:bb00:1::/48     0       -          -                  -         
+ fcbb:bb00:2::/48     10      r1-e1      fe80::ff:fe00:201  -         
+ fcbb:bb00:3::/48     10      r1-e1      fe80::ff:fe00:301  -         
+ fcbb:bb00:7::/48     20      r1-e0      fe80::ff:fe00:700  -         
+                              r1-e1      fe80::ff:fe00:201  -         
+

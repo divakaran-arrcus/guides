@@ -1,0 +1,31 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r7.conf 2ab0c737a0c348e4922a0b4af0f1f0a639f1e1a5ff6d966e471f4b565071a492
+# cmd ./lab.sh up r1 r7 && ./lab.sh wait-converged && (./lab.sh pcap r1 r1-e0 8 isis >/dev/null &) ; sleep 2; ./lab.sh vtysh r7 'conf t' 'interface lo' 'isis metric 33' >/dev/null; sleep 8; echo '--- LSP from r7, then the PSNP that acknowledges it ---'; tshark -r /tmp/r1-r1-e0.pcap -Y 'isis.type==18 || isis.type==26' | sed 's/^ *[0-9]* *[0-9.]* *//' | head -3; f=/tmp/r1-r1-e0.pcap; tshark -r $f -Y 'isis.type==26' -V | awk '/^Frame /{n++} n==1' | sed -n '/^ISO 10589/,$p'
+--- LSP from r7, then the PSNP that acknowledges it ---
+02:00:00:00:07:00 → DEC-MAP-(or-OSI?)-Intermediate-System-Hello? ISIS LSP 340 L1 LSP, LSP-ID: 0000.0000.0007.00-00, Sequence: 0x00000005, Lifetime:  1156s
+02:00:00:00:01:00 → DEC-MAP-(or-OSI?)-Intermediate-System-Hello? ISIS PSNP 52 L1 PSNP, Source-ID: 0000.0000.0001.01
+ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 17
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...1 1010 = PDU Type: L1 PSNP (26)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0
+ISO 10589 ISIS Partial Sequence Numbers Protocol Data Unit
+    PDU length: 35
+    Source-ID: 0000.0000.0001
+    Source-ID-Circuit: 01
+    LSP entries (t=9, l=16)
+        Type: 9
+        Length: 16
+        LSP Entry
+            LSP Sequence Number: 0x00000005
+            Remaining Lifetime: 1155
+            LSP checksum: 0x0671
+        LSP-ID: 0000.0000.0007.00-00
+

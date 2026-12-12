@@ -8,10 +8,11 @@ Each guide is a self-contained HTML file with sidebar navigation, dark/light mod
 
 ### SR-MPLS & SRv6 Core
 
-Start here for Segment Routing fundamentals and the SRv6 data plane.
+Start here: the IS-IS control plane the rest builds on, then Segment Routing fundamentals and the SRv6 data plane.
 
 | Guide | File | Description |
 |-------|------|-------------|
+| IS-IS from First Principles | [isis-guide.html](isis-guide.html) | The IGP under every SR and SRv6 guide — adjacency FSM (point-to-point and LAN, DIS), LSP flooding with CSNP/PSNP and purging, SPF step-through, levels and the ATT bit, multi-topology, SR-MPLS and SRv6 uSID TLVs; a break-it ladder of eight faults plus a boss level, triage trees and a reference. Every terminal block and packet decode is a real capture from an FRR container lab kit |
 | SR-MPLS Complete Guide | [sr-mpls-guide.html](sr-mpls-guide.html) | From LDP/RSVP-TE to Segment Routing — SRGB/SRLB, Prefix-SID, Adj-SID, ISIS/OSPF extensions, TI-LFA, SR-Policy, Flex-Algo, BGP-LS, L3VPN, and LDP migration |
 | SRv6 Complete Guide | [srv6-complete-guide.html](srv6-complete-guide.html) | SRv6 for SR-MPLS engineers — covers SID structure, micro-SIDs, behaviors, flavors, TI-LFA, SR-Policy, VPN, and full packet walks |
 | SR-TE Policy Guide | [sr-te-policy-guide.html](sr-te-policy-guide.html) | Segment Routing Traffic Engineering — SR Policies, ODN, PCE/PCEP, constraints, flex-algo integration, BSID chaining, VPN steering, and full packet walks |
@@ -44,7 +45,7 @@ Finding memory bugs and slowdowns in C daemons: from a live process, from only a
 | Memory Debugging from First Principles | [memory-debugging-guide.html](memory-debugging-guide.html) | Memory bugs in multithreaded C on Linux x86-64 — process layout, stack frames, the glibc allocator, the C memory model and locks; GDB, cores and symbols, ASan, TSan, Valgrind and rr; a ten-rung bug ladder (NULL deref to a refcount use-after-free that crashes far from its cause), each solved twice: when it reproduces and from only a core; core-to-reproducer workflow, cheat sheet, flag matrix, and glossary. Every terminal block is a real capture |
 | Performance & Tracing for Network Daemons | [perf-tracing-guide.html](perf-tracing-guide.html) | Why is convergence slow? Where a thread's time goes (on-CPU, run queue, blocked), counting vs sampling vs tracing, `perf_event` and eBPF under the hood, flame graphs; the convergence timeline and latency budget as the method; a ladder of five slowdowns (hot path, lock contention, per-route syscalls, run-queue wait, a throttle that never decays) and a boss level that mixes them; shared-host tracing rules. Every terminal block and flame graph comes from a real capture |
 
-The runnable lab kits behind every terminal block live in [labs/memory-debugging/](labs/memory-debugging/) and [labs/perf-tracing/](labs/perf-tracing/) — see each README for building, capturing and re-checking the labs.
+The runnable lab kits behind every terminal block live in [labs/isis/](labs/isis/), [labs/memory-debugging/](labs/memory-debugging/) and [labs/perf-tracing/](labs/perf-tracing/) — see each README for building, capturing and re-checking the labs.
 
 ### Gen AI
 

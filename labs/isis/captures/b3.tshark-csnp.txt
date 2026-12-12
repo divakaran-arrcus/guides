@@ -1,0 +1,47 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r2.conf 871549d5af20f5da1e6ccb67922917560ffc06a1ee6b41043347e69bc0c38381
+# src configs/r3.conf 81c737666a4ea903568e5c10bf264baa09f6968259ff3e39c15a663b20f3838f
+# cmd ./lab.sh up r1 r2 r3 && ./lab.sh wait-converged && f=$(./lab.sh pcap r1 r1-e1 14 isis) && tshark -r $f -Y 'isis.type==24' | sed 's/^ *[0-9]* *[0-9.]* *//' | head -1; tshark -r $f -Y 'isis.type==24' -V | awk '/^Frame /{n++} n==1' | sed -n '/^ISO 10589/,$p'
+02:00:00:00:03:01 → ISIS-all-level-1-IS's ISIS CSNP 116 L1 CSNP, Source-ID: 0000.0000.0003.00, Start LSP-ID: 0000.0000.0000.00-00, End LSP-ID: ffff.ffff.ffff.ff-ff
+ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 33
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...1 1000 = PDU Type: L1 CSNP (24)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0
+ISO 10589 ISIS Complete Sequence Numbers Protocol Data Unit
+    PDU length: 99
+    Source-ID: 0000.0000.0003
+    Source-ID-Circuit: 00
+    Start LSP-ID: 0000.0000.0000.00-00
+    End LSP-ID: ffff.ffff.ffff.ff-ff
+    LSP entries (t=9, l=64)
+        Type: 9
+        Length: 64
+        LSP Entry
+            LSP Sequence Number: 0x00000006
+            Remaining Lifetime: 1188
+            LSP checksum: 0x1622
+        LSP-ID: 0000.0000.0001.00-00
+        LSP Entry
+            LSP Sequence Number: 0x00000005
+            Remaining Lifetime: 1140
+            LSP checksum: 0x2f74
+        LSP-ID: 0000.0000.0002.00-00
+        LSP Entry
+            LSP Sequence Number: 0x00000005
+            Remaining Lifetime: 1169
+            LSP checksum: 0xe9ae
+        LSP-ID: 0000.0000.0003.00-00
+        LSP Entry
+            LSP Sequence Number: 0x00000001
+            Remaining Lifetime: 1164
+            LSP checksum: 0x324b
+        LSP-ID: 0000.0000.0003.3e-00
+

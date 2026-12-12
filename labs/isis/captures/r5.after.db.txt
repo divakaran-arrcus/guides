@@ -1,0 +1,22 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r2.conf 871549d5af20f5da1e6ccb67922917560ffc06a1ee6b41043347e69bc0c38381
+# src configs/r3.conf 81c737666a4ea903568e5c10bf264baa09f6968259ff3e39c15a663b20f3838f
+# src configs/r7.conf 2ab0c737a0c348e4922a0b4af0f1f0a639f1e1a5ff6d966e471f4b565071a492
+# src faults/r5-dup-sysid.sh 4ce2115d6a04d9f3a0f7187f2085fe945bd0d6ccb58e5eef072f59ee8a272e95
+# src faults/r5-dup-sysid.fix.sh c6b08ca2131c79d587ef37b54cbb13d3caf378f8b18fb8446ae0f0e086e6cb31
+# cmd ./lab.sh up r1 r2 r3 r7 && ./lab.sh wait-converged && faults/r5-dup-sysid.sh && sleep 5; faults/r5-dup-sysid.fix.sh && ./lab.sh wait-converged 90; echo "wait-converged rc=$?"; ./lab.sh vtysh r1 'show isis database'; a=$(./lab.sh vtysh r1 'show isis database 0000.0000.0003.00-00' | awk '$NF ~ /\// {for (i=2;i<=NF;i++) if ($i ~ /^0x/) {print $i; exit}}'); sleep 10; b=$(./lab.sh vtysh r1 'show isis database 0000.0000.0003.00-00' | awk '$NF ~ /\// {for (i=2;i<=NF;i++) if ($i ~ /^0x/) {print $i; exit}}'); echo "seq of 0000.0000.0003.00-00 rose by $((b - a)) in 10 s"; [ $((b - a)) -ge 20 ] && echo seq_climb=yes || echo seq_climb=no
+wait-converged rc=0
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00             *    536   0x00000009  0x878b    1144    0/0/0
+r2.00-00                  536   0x00000009  0x1bff    1156    0/0/0
+r3.00-00                  402   0x00000083  0x40b3    1136    0/0/0
+r3.64-00                   62   0x00000001  0x2730    1132    0/0/0
+r7.00-00                  443   0x00000004  0x862d    1138    0/0/0
+    5 LSPs
+
+seq of 0000.0000.0003.00-00 rose by 0 in 10 s
+seq_climb=no
