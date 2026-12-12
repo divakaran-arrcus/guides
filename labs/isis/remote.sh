@@ -5,7 +5,7 @@
 #        RUN_TIMEOUT=<s> caps the image build and the whole capture run, each (default 10800 s)
 #
 # Capture run, in order:
-#   1. rsync this directory to ~/isis-lab/ on the host
+#   1. rsync this directory to ~/isis-lab/ on the host (refused if that directory is not a kit copy)
 #   2. docker build -t isis-lab (the Dockerfile copies nothing, so no build context is sent)
 #   3. run-capture.sh <ids> && check.sh <ids> in a container named isis-lab-<user>-<pid>
 #   4. remove that container and chown /lab back to the host user (uid/gid expanded by the host's shell)
@@ -19,7 +19,7 @@
 # SYS_ADMIN (see README.md) let lab.sh build the router namespaces inside the container.
 set -euo pipefail
 : "${LAB_HOST:?set LAB_HOST=user@host}"
-[[ $LAB_HOST =~ ^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$ ]] || { echo "remote.sh: LAB_HOST must look like user@host" >&2; exit 2; }
+[[ $LAB_HOST =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || { echo "remote.sh: LAB_HOST must look like user@host" >&2; exit 2; }
 cd "$(dirname "$0")"
 
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=15)
@@ -38,7 +38,14 @@ for v in CAP_TIMEOUT RUN_TIMEOUT; do
   [ -z "${!v:-}" ] || [[ ${!v} =~ ^[1-9][0-9]*$ ]] || { echo "remote.sh: $v must be a positive integer (seconds), got: ${!v}" >&2; exit 2; }
 done
 
-up()    { rsync -az --delete -e "$RSH" ./ "$LAB_HOST:$RDIR/"; }
+# rsync --delete makes ~/isis-lab/ an exact copy of this kit, so refuse a directory of that name
+# that the kit did not create: it must be absent, carry the .isis-lab-kit marker, or be an older
+# kit copy (lab.sh and captures.tsv present).
+up() {
+  "${SSH[@]}" "$LAB_HOST" "[ ! -e $RDIR ] || [ -e $RDIR/.isis-lab-kit ] || { [ -f $RDIR/lab.sh ] && [ -f $RDIR/captures.tsv ]; }" \
+    || { echo "remote.sh: ~/$RDIR on the host was not created by this kit; move it away first" >&2; exit 2; }
+  rsync -az --delete -e "$RSH" ./ "$LAB_HOST:$RDIR/"
+}
 build() { "${SSH[@]}" "$LAB_HOST" "cd $RDIR && timeout $RUN_TIMEOUT docker build -q -t isis-lab - < Dockerfile"; }
 
 # Remove the capture container (if still there) and give the files back to the host user.

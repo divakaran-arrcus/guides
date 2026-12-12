@@ -149,7 +149,8 @@ CAP_TIMEOUT=600 LAB_HOST=user@host ./remote.sh # a longer per-capture timeout
 RUN_TIMEOUT=3600 LAB_HOST=user@host ./remote.sh # cap the build and the whole run (default 10800 s)
 ```
 
-It syncs this directory to `~/isis-lab/`, builds the image, runs `run-capture.sh` and `check.sh` in
+It syncs this directory to `~/isis-lab/` (with `--delete`, so it refuses a directory of that name
+that is not a kit copy: no `.isis-lab-kit` marker and no `lab.sh` + `captures.tsv`), builds the image, runs `run-capture.sh` and `check.sh` in
 a container named `isis-lab-<user>-<pid>` with the flags above (build and run each under
 `RUN_TIMEOUT`), removes that container and hands the files back to the host user (the container
 writes as root), syncs `captures/` back and runs the repository's leak gate over them. Without a leak-term

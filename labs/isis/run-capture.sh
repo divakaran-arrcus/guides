@@ -6,13 +6,14 @@
 #   # src <file> <sha256>     one line per source listed in the row ("-" = none)
 #   # cmd <command>
 #   <combined stdout+stderr of the command>
-# C0 control bytes other than \t \n \r are stripped, so ANSI colour and stray
-# binary bytes never reach the guide. The command's exit status is ignored:
+# ANSI escape sequences (ESC [ ... letter) are removed, then C0 control bytes other than
+# \t \n \r, so colour codes and stray binary bytes never reach the guide. The command's exit status is ignored:
 # check.sh decides whether a capture is good.
 set -u
 cd "$(dirname "$0")" || exit 2
 
 TSV=captures.tsv
+ESC=$(printf '\033')
 TIMEOUT=${CAP_TIMEOUT:-300}   # seconds per capture, so a hung lab cannot stall a run
 
 rows() { grep -v -e '^#' -e '^[[:space:]]*$' "$TSV"; }
@@ -44,7 +45,7 @@ while IFS=$'\t' read -r id srcs cmd; do
       done
     fi
     echo "# cmd $cmd"
-    timeout -k 5 "$TIMEOUT" bash -c "$cmd" < /dev/null 2>&1 | tr -d '\000-\010\013\014\016-\037'
+    timeout -k 5 "$TIMEOUT" bash -c "$cmd" < /dev/null 2>&1 | sed "s/$ESC\[[0-9;?]*[A-Za-z]//g" | tr -d '\000-\010\013\014\016-\037'
   } > "$out" || exit 2
   echo "captured $id"
 done < <(rows)

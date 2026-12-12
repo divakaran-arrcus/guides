@@ -113,7 +113,7 @@ test('triage trees: well-formed, every node reachable from start, no dangling re
         }
       }
       if (n.rung) assert.ok(n.fault, `${n.id}: leaf names its fault`);
-      if (n.jump) assert.ok(n.q && all.has(n.jump), `${n.id}: jump target ${n.jump} exists`);
+      if (n.jump) assert.ok(n.q && n.label && all.has(n.jump), `${n.id}: jump has a question, a label and a target ${n.jump} that exists`);
       if (n.see) assert.ok(sectionIds.has(n.see), `${n.id}: see ${n.see} is a section`);
     }
     // DFS from start: reachability and cycles (grey = on the current path).
