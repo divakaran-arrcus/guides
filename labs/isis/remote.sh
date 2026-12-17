@@ -42,8 +42,13 @@ done
 # that the kit did not create: it must be absent, carry the .isis-lab-kit marker, or be an older
 # kit copy (lab.sh and captures.tsv present).
 up() {
-  "${SSH[@]}" "$LAB_HOST" "[ ! -e $RDIR ] || [ -e $RDIR/.isis-lab-kit ] || { [ -f $RDIR/lab.sh ] && [ -f $RDIR/captures.tsv ]; }" \
-    || { echo "remote.sh: ~/$RDIR on the host was not created by this kit; move it away first" >&2; exit 2; }
+  local rc=0
+  "${SSH[@]}" "$LAB_HOST" "[ ! -e $RDIR ] || [ -e $RDIR/.isis-lab-kit ] || { [ -f $RDIR/lab.sh ] && [ -f $RDIR/captures.tsv ]; } || exit 3" || rc=$?
+  case $rc in
+    0) ;;
+    3) echo "remote.sh: ~/$RDIR on the host was not created by this kit; move it away first" >&2; exit 2 ;;
+    *) echo "remote.sh: cannot check ~/$RDIR on the host (ssh exit $rc: unreachable host or login refused?)" >&2; exit 2 ;;
+  esac
   rsync -az --delete -e "$RSH" ./ "$LAB_HOST:$RDIR/"
 }
 build() { "${SSH[@]}" "$LAB_HOST" "cd $RDIR && timeout $RUN_TIMEOUT docker build -q -t isis-lab - < Dockerfile"; }

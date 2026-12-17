@@ -130,6 +130,14 @@ test('triage trees: well-formed, every node reachable from start, no dangling re
   }
 });
 
+test('triage trees: a leaf with "see" but no "note" still renders its link', () => {
+  const seeOnly = ['adj', 'route'].flatMap((name) => treeData(name).nodes.filter((n) => n.rung && n.see && !n.note));
+  assert.ok(seeOnly.length, 'no see-without-note leaf left; drop this test');
+  // The leaf branch of render() must open its paragraph on either field, not on n.note alone.
+  assert.match(GUIDE, /if \(n\.note \|\| n\.see\) \{\s*const p = n\.note \? rich\([^)]*\) : el\('p', 'tree-p', 'See '\);\s*if \(n\.see\) p\.append\(sectionLink\(n\.see,/,
+    'leaf render drops the "see" link when a leaf has no note');
+});
+
 test('triage trees: every leaf rung is a section, and every rung r1-r8 is a leaf', () => {
   const leaves = ['adj', 'route'].flatMap((name) => treeData(name).nodes.filter((n) => n.rung));
   for (const l of leaves) {

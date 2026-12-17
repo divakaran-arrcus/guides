@@ -762,7 +762,7 @@ I&gt;* 203.0.113.3/32 [115/20] via 198.51.100.3, r1-e1, label implicit-null, wei
 I&gt;* 203.0.113.7/32 [115/30] via 192.0.2.1, r1-e0, label implicit-null, weight 1, 00:00:08
   *                         via 198.51.100.2, r1-e1, label implicit-null, weight 1, 00:00:08
 <!--/CAP:00.up--></code></pre>
-    <p>The <code>inactive</code> IS-IS entries are r1's own connected subnets: the kernel already has them as connected routes, which win over IS-IS. <code>label implicit-null</code> on the loopback routes comes from their Prefix-SIDs (<a onclick="go('b8-sr-mpls')">chapter 8</a>): it means no label is pushed, so these packets travel as plain IP. One exception to note: on r7's second branch, via r2 (<code>198.51.100.2</code>), r1 is not the penultimate hop, so by the standard it should push r7's label; FRR shows <code>implicit-null</code> there too (chapter 8 covers this quirk).</p>
+    <p>The <code>inactive</code> IS-IS entries are r1's own connected subnets: zebra already has them as connected routes, and a connected route (distance 0) beats IS-IS (115). <code>label implicit-null</code> on the loopback routes comes from their Prefix-SIDs (<a onclick="go('b8-sr-mpls')">chapter 8</a>): it means no label is pushed, so these packets travel as plain IP. One exception to note: on r7's second branch, via r2 (<code>198.51.100.2</code>), r1 is not the penultimate hop, so by the standard it should push r7's label; FRR shows <code>implicit-null</code> there too (chapter 8 covers this quirk).</p>
   </div>
 
   <div class="card">
@@ -790,7 +790,7 @@ I&gt;* 203.0.113.7/32 [115/30] via 192.0.2.1, r1-e0, label implicit-null, weight
       <tr><td><a onclick="go('r2-area')">R2</a></td><td>adjacency</td><td>A Level-1 neighbor never appears</td></tr>
       <tr><td><a onclick="go('r3-auth')">R3</a></td><td>adjacency</td><td>A neighbor vanished after a config change</td></tr>
       <tr><td><a onclick="go('r4-circuit')">R4</a></td><td>adjacency</td><td>Two routers on one link never agree</td></tr>
-      <tr><td><a onclick="go('r5-dup-sysid')">R5</a></td><td>adjacency / LSDB</td><td>The database keeps changing</td></tr>
+      <tr><td><a onclick="go('r5-dup-sysid')">R5</a></td><td>route</td><td>The database keeps changing</td></tr>
       <tr><td><a onclick="go('r6-metric-style')">R6</a></td><td>route</td><td>Routes are missing, adjacencies are fine</td></tr>
       <tr><td><a onclick="go('r7-att')">R7</a></td><td>route</td><td>The default route is missing</td></tr>
       <tr><td><a onclick="go('r8-overload')">R8</a></td><td>route</td><td>Traffic avoids a healthy router</td></tr>
@@ -805,7 +805,7 @@ I&gt;* 203.0.113.7/32 [115/30] via 192.0.2.1, r1-e0, label implicit-null, weight
         <h4>Adjacency stuck</h4>
         <p>Run <code>show isis neighbor</code> on <em>both</em> ends and compare.</p>
         <ul>
-          <li>Neither end lists the other: hellos are dropped on arrival (circuit type, area, authentication; on a Level-1 link an area mismatch makes both ends drop them).</li>
+          <li>Neither end lists the other at a level the link should run: hellos are dropped on arrival (circuit type, area, authentication; on a Level-1 link an area mismatch makes both ends drop them).</li>
           <li>One end lists the other (<code>Up</code> or <code>Initializing</code>), the other lists nothing: hellos get through one way only (MTU with padding, a one-way link).</li>
           <li>Both list each other, but not both <code>Up</code>: hellos cross, the handshake does not finish.</li>
         </ul>
@@ -1009,7 +1009,7 @@ exit<!--/SRC:configs/r1.conf--></code></pre>
       <div class="pkt-c bg-seg" style="--w:6"><div class="l">Neighbor system ID</div><div class="v">who I hear</div><div class="b">6 B</div></div>
       <div class="pkt-c bg-seg" style="--w:4"><div class="l">Neighbor ext. circuit ID</div><div class="v">theirs</div><div class="b">4 B</div></div>
     </div>
-    <div class="ann">TLV 240 with all fields present: 1 + 4 + 6 + 4 = 15 bytes, matching <code>(t=240, l=15)</code> in the capture below. Length runs from 5 to 15: the state and the 4-byte extended local circuit ID are always sent, so a router that hears nobody yet sends Down with <code>l=5</code>. Only neighbor fields are ever omitted: both of them (<code>l=5</code>), or just the neighbor's extended circuit ID (<code>l=11</code>). (A 1-byte TLV 240 with the state alone is the pre-RFC 5303 form.)</div>
+    <div class="ann">TLV 240 with all fields present: 1 + 4 + 6 + 4 = 15 bytes, matching <code>(t=240, l=15)</code> in the capture below. Length runs from 5 to 15: the state and the 4-byte extended local circuit ID are always sent, so a router that hears nobody yet sends Down with <code>l=5</code>. Only neighbor fields are ever omitted: both of them (<code>l=5</code>), or just the neighbor's extended circuit ID (<code>l=11</code>). (RFC 5303 still allows a 1-byte TLV 240 with the state alone; the circuit IDs are only SHOULD. FRR always sends the local one.)</div>
   </div>
 
   <div class="card">
@@ -1024,7 +1024,7 @@ exit<!--/SRC:configs/r1.conf--></code></pre>
 
   <div class="card">
     <h2>Hold time and padding</h2>
-    <p><strong>Holding time</strong> is set by the <em>sender</em>: it tells the receiver how long to keep the adjacency without another hello. FRR advertises hello interval × multiplier, 3 s × 10 = 30 s by default. The receiver restarts its timer on every accepted hello, so the <code>Holdtime</code> column in <code>show isis neighbor</code> counts down from 30 and jumps back. If it ever reaches 0, the adjacency goes Down. The 3 s × 10 is FRR's default; 10 s × 3 is common elsewhere. The standard also has the DIS send LAN hellos at one third of the interval, so on many implementations a DIS shows about a 10 s holding time; FRR does not do that here (the DIS r3 advertises <code>Holding timer: 30</code> in chapter 3's capture).</p>
+    <p><strong>Holding time</strong> is set by the <em>sender</em>: it tells the receiver how long to keep the adjacency without another hello. FRR advertises hello interval × multiplier, 3 s × 10 = 30 s by default. The receiver restarts its timer on every accepted hello, so the <code>Holdtime</code> column in <code>show isis neighbor</code> counts down from 30 and jumps back. If it ever reaches 0, the adjacency goes Down. The ×10 multiplier is ISO 10589's default, which FRR follows; many other implementations use 10 s × 3. The standard also has the DIS send LAN hellos at one third of the interval, so on many implementations a DIS shows about a 10 s holding time; FRR does not do that here (the DIS r3 advertises <code>Holding timer: 30</code> in chapter 3's capture).</p>
     <p><strong>Hello padding.</strong> ISO/IEC 10589 has each router pad its hellos with Padding TLVs (type 8) up to the link MTU. If one end's MTU is smaller, the other end's full-size hellos never reach it, so a new adjacency cannot finish the handshake: the end with the larger MTU hears the other and sits in Initializing. Without padding, small hellos would pass, the adjacency would come up, and full-size LSPs would later be dropped with no visible error. RFC 3719 collects the interoperability notes on padding. Here the PDU length is 1497: the 1500-byte MTU minus 3 bytes of LLC. <a onclick="go('r1-mtu')">R1</a> breaks exactly this, and shows a wrinkle for an adjacency that was already Up.</p>
   </div>
 
@@ -1601,7 +1601,7 @@ r3.58-00                   27   0x00000001  0x7e22     (44)   0/0/0
       <li>Before: r3 is DIS, and its pseudonode LSP <code>r3.xx-00</code> is present.</li>
       <li>After: r3 has left the LAN, so r1 and r2 elect r2 as DIS and r2 originates a new pseudonode, <code>r2.xx-00</code>. r1 and r2 re-originate their own LSPs with a higher sequence number to point at it.</li>
       <li>The old pseudonode is still listed, but with <code>PduLen 27</code> (header only) and its Holdtime in parentheses. FRR shows the ZeroAgeLifetime countdown in parentheses for a purged LSP.</li>
-      <li>The wire line shows who purged it: source MAC <code>02:00:00:00:02:01</code>, r2's LAN port. r3 was cut off from the LAN and could not purge its own pseudonode, so the new DIS did, rather than leave it to age out over most of 1200 s.</li>
+      <li>The wire line shows who purged it: source MAC <code>02:00:00:00:02:01</code>, r2's LAN port. r3 was cut off from the LAN and could not purge its own pseudonode, so the new DIS did (FRR does this; the standard does not require it), rather than leave it to age out over most of 1200 s.</li>
       <li><code>r3.00-00</code>, r3's own LSP, stays at its old sequence number and simply ages: r3 can no longer reach anyone to refresh it. The standard's two-way check (<a onclick="go('b5-spf')">chapter 5</a>) means SPF does not use it: no other router lists an adjacency to r3 any more.</li>
     </ul>
   </div>
@@ -1609,7 +1609,7 @@ r3.58-00                   27   0x00000001  0x7e22     (44)   0/0/0
   <details class="deep">
     <summary>Deep dive: sequence-number wrap and who may purge</summary>
     <p>A 32-bit sequence number that grows by one per change will not wrap in practice. If it ever reached the maximum, the standard (ISO/IEC 10589 §7.3.16.1) has the originator stop taking part in IS-IS for MaxAge + ZeroAgeLifetime, about 21 minutes, so every old copy ages out, and then restart at 1.</p>
-    <p>A router that reboots and starts again at sequence 1 is a different case, handled by a different rule (ISO/IEC 10589 §7.3.16.1). Its neighbors still hold its old, higher-numbered LSP and flood it back. When a router receives its <em>own</em> LSP with a higher sequence number than the one it holds, it immediately re-originates the LSP with a sequence number one above the received one. Nothing waits for anything to age out.</p>
+    <p>A router that reboots and starts again at sequence 1 is a different case, handled by another rule in the same clause (ISO/IEC 10589 §7.3.16.1). Its neighbors still hold its old, higher-numbered LSP and flood it back. When a router receives its <em>own</em> LSP with a higher sequence number than the one it holds, it immediately re-originates the LSP with a sequence number one above the received one. Nothing waits for anything to age out.</p>
     <p>Purges by anyone other than the originator are hard to trace, because the purged LSP carries no body. RFC 6232 adds a Purge Originator Identification TLV so you can see who purged; it is out of scope here.</p>
   </details>
 </section>
@@ -1753,7 +1753,7 @@ IS-IS paths to level-1 routers that speak IP
       <li><code>192.0.2.0/31 40</code> is r1's own link to r7, listed with r7's advertisement: r7 at 20 plus r7's prefix metric 20, over both next hops. r1 advertises it too, at 20, but FRR's IPv4 table shows the best remote advertisement for a subnet r1 is attached to; zebra installs the connected route (distance 0) instead (<a onclick="go('map')">The Map</a> shows it <code>inactive</code>).</li>
       <li><code>192.0.2.2/31 20</code> (the r2–r7 link) is reached only via r2, at 10 + 10. r7 advertises the same subnet too, but at 20 + 10 = 30, which loses.</li>
       <li><code>0.0.0.0/0 10</code> via r3: the ATT default from step 2.</li>
-      <li><code>203.0.113.1/32 0</code> with no next hop is r1's own loopback. <code>198.51.100.0/24 20</code> is the LAN as advertised by r2 and r3; r1 is attached to it, so the kernel's connected route wins (the <code>inactive</code> entries in <a onclick="go('map')">The Map</a>'s capture).</li>
+      <li><code>203.0.113.1/32 0</code> with no next hop is r1's own loopback. <code>198.51.100.0/24 20</code> is the LAN as advertised by r2 and r3; r1 is attached to it, so zebra's connected route (distance 0) beats IS-IS (115) (the <code>inactive</code> entries in <a onclick="go('map')">The Map</a>'s capture).</li>
       <li>The <code>implicit-null</code> labels are Segment Routing (<a onclick="go('b8-sr-mpls')">chapter 8</a>).</li>
     </ul>
     <p>Captures here use <code>spf-interval 1</code>, so SPF runs within a second of a database change. Production networks use back-off timers instead; tuning them is a fast-convergence topic beyond this guide.</p>
@@ -2389,7 +2389,7 @@ Chunks:
     <p>Two helpers come in when those five are silent:</p>
     <ul>
       <li><code>show isis summary</code>: the router's own NET (so its area) and per-PDU-type drop counters.</li>
-      <li>Debug logs. A hello dropped before the adjacency state machine sees it leaves no trace in <code>show isis neighbor</code>. FRR names the reason only in a debug log: <code>debug isis adj-packets</code> for area mismatches, <code>debug isis events</code> for authentication failures, <code>debug isis update-packets</code> for LSPs. Send it to a file, read it, and switch it off again. In FRR: <code>log file &lt;path&gt; debugging</code> (configuration mode), then <code>debug isis &lt;type&gt;</code>; afterwards <code>no debug isis &lt;type&gt;</code> and <code>no log file</code>. On a busy production router, keep the window short.</li>
+      <li>Debug logs. A hello dropped before the adjacency state machine sees it leaves no trace in <code>show isis neighbor</code>. FRR names the reason only in a debug log: <code>debug isis adj-packets</code> for area mismatches, <code>debug isis events</code> for authentication failures, <code>debug isis update-packets</code> for LSPs. Send it to a file, read it, and switch it off again. FRR has one log file, so first note any <code>log file</code> line in <code>show running-config</code>. Then, in configuration mode, <code>log file &lt;path&gt; debugging</code> and <code>debug isis &lt;type&gt;</code>; afterwards <code>no debug isis &lt;type&gt;</code>, and put the noted <code>log file</code> line back (<code>no log file</code> only if there was none). On a busy production router, keep the window short.</li>
     </ul>
   </div>
 
@@ -3064,6 +3064,7 @@ seq_climb=no
       <li>On r1: <code>show ipv6 route 2001:db8::7/128</code>, the same router's IPv6 loopback.</li>
       <li>On r1: <code>show isis database detail r7.00-00</code>, and a healthy router's LSP to compare.</li>
       <li>On r1: <code>show isis route</code> and <code>show isis topology</code>.</li>
+      <li>On r1 and r7: <code>show running-config</code>, to compare the IS-IS router blocks.</li>
     </ol>
   </div>
 
@@ -3992,7 +3993,7 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
 
   <div class="card">
     <h2>Debug logs</h2>
-    <p>For hellos dropped before the state machine, the reason is only in a debug log. Send it to a file, read it, and switch it off.</p>
+    <p>For hellos dropped before the state machine, the reason is only in a debug log. Send it to a file, read it, and switch it off; FRR has one log file, so restore any <code>log file</code> line the router already had (<a onclick="go('t0-method')">the method page</a>).</p>
     <table class="tbl">
       <tr><th>Command</th><th>Line to look for</th><th>Tree node</th></tr>
       <tr><td><code>debug isis adj-packets</code></td><td><code>Area mismatch, level 1 IIH on &lt;ifname&gt;</code></td><td><code>adj.area</code></td></tr>
@@ -4106,8 +4107,8 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
       <li><strong>IPv6 transit</strong> forwarding is off, so IPv6 captures are control plane (<a onclick="go('b7-dual-stack')">chapter 7</a>).</li>
       <li><strong>SRv6</strong> endpoint behaviors need sysctls too, so the SIDs of <a onclick="go('b9-srv6')">chapter 9</a> are advertised but not forwarded.</li>
     </ul>
-    <p>IPv4 forwarding works, which is what Part II's traceroutes use. A new network namespace copies its IPv4 settings from the host's initial namespace, not from the namespace that created it, while its IPv6 settings start at their defaults. Docker hosts normally run with <code>net.ipv4.ip_forward=1</code>, and the captures' traceroutes show forwarding on. Adjacencies, flooding, SPF and every IS-IS table are fully real.</p>
-    <div class="info orange"><strong>Caveat:</strong> on a host with <code>net.ipv4.ip_forward=0</code>, every router namespace starts with forwarding off, and Part II's traceroutes stop at the first router, marked as unreachable (<code>!H</code> or <code>!N</code>), even when IS-IS is healthy. Check <code>sysctl net.ipv4.ip_forward</code> on the host.</div>
+    <p>IPv4 forwarding works, which is what Part II's traceroutes use. With the kernel default <code>net.core.devconf_inherit_init_net=0</code>, a new network namespace copies its IPv4 settings from the host's initial namespace, not from the namespace that created it, while its IPv6 settings start at their defaults. Docker hosts normally run with <code>net.ipv4.ip_forward=1</code>, and the captures' traceroutes show forwarding on. Adjacencies, flooding, SPF and every IS-IS table are fully real.</p>
+    <div class="info orange"><strong>Caveat:</strong> on a host with <code>net.ipv4.ip_forward=0</code>, or with <code>net.core.devconf_inherit_init_net=2</code> (new namespaces start from kernel defaults), every router namespace starts with forwarding off, and Part II's traceroutes stop at the first router, marked as unreachable (<code>!H</code> or <code>!N</code>), even when IS-IS is healthy. Check <code>sysctl net.ipv4.ip_forward net.core.devconf_inherit_init_net</code> on the host.</div>
   </div>
 
   <div class="card">
@@ -4568,8 +4569,13 @@ done
 # that the kit did not create: it must be absent, carry the .isis-lab-kit marker, or be an older
 # kit copy (lab.sh and captures.tsv present).
 up() {
-  &quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &quot;[ ! -e $RDIR ] || [ -e $RDIR/.isis-lab-kit ] || { [ -f $RDIR/lab.sh ] &amp;&amp; [ -f $RDIR/captures.tsv ]; }&quot; \
-    || { echo &quot;remote.sh: ~/$RDIR on the host was not created by this kit; move it away first&quot; &gt;&amp;2; exit 2; }
+  local rc=0
+  &quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &quot;[ ! -e $RDIR ] || [ -e $RDIR/.isis-lab-kit ] || { [ -f $RDIR/lab.sh ] &amp;&amp; [ -f $RDIR/captures.tsv ]; } || exit 3&quot; || rc=$?
+  case $rc in
+    0) ;;
+    3) echo &quot;remote.sh: ~/$RDIR on the host was not created by this kit; move it away first&quot; &gt;&amp;2; exit 2 ;;
+    *) echo &quot;remote.sh: cannot check ~/$RDIR on the host (ssh exit $rc: unreachable host or login refused?)&quot; &gt;&amp;2; exit 2 ;;
+  esac
   rsync -az --delete -e &quot;$RSH&quot; ./ &quot;$LAB_HOST:$RDIR/&quot;
 }
 build() { &quot;${SSH[@]}&quot; &quot;$LAB_HOST&quot; &quot;cd $RDIR &amp;&amp; timeout $RUN_TIMEOUT docker build -q -t isis-lab - &lt; Dockerfile&quot;; }
@@ -5056,7 +5062,7 @@ exit $run_rc
       card.replaceChildren();
       if (typeof cur !== 'string') {
         card.className = 'tree-card end';
-        card.append(el('div', 'tree-kind', 'Outside this guide\'s faults'), rich('p', 'tree-p', cur.end));
+        card.append(el('div', 'tree-kind', 'End of this tree'), rich('p', 'tree-p', cur.end));
         if (cur.see) {
           const p = el('p', 'tree-p', 'See: ');
           cur.see.forEach((id, i) => { if (i) p.append(', '); p.append(sectionLink(id, document.querySelector('#' + id + ' h1')?.textContent || id)); });

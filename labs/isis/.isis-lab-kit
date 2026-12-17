@@ -1,1 +1,2 @@
-# Marks this directory as an IS-IS lab kit copy; remote.sh only rsyncs --delete into a directory carrying it.
+# Marks this directory as an IS-IS lab kit copy. remote.sh rsyncs --delete only into a host directory that is
+# absent, carries this marker, or is an older kit copy (lab.sh and captures.tsv present).
