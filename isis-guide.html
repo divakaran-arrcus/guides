@@ -3818,7 +3818,7 @@ traceroute to 192.0.2.10 (192.0.2.10), 5 hops max, 46 byte packets
       "answers": [
         { "a": "Yes: the originator is in the topology", "next": "route.tlv" },
         { "a": "No, and an LSP on the path shows OL = 1", "next": "route.overload" },
-        { "a": "No, and no LSP on the path has OL set", "end": "By the standard, SPF uses a link only if both ends list each other (the two-way check); implementations differ in how strictly they apply it (R6 shows FRR accepting a narrow back-link). Compare the two ends' IS Reachability entries for each link toward the originator: a missing direction is the usual cause. With multi-topology, also check that both ends run the same topologies (MT Router Info). None of this guide's rungs plants that.", "see": ["b5-spf", "b7-dual-stack"] }
+        { "a": "No, and no LSP on the path has OL set", "end": "By the standard, SPF uses a link only if both ends list each other (the two-way check); implementations differ in how strictly they apply it (in R6, FRR 10.7.1 keeps r7 in the topology although r7 lists its links back only in narrow TLV 2). Compare the two ends' IS Reachability entries for each link toward the originator: a missing direction is the usual cause. With multi-topology, also check that both ends run the same topologies (MT Router Info). None of this guide's rungs plants that.", "see": ["b5-spf", "b7-dual-stack"] }
       ]
     },
     {
