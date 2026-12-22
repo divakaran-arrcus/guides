@@ -2,3 +2,21 @@
 00-env	Dockerfile,lab.sh,topo.tsv	./lab.sh up >/dev/null && ./lab.sh vtysh r1 'show version' | head -1 | sed -E 's/Linux\(([0-9]+\.[0-9]+)[^)]*\)/Linux(\1)/'; tshark --version | head -1; ./lab.sh sh s1 /opt/venv/bin/python -c 'import scapy; print("scapy", scapy.VERSION)'; /opt/venv/bin/pytest --version; echo '--- s1 links and routes ---'; ./lab.sh sh s1 ip -br link; ./lab.sh sh s1 ip route; ./lab.sh sh s1 ip -o link show type veth | wc -l
 00.up	lab.sh,topo.tsv,configs/r1.conf,configs/r2.conf	./lab.sh up && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis neighbor' && ./lab.sh vtysh r2 'show ip route isis'
 t.fresh	lab.sh	./lab.sh up >/dev/null && ./lab.sh up; echo rc=$?
+m1.objects	lab.sh,topo.tsv,sessions/m1-objects.py	./lab.sh up s1 r1 >/dev/null && ./lab.sh py s1 sessions/m1-objects.py
+m2.layers	lab.sh,topo.tsv,sessions/m2-layers.py	./lab.sh up s1 r1 >/dev/null && ./lab.sh py s1 sessions/m2-layers.py
+m3.show-vs-show2	lab.sh,topo.tsv,sessions/m3-show.py	./lab.sh up s1 r1 >/dev/null && ./lab.sh py s1 sessions/m3-show.py
+m3.hexdump	lab.sh,topo.tsv,sessions/m3-hexdump.py	./lab.sh up s1 r1 >/dev/null && ./lab.sh py s1 sessions/m3-hexdump.py
+m3.layer-offsets	lab.sh,topo.tsv,sessions/m3-offsets.py	./lab.sh up s1 r1 >/dev/null && ./lab.sh py s1 sessions/m3-offsets.py
+m4.dissect	lab.sh,topo.tsv,sessions/m4-dissect.py	./lab.sh up s1 r1 >/dev/null && ./lab.sh py s1 sessions/m4-dissect.py
+m5.sets	lab.sh,topo.tsv,sessions/m5-sets.py	./lab.sh up s1 r1 >/dev/null && ./lab.sh py s1 sessions/m5-sets.py
+m6.pcap	lab.sh,topo.tsv,configs/r1.conf,configs/r2.conf,sessions/m6-pcap.py	./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh pcap r1 r1-e0 12 && ./lab.sh py s1 sessions/m6-pcap.py
+w1.where	lab.sh,topo.tsv,sessions/w1-where.py	./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w1-where.py
+w2.send	lab.sh,topo.tsv,configs/r1.conf,sessions/w2-send.py	./lab.sh up >/dev/null && ./lab.sh wait-converged && { ./lab.sh pcap r1 r1-e0 12 'icmp or arp' >/dev/null & pc=$!; } && sleep 1 && ./lab.sh py s1 sessions/w2-send.py && wait $pc && echo '--- on r1-e0 ---' && tshark -r /tmp/r1-r1-e0.pcap -T fields -e eth.src -e eth.dst -e _ws.col.Protocol -e _ws.col.Info 2>/dev/null | grep -E 'ICMP.*id=0x5ca1|ARP'
+w3.sr	lab.sh,topo.tsv,configs/r1.conf,configs/r2.conf,sessions/w3-sr.py	./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w3-sr.py
+w3.traceroute	lab.sh,topo.tsv,configs/r1.conf,configs/r2.conf,sessions/w3-traceroute.py	./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w3-traceroute.py
+w4.sniff	lab.sh,topo.tsv,configs/r1.conf,sessions/w4-sniff.py	./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w4-sniff.py
+w4.race	lab.sh,topo.tsv,configs/r1.conf,sessions/w4-race.py	./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w4-race.py
+w4.async-timeout	lab.sh,topo.tsv,configs/r1.conf,sessions/w4-async-timeout.py	./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w4-async-timeout.py
+w5.rst	lab.sh,topo.tsv,configs/r1.conf,configs/r2.conf,sessions/w5-rst.py	./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w5-rst.py
+w5.handshake	lab.sh,topo.tsv,configs/r1.conf,configs/r2.conf,sessions/w5-handshake.py	./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh sh s1 iptables -A OUTPUT -p tcp --tcp-flags RST RST -j DROP && ./lab.sh sh s1 iptables -S OUTPUT && ./lab.sh py s1 sessions/w5-handshake.py
+w5.offload	lab.sh,topo.tsv,configs/r1.conf,configs/r2.conf,sessions/w5-offload.py	./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w5-offload.py && echo '--- tcpdump in s1 ---' && { ./lab.sh sh s1 timeout 5 tcpdump -nn -vv -c 1 -i s1-e0 'tcp and src host 203.0.113.2' 2>/dev/null & pc=$!; } && sleep 1 && ./lab.sh sh s1 /opt/venv/bin/python -c 'from scapy.all import *; conf.verb=0; send(IP(dst="203.0.113.2")/TCP(sport=40003, dport=8080, flags="S"))' && wait $pc
