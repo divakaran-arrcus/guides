@@ -16,7 +16,8 @@
 #   ./lab.sh bg-wait <node> <regex> [secs]  wait until a line of the bg log matches (default 30 s)
 #   ./lab.sh bg-log <node>               print the bg log
 #   ./lab.sh bg-stop <node>              stop the bg job
-#   ./lab.sh harness [pytest args]       up, wait-converged, pytest harness in s1 (-q unless args), down; exits with pytest's status
+#   ./lab.sh harness [pytest args]       up, wait-converged, pytest harness in s1 (-q unless args), down;
+#                                        exits with pytest's status or 10/11/12/130 (see cmd_harness)
 #
 # py, unit, bg and harness run with cwd /lab, PYTHONPATH=/lab and /opt/venv/bin first on PATH.
 # Exit codes: 0 ok, 2 usage / lab already up, 3 timeout (wait-converged, bg-wait); harness: see cmd_harness.

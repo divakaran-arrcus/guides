@@ -130,8 +130,8 @@ def start_speaker(lab):
     for h in handles:
         try:
             h.stop()
-        except RuntimeError as e:
-            errors.append(str(e))
+        except Exception as e:   # a vtysh error too: still stop the rest
+            errors.append(repr(e))
     if errors:
         pytest.fail("speaker teardown: " + "; ".join(errors))
 
@@ -156,7 +156,8 @@ def armed_sniffer(iface, bpf):
     s.start()
     if not armed.wait(5):
         # stop() is a no-op until the socket is open. A failed open ends the
-        # thread with s.exception set; a late one can still be stopped.
+        # thread with s.exception set. One that opens within the next second is
+        # stopped here; one that opens later keeps sniffing until the process ends.
         s.thread.join(1)
         if armed.is_set():
             s.stop()

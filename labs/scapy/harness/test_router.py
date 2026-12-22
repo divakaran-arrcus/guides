@@ -14,9 +14,12 @@ def test_adjacency_up(start_speaker):
 
 def test_prefix_on_r2(start_speaker):
     """A prefix no other test uses, so only this run's LSP can put it on r2:
-    r1 keeps an earlier run's LSP until its lifetime (1200 s) runs out."""
-    h = start_speaker(prefix="203.0.113.97/32")
-    assert wait_for(lambda: h.status.get("lsp_seq") and r1_seq_of("scapy.00-00") == h.status["lsp_seq"], 10), h.status
+    r1 keeps an earlier run's LSP until its lifetime (1200 s) runs out. The old
+    and new copies can both be seq 1, and r1 may keep its own until its next CSNP
+    (every 10 s) makes the speaker outrank it, hence 20 s."""
+    start_speaker(prefix="203.0.113.97/32")
+    holds = lambda: "203.0.113.97/32" in vtysh("r1", "show isis database detail scapy.00-00")
+    assert wait_for(holds, 20), vtysh("r1", "show isis database detail scapy.00-00")
     assert wait_for(lambda: "203.0.113.97/32" in vtysh("r2", "show ip route isis"), 10)
 
 
@@ -24,7 +27,8 @@ def test_restart_replaces_stale_lsp(start_speaker):
     """After a restart, r1 ends up holding the new content, whatever the seq race does.
 
     The first run advertises 203.0.113.98/32, the restarted one .99. The new run
-    starts again at seq 1, so r1 sees the same seq with a different checksum. FRR
+    starts at seq 1, or just above r1's copy if it saw that copy first. At seq 1
+    r1 sees the same seq with a different checksum. FRR
     sometimes takes the new copy at once, and sometimes keeps its own and lists it
     in the next CSNP, which makes the speaker outrank it with seq 2 (both measured).
     Either way it converges on the new content, and then stays put."""
