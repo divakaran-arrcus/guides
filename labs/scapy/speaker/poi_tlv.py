@@ -16,8 +16,10 @@ class ISIS_PurgeOriginatorTlv(isis.ISIS_GenericTlv):
         # len covers the count byte plus 6 bytes per system ID.
         FieldLenField("len", None, length_of="sysids", fmt="B", adjust=lambda pkt, x: x + 1),
         FieldLenField("count", None, count_of="sysids", fmt="B"),
+        # Bound the list by len, not count: if a sender's count disagrees with its
+        # len, the list must still stop at the TLV's end instead of eating the next TLV.
         FieldListField("sysids", [], isis.ISIS_SystemIdField("", "0000.0000.0000"),
-                       count_from=lambda pkt: pkt.count),
+                       length_from=lambda pkt: pkt.len - 1),
     ]
 
 

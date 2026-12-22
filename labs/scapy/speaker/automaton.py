@@ -3,7 +3,8 @@
     python -m speaker.automaton --iface s1-e0 --duration 60 [--no-flood]
 
 States DOWN -> INIT -> UP, and END when --duration runs out. It prints the
-same lines as loop.py (state, lsp seq, psnp req, summary).
+same lines as loop.py (state, lsp seq, psnp req, summary), and has the same
+scope: one other router on the LAN, one PSNP request from the first CSNP.
 """
 import argparse
 import json
@@ -12,8 +13,8 @@ import time
 from scapy.all import ATMT, Automaton, Dot3, conf, raw
 from scapy.contrib.isis import ISIS_IsNeighbourTlv, ISIS_L1_CSNP, ISIS_L1_LAN_Hello, ISIS_L1_LSP, ISIS_L1_PSNP
 
-from speaker.isis_pdus import (NO_LAN_ID, OWN_LSP, SPEAKER, SeqExhausted, csnp_entries, csnp_lacks, iih, lsp,
-                               own_seq_seen, psnp, requested_lsps, should_bump)
+from speaker.isis_pdus import (NO_LAN_ID, OWN_LSP, REFRESH_EVERY, SPEAKER, SeqExhausted, csnp_entries, csnp_lacks,
+                               iih, lsp, next_seq, own_seq_seen, psnp, requested_lsps, should_bump)
 
 HELLO_EVERY = 3
 HOLDTIME = 10
@@ -43,6 +44,7 @@ class IsisSpeaker(Automaton):
         self.status = dict(neighbor_mac=None, lan_id=None, state=None, lsp_seq=0, lsps_sent=0)
         self.hold_until = 0.0
         self.own_cksum = self.own_lan_id = None
+        self.own_at = 0.0
         self.seen_seq = 0
         self.asked = False
         self.exhausted = False
@@ -51,6 +53,8 @@ class IsisSpeaker(Automaton):
     # ---- helpers -------------------------------------------------------
     def enter(self, name):
         self.where = name.upper()
+        if self.exhausted:
+            return                           # frozen, as in loop.py: the state line stays SeqExhausted
         if self.status["state"] != name:
             self.status["state"] = name
             say("state", name)
@@ -63,16 +67,27 @@ class IsisSpeaker(Automaton):
         b = raw(lsp(seq, self.status["lan_id"]))
         self.own_cksum = Dot3(b)[ISIS_L1_LSP].checksum
         self.own_lan_id = self.status["lan_id"]
+        self.own_at = time.monotonic()
         self.status["lsp_seq"] = seq
         self.status["lsps_sent"] += 1
         self.send(Dot3(b))
         say("lsp seq", seq)
 
+    def exhaust(self):
+        say("seq exhausted")
+        self.status["state"] = "SeqExhausted"
+        say("state SeqExhausted")
+        self.exhausted = True
+
     def maybe_originate(self):
+        """Originate when the LAN ID is new to us, or when our LSP is due a refresh."""
         lan = self.status["lan_id"]
         if (self.flood and not self.exhausted and lan not in (None, NO_LAN_ID)
-                and self.own_lan_id != lan):
-            self.originate(max(self.status["lsp_seq"], self.seen_seq) + 1)
+                and (self.own_lan_id != lan or time.monotonic() - self.own_at >= REFRESH_EVERY)):
+            try:
+                self.originate(next_seq(max(self.status["lsp_seq"], self.seen_seq)))
+            except SeqExhausted:
+                self.exhaust()
 
     def resend(self):
         self.send(lsp(self.status["lsp_seq"], self.own_lan_id))
@@ -88,8 +103,7 @@ class IsisSpeaker(Automaton):
         try:
             new = should_bump(self.status["lsp_seq"], self.own_cksum, seen)
         except SeqExhausted:
-            say("seq exhausted")
-            self.exhausted = True
+            self.exhaust()
             return
         if new is not None:
             self.originate(new)
@@ -103,6 +117,8 @@ class IsisSpeaker(Automaton):
             self.hold_until = time.monotonic() + h.holdingtime
             heard = [m for t in h.tlvs if isinstance(t, ISIS_IsNeighbourTlv) for m in t.neighbours]
             want = "UP" if SPEAKER["mac"] in heard else "INIT"
+            if self.exhausted:
+                want = self.where                # frozen, as in loop.py
             if want != self.where:
                 raise getattr(self, want)()
             if want == "UP":
@@ -131,10 +147,12 @@ class IsisSpeaker(Automaton):
         """Every HELLO_EVERY seconds, in every state: end, hold timer, hello."""
         if time.monotonic() >= self.end:
             raise self.END()
-        if self.where != "DOWN" and time.monotonic() > self.hold_until:
+        if not self.exhausted and self.where != "DOWN" and time.monotonic() > self.hold_until:
             self.status.update(neighbor_mac=None, lan_id=None)
             raise self.DOWN()
         self.hello()
+        if self.where == "UP":
+            self.maybe_originate()           # the periodic refresh
 
     # ---- states --------------------------------------------------------
     @ATMT.state(initial=1)

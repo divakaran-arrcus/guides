@@ -25,6 +25,8 @@ ADDRESS = "198.51.100.100"          # s1-e0, advertised in TLV 132
 OWN_LSP = SPEAKER["sysid"] + ".00-00"
 NO_LAN_ID = "0000.0000.0000.00"     # what r1 sends before a DIS is elected
 MAX_SEQ = 0xFFFFFFFF
+LIFETIME = 1200                     # seconds; what our LSP asks others to hold it
+REFRESH_EVERY = 900                 # re-originate well before LIFETIME runs out (ISO 10589 7.3.13)
 
 
 class SeqExhausted(Exception):
@@ -51,7 +53,7 @@ def iih(neighbors, lan_id=None, holdtime=10, **hdr):
                                     priority=0, lanid=lan_id or NO_LAN_ID, tlvs=tlvs), **hdr)
 
 
-def lsp(seq, lan_id, lifetime=1200, prefix=None, **hdr):
+def lsp(seq, lan_id, lifetime=LIFETIME, prefix=None, **hdr):
     """The speaker's LSP 0000.0000.0099.00-00.
 
     lan_id: the pseudonode it reaches (TLV 22), or None to leave TLV 22 out.
@@ -105,14 +107,14 @@ def csnp_lacks(csnp_pkt, lsp_id):
 
 
 def own_seq_seen(pkt, lsp_id):
-    """(seq, checksum) of lsp_id in an LSP or CSNP, or None if it isn't there."""
+    """(seq, checksum, lifetime) of lsp_id in an LSP or CSNP, or None if it isn't there."""
     if pkt.haslayer(ISIS_L1_LSP):
         l = pkt[ISIS_L1_LSP]
-        return (l.seqnum, l.checksum) if l.lspid == lsp_id else None
+        return (l.seqnum, l.checksum, l.lifetime) if l.lspid == lsp_id else None
     if pkt.haslayer(ISIS_L1_CSNP):
         for e in _entries(pkt[ISIS_L1_CSNP]):
             if e.lspid == lsp_id:
-                return (e.seqnum, e.checksum)
+                return (e.seqnum, e.checksum, e.lifetime)
     return None
 
 
@@ -120,14 +122,21 @@ def should_bump(own_seq, own_cksum, seen):
     """The own-LSP rule: the new sequence number, or None for no change.
 
     Bump only when the network holds a copy of our LSP that is newer (a higher
-    seq) or that differs from ours at the same seq (a different checksum).
-    The in-sync case, which every periodic CSNP shows, changes nothing.
+    seq) or that differs from ours at the same seq (a different checksum),
+    or that is a purge (lifetime 0) of the seq we hold: ISO 10589 7.3.16.4
+    has the originator reissue it with a higher seq. The in-sync case, which
+    every periodic CSNP shows, changes nothing.
     """
     if seen is None:
         return None
-    seq, cksum = seen
-    if seq < own_seq or (seq == own_seq and cksum == own_cksum):
+    seq, cksum, lifetime = seen
+    if seq < own_seq or (seq == own_seq and cksum == own_cksum and lifetime > 0):
         return None
+    return next_seq(seq)
+
+
+def next_seq(seq):
+    """seq + 1, or SeqExhausted when seq is already the last one (0xFFFFFFFF)."""
     if seq >= MAX_SEQ:
-        raise SeqExhausted(f"seen seq {seq:#x}")
+        raise SeqExhausted(f"seq {seq:#x}")
     return seq + 1

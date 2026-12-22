@@ -7,7 +7,7 @@ from scapy.contrib.isis import (ISIS_CommonHdr, ISIS_L1_LAN_Hello, ISIS_L1_LSP, 
                                 ISIS_DynamicHostnameTlv)
 
 from speaker.isis_pdus import (ALL_L1_IS, SPEAKER, SeqExhausted, csnp_lacks, iih, lan_id_of, lsp,
-                               own_seq_seen, psnp, requested_lsps, should_bump)
+                               next_seq, own_seq_seen, psnp, requested_lsps, should_bump)
 
 R1_MAC = "02:00:00:00:01:00"
 LAN = "0000.0000.0001.10"
@@ -90,18 +90,20 @@ def test_psnp_and_csnp_helpers():
 
 
 def test_own_seq_seen():
-    assert own_seq_seen(redissect(csnp([(OWN, 7, 0x1234)])), OWN) == (7, 0x1234)
+    assert own_seq_seen(redissect(csnp([(OWN, 7, 0x1234)])), OWN) == (7, 0x1234, 1100)
     assert own_seq_seen(redissect(csnp([("0000.0000.0001.00-00", 7, 0x1234)])), OWN) is None
     l = redissect(lsp(4, LAN))
-    assert own_seq_seen(l, OWN) == (4, l[ISIS_L1_LSP].checksum)
+    assert own_seq_seen(l, OWN) == (4, l[ISIS_L1_LSP].checksum, 1200)
 
 
 @pytest.mark.parametrize("seen, want", [
-    ((5, 0xaaaa), None),       # in sync: no churn
-    ((4, 0x0001), None),
+    ((5, 0xaaaa, 1100), None),     # in sync: no churn
+    ((4, 0x0001, 1100), None),     # older: ignore
+    ((4, 0x0001, 0), None),        # purge of an older seq: ignore
     (None, None),
-    ((9, 0x0001), 10),
-    ((5, 0xbbbb), 6),
+    ((9, 0x0001, 1100), 10),       # newer: outrank it
+    ((5, 0xbbbb, 1100), 6),        # same seq, different content
+    ((5, 0xaaaa, 0), 6),           # purge of our current LSP: reissue (ISO 10589 7.3.16.4)
 ])
 def test_should_bump(seen, want):
     assert should_bump(5, 0xaaaa, seen) == want
@@ -109,4 +111,10 @@ def test_should_bump(seen, want):
 
 def test_should_bump_exhausted():
     with pytest.raises(SeqExhausted):
-        should_bump(5, 0xaaaa, (0xFFFFFFFF, 0x0001))
+        should_bump(5, 0xaaaa, (0xFFFFFFFF, 0x0001, 1100))
+
+
+def test_next_seq_guard():
+    assert next_seq(1) == 2
+    with pytest.raises(SeqExhausted):
+        next_seq(0xFFFFFFFF)

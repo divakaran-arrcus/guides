@@ -42,3 +42,15 @@ def test_poi_register_is_idempotent(table):
     poi_tlv.register()
     poi_tlv.register()
     assert table[13] == "ISIS_PurgeOriginatorTlv"
+
+
+def test_poi_lying_count_stays_inside_its_tlv(table):
+    """count says 2, len says one ID: the next TLV (an area TLV) must survive."""
+    poi_tlv.register()
+    lying = bytes.fromhex("0d07" "02" "000000000001")
+    area = bytes(isis.ISIS_AreaTlv(areas=[isis.ISIS_AreaEntry(areaid="49.0001")]))
+    first = isis._ISIS_GuessTlvClass(lying + area)
+    assert first.sysids == ["0000.0000.0001"]
+    assert first.count == 2
+    assert isinstance(first.payload, isis.conf.padding_layer)
+    assert bytes(first.payload) == area

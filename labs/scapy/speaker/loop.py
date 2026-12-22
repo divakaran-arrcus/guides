@@ -7,6 +7,12 @@ Output, one line each (other tools wait on these exact forms):
     lsp seq <n>                          each time the LSP is originated
     psnp req <n>                         when it asks the DIS for LSPs
     summary <json>                       at the end
+
+Scope, on purpose: one other router on the LAN (r1). The speaker keeps a
+single neighbor, the sender of the last hello; with a second IS on the LAN
+its state would follow whichever spoke last. It asks for LSPs once, from the
+first CSNP's range, which covers r1's whole LSDB here (a big LSDB splits its
+CSNPs into ranges, and a real IS requests per range).
 """
 import argparse
 import json
@@ -17,8 +23,8 @@ import time
 from scapy.all import AsyncSniffer, raw, sendp, Dot3
 from scapy.contrib.isis import ISIS_IsNeighbourTlv, ISIS_L1_CSNP, ISIS_L1_LAN_Hello, ISIS_L1_LSP, ISIS_L1_PSNP
 
-from speaker.isis_pdus import (NO_LAN_ID, OWN_LSP, SPEAKER, SeqExhausted, csnp_entries, csnp_lacks, iih, lsp,
-                               own_seq_seen, psnp, requested_lsps, should_bump)
+from speaker.isis_pdus import (NO_LAN_ID, OWN_LSP, REFRESH_EVERY, SPEAKER, SeqExhausted, csnp_entries, csnp_lacks,
+                               iih, lsp, next_seq, own_seq_seen, psnp, requested_lsps, should_bump)
 
 HELLO_EVERY = 3     # seconds
 HOLDTIME = 10       # what our hellos ask r1 to wait
@@ -41,7 +47,7 @@ def run(iface, duration, flood=True, stop=None, status=None):
     if not armed.wait(10):
         raise RuntimeError("sniffer did not start")
 
-    own = {"cksum": None, "lan_id": None, "seen": 0}  # what we flooded, and the highest seq seen for us
+    own = {"cksum": None, "lan_id": None, "seen": 0, "at": 0.0}  # what we flooded, when, and the highest seq seen
     hold_until = 0.0        # when r1's hellos expire
     asked = False           # PSNP request sent after this Up
     exhausted = False
@@ -51,8 +57,15 @@ def run(iface, duration, flood=True, stop=None, status=None):
             st["state"] = new
             say("state", new)
 
+    def exhaust():
+        nonlocal exhausted
+        say("seq exhausted")
+        exhausted = True
+        set_state("SeqExhausted")
+
     def originate(seq):
         f = lsp(seq, st["lan_id"])
+        own["at"] = time.monotonic()
         b = raw(f)
         own["cksum"] = Dot3(b)[ISIS_L1_LSP].checksum
         own["lan_id"] = st["lan_id"]
@@ -65,8 +78,14 @@ def run(iface, duration, flood=True, stop=None, status=None):
         sendp(lsp(st["lsp_seq"], own["lan_id"]), iface=iface, verbose=False)
         st["lsps_sent"] += 1
 
+    def originate_next():
+        """Originate with the next seq: above our own and above any stale copy seen."""
+        try:
+            originate(next_seq(max(st["lsp_seq"], own["seen"])))
+        except SeqExhausted:
+            exhaust()
+
     def check_own(pkt):
-        nonlocal exhausted
         seen = own_seq_seen(pkt, OWN_LSP)
         if seen is None or not flood:
             return
@@ -76,9 +95,7 @@ def run(iface, duration, flood=True, stop=None, status=None):
         try:
             new = should_bump(st["lsp_seq"], own["cksum"], seen)
         except SeqExhausted:
-            say("seq exhausted")
-            exhausted = True
-            set_state("SeqExhausted")
+            exhaust()
             return
         if new is not None:
             originate(new)
@@ -96,10 +113,11 @@ def run(iface, duration, flood=True, stop=None, status=None):
                 st.update(neighbor_mac=None, lan_id=None)
                 asked = False
                 set_state("Down")
-            # Originate once Up and the DIS has a LAN ID; again if the LAN ID changes.
+            # Originate once Up and the DIS has a LAN ID; again if the LAN ID changes,
+            # and every REFRESH_EVERY seconds so the LSP never ages out.
             if (flood and not exhausted and st["state"] == "Up" and st["lan_id"] not in (None, NO_LAN_ID)
-                    and own["lan_id"] != st["lan_id"]):
-                originate(max(st["lsp_seq"], own["seen"]) + 1)
+                    and (own["lan_id"] != st["lan_id"] or now - own["at"] >= REFRESH_EVERY)):
+                originate_next()
             try:
                 pkt = rx.get(timeout=0.2)
             except queue.Empty:
