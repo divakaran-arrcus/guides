@@ -49,4 +49,4 @@ docker build -t l3vpn-lab - < Dockerfile
 2. From the repository root: `node scripts/sync-labs.mjs l3vpn --write`, then `node --test scripts/test/l3vpn-*.test.mjs`.
 
 The captures in this directory come from an arm64 Linux VM (kernel 6.12) on 2026-12-22. VPN labels, interface indexes
-and timers differ on every run. `remote.sh` hasn't been tried against a real host yet.
+and timers differ on every run. `remote.sh` has not been tried against a real host yet.

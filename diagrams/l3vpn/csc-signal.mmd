@@ -4,7 +4,7 @@ sequenceDiagram
   participant r2 as r2
   participant r5 as r5
   participant cc2 as cc2
-  cc2->>r5: labeled unicast:<br/>my loopback, label a
+  cc2->>r5: labeled unicast:<br/>my loopback, implicit null
   r5->>r2: VPNv4: cc2's loopback,<br/>VPN label b
   r2->>cc1: labeled unicast:<br/>cc2's loopback, label c
   cc1->>cp1: labeled unicast or LDP:<br/>cc2's loopback, label d
