@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -119,6 +120,15 @@ for (const r of RUNGS) {
     assert.ok(!passes(`${r}.before`, expects(`${r}.broken`)), 'the healthy capture looks broken');
   });
 }
+
+test('every capture is newer than its sources, shown in the guide or not', () => {
+  const now = {};
+  for (const [id, srcs, cmd] of tsv('captures.tsv')) {
+    const head = read('captures', `${id}.txt`).split('\n');
+    const want = srcs.split(',').map((f) => `# src ${f} ${now[f] ??= createHash('sha256').update(readFileSync(join(LAB, f))).digest('hex')}`);
+    assert.deepEqual(head.slice(0, want.length + 1), [...want, `# cmd ${cmd}`], `${id} is stale: capture it again`);
+  }
+});
 
 test('no capture contains a kit error', () => {
   for (const f of readdirSync(join(LAB, 'captures'))) {

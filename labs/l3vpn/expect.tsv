@@ -3,6 +3,7 @@
 # fixed values (Prefix-SIDs, the hand-installed 3006x) are written out.
 00.up	ce1\$ ping
 00.up	3 packets received, 0% packet loss
+00.up	!100% packet loss
 b1.vrf	vrf table 10 
 b1.vrf	lookup \[l3mdev-table\]
 b1.vrf	10\.2\.2\.0/24 .*encap mpls  16005/[0-9]+ 
@@ -66,7 +67,8 @@ b10.hub	10\.2\.2\.0/24 +172\.16\.31\.1
 b11.routes	10\.250\.6\.0/24
 b11.routes	10\.100\.1\.0/24
 b11.routes	10\.200\.1\.1/32
-b11.routes	0% packet loss
+b11.routes	3 packets received, 0% packet loss
+b11.routes	!100% packet loss
 b11.rt	RT:65000:100$
 b11.rt	RT:65000:100 RT:65000:310$
 b12.override	65000 65000 i
@@ -90,17 +92,21 @@ b17.path	^IP 10\.8\.8\.1 > 10\.9\.9\.1
 b17.path	label 30063/
 r1-export.before	3 packets received, 0% packet loss
 r1-export.before	^  export vpn
+r1-export.before	!100% packet loss
 r1-export.broken	% Network not in table
 r1-export.broken	Network unreachable
 r1-export.fixed	3 packets received, 0% packet loss
 r1-export.fixed	^  export vpn
+r1-export.fixed	!100% packet loss
 r2-rt.before	3 packets received, 0% packet loss
 r2-rt.before	rt vpn (both|import) 65000:100
+r2-rt.before	!100% packet loss
 r2-rt.broken	rt vpn import 65000:110
 r2-rt.broken	Network unreachable
 r2-rt.broken	RT:65000:100
 r2-rt.fixed	3 packets received, 0% packet loss
 r2-rt.fixed	rt vpn (both|import) 65000:100
+r2-rt.fixed	!100% packet loss
 r3-extcomm.before	RT:65000:100
 r3-extcomm.before	Known via "bgp"
 r3-extcomm.broken	% Network not in table
@@ -117,15 +123,19 @@ r5-rd.broken	Paths: \(2 available
 r5-rd.fixed	table entry for 65000:22:10\.1\.1\.1/32
 r6-no-host-route.before	3 packets received, 0% packet loss
 r6-no-host-route.before	Resolved prefix 203\.0\.113\.2/32
+r6-no-host-route.before	!100% packet loss
 r6-no-host-route.broken	Resolved prefix 203\.0\.113\.0/24
 r6-no-host-route.broken	Network unreachable
 r6-no-host-route.fixed	3 packets received, 0% packet loss
 r6-no-host-route.fixed	Resolved prefix 203\.0\.113\.2/32
+r6-no-host-route.fixed	!100% packet loss
 r7-asloop.before	3 packets received, 0% packet loss
 r7-asloop.before	10\.1\.1\.0/24 +172\.16\.2\.1
+r7-asloop.before	!100% packet loss
 r7-asloop.broken	Network unreachable
 r7-asloop.fixed	3 packets received, 0% packet loss
 r7-asloop.fixed	10\.1\.1\.0/24 +172\.16\.2\.1
+r7-asloop.fixed	!100% packet loss
 r8-6vpe.before	BGP state = Established
 r8-6vpe.before	Known via "bgp"
 r8-6vpe.broken	BGP state = (Idle|Active|Connect)
@@ -134,21 +144,29 @@ r8-6vpe.fixed	BGP state = Established
 r8-6vpe.fixed	Known via "bgp"
 r9-ldp.before	3 packets received, 0% packet loss
 r9-ldp.before	OPERATIONAL
+r9-ldp.before	!100% packet loss
 r9-ldp.broken	via r2-e0, weight
 r9-ldp.broken	Network unreachable
 r9-ldp.fixed	3 packets received, 0% packet loss
 r9-ldp.fixed	OPERATIONAL
+r9-ldp.fixed	!100% packet loss
 r10-transport.before	3 packets received, 0% packet loss
 r10-transport.before	^16005 as to 16005
+r10-transport.before	!100% packet loss
 r10-transport.broken	0 packets received, 100% packet loss
 r10-transport.broken	\(no echo request seen\)
 r10-transport.fixed	3 packets received, 0% packet loss
 r10-transport.fixed	^16005 as to 16005
+r10-transport.fixed	!100% packet loss
 r11-php-label.before	3 packets received, 0% packet loss
+r11-php-label.before	!100% packet loss
 r11-php-label.broken	0 packets received, 100% packet loss
 r11-php-label.broken	\(no echo request seen\)
 r11-php-label.fixed	3 packets received, 0% packet loss
+r11-php-label.fixed	!100% packet loss
 r12-mtu.before	mtu 9000
+r12-mtu.before	3 packets received, 0% packet loss
+r12-mtu.before	!100% packet loss
 r12-mtu.broken	0 packets received, 100% packet loss
 r12-mtu.broken	mtu 1500
 r12-mtu.fixed	mtu 9000
@@ -170,10 +188,14 @@ r15-hub.broken	Extended Community: RT:65000:102$
 r15-hub.fixed	172\.16\.31\.2
 r16-extranet.before	rt vpn import 65000:100 65000:300$
 r16-extranet.before	3 packets received, 0% packet loss
+r16-extranet.before	!100% packet loss
 r16-extranet.broken	10\.200\.1\.1/32 .*r2-c14 \(vrf blue\)
 r16-extranet.broken	rt vpn import 65000:100 65000:300 65000:310
+r16-extranet.broken	3 packets received, 0% packet loss
+r16-extranet.broken	!100% packet loss
 r16-extranet.fixed	rt vpn import 65000:100 65000:300$
 r16-extranet.fixed	3 packets received, 0% packet loss
+r16-extranet.fixed	!100% packet loss
 r17-opt-a.before	r8-e0 +up +red
 r17-opt-a.before	Known via "bgp"
 r17-opt-a.broken	r8-e0 +up +blue
@@ -190,18 +212,23 @@ r18-opt-b.fixed	Known via "bgp"
 r18-opt-b.fixed	BGP +192\.0\.2\.13
 r19-opt-c.before	3 packets received, 0% packet loss
 r19-opt-c.before	203\.0\.113\.10/32
+r19-opt-c.before	!100% packet loss
 r19-opt-c.broken	Network unreachable
 r19-opt-c.broken	^203\.0\.113\.10 .* Active
 r19-opt-c.broken	IPv4 Unicast Summary
 r19-opt-c.fixed	3 packets received, 0% packet loss
 r19-opt-c.fixed	203\.0\.113\.10/32
+r19-opt-c.fixed	!100% packet loss
 r20-csc.before	3 packets received, 0% packet loss
 r20-csc.before	^30063 as to
+r20-csc.before	!100% packet loss
 r20-csc.broken	0 packets received, 100% packet loss
 r20-csc.broken	\(no echo request seen\)
 r20-csc.fixed	3 packets received, 0% packet loss
 r20-csc.fixed	^30063 as to
+r20-csc.fixed	!100% packet loss
 r21-boss.before	3 packets received, 0% packet loss
+r21-boss.before	!100% packet loss
 r21-boss.broken	0 packets received, 100% packet loss
 r21-boss.broken	no echo request seen
 r21-boss.broken	Originator: 203\.0\.113\.2

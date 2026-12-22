@@ -46,7 +46,8 @@ replace the lab in their slot, and refuse to start while another run is using it
 
 ## Change something
 
-1. Edit a config or a fault, then `./run-capture.sh <id>` and `./check.sh`. `node scripts/sync-labs.mjs l3vpn --check`, from the repository root, lists captures older than their configuration.
+1. Edit a config or a fault, then `./run-capture.sh <id>` and `./check.sh`. The lab test below fails for any capture older than its
+   sources; `node scripts/sync-labs.mjs l3vpn --check` does the same for the ones shown in the guide.
 2. From the repository root: `node scripts/sync-labs.mjs l3vpn --write`, then `node --test scripts/test/l3vpn-*.test.mjs`.
 
 The captures in this directory come from an arm64 Linux VM (kernel 6.12) on 2026-12-22. VPN labels, interface indexes

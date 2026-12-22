@@ -1,10 +1,10 @@
 sequenceDiagram
-  participant r1 as r1 (imports 100, 200, 310)
+  participant r1 as r1 (imports 100, 200, 300)
   participant r6 as r6 (RR)
   participant r5 as r5 (imports 100, 200)
   r5->>r6: RT membership: 65000:100, 65000:200
-  r1->>r6: RT membership: 65000:100, 65000:200, 65000:310
+  r1->>r6: RT membership: 65000:100, 65000:200, 65000:300
   r1->>r6: VPNv4 10.3.3.0/24, RT 65000:100
   r6->>r5: VPNv4 10.3.3.0/24: r5 wants 100
   r1->>r6: VPNv4 10.250.6.0/24, RT 65000:300
-  r6->>r6: nobody asked for 300: not sent
+  r6->>r6: r5 did not ask for 300: not sent to r5

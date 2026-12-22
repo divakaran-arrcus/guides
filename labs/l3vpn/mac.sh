@@ -20,7 +20,7 @@ command -v podman >/dev/null || { echo "mac.sh: install podman first (brew insta
 case ${1:-} in
   up)
     if podman machine inspect "$VM" >/dev/null 2>&1; then ours
-    else podman machine init --rootful --cpus 4 --memory 4096 --disk-size 30 "$VM"; mkdir -p "${MARK%/*}"; : > "$MARK"; fi
+    else mkdir -p "${MARK%/*}"; : > "$MARK"; podman machine init --rootful --cpus 4 --memory 4096 --disk-size 30 "$VM"; fi
     [ "$(podman machine inspect "$VM" --format '{{.State}}')" = running ] || podman machine start "$VM"
     podman machine ssh "$VM" sudo modprobe -a mpls_router mpls_iptunnel vrf
     pod container exists dind || pod run -d --name dind --privileged --pids-limit 0 --security-opt label=disable \
@@ -36,13 +36,17 @@ case ${1:-} in
     ;;
   run)
     shift; [ $# -ge 1 ] || { echo "usage: mac.sh run <kit command ...>" >&2; exit 2; }
-    # Ctrl-C or a closed terminal ends only the client here. Stop the command in the VM too, so it can clean up.
-    id=/tmp/l3vpn-run.$$
-    trap 'trap "" INT TERM HUP; pod exec dind sh -c "kill -TERM \$(cat $id)" 2>/dev/null; exit 130' INT TERM HUP
+    # A signal here would end only the client. Pass it to the command in the VM, and wait while it cleans up.
+    id=/tmp/l3vpn-run.$$ rc=0
     pod exec -i -w /lab -e "LAB_SLOT=${LAB_SLOT:-0}" -e "LAB_TTL=${LAB_TTL:-1800}" -e "JOBS=${JOBS:-1}" -e "CAP_TIMEOUT=${CAP_TIMEOUT:-180}" \
-      dind sh -c 'echo $$ > "$0"; exec "$@"' "$id" "$@"
+      dind sh -c 'echo $$ > "$0"; exec "$@"' "$id" "$@" <&0 &
+    trap 'trap "" INT TERM HUP; pod exec dind sh -c "p=\$(cat $id) && kill -TERM \$p && while kill -0 \$p; do sleep 1; done; rm -f $id" 2>/dev/null; exit 130' INT TERM HUP
+    wait $! || rc=$?
+    pod exec dind rm -f "$id"
+    exit $rc
     ;;
   down)
+    podman machine inspect "$VM" >/dev/null 2>&1 || { echo "mac.sh: there is no $VM machine"; rm -f "$MARK"; exit 0; }
     ours
     podman machine stop "$VM" || true
     podman machine rm -f "$VM"
