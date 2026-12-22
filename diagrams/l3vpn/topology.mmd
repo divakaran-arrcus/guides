@@ -1,11 +1,9 @@
-flowchart LR
-  subgraph W[" "]
-    ce3["ce3 · red"]
-    ce11["ce11 · red"]
-    ce1["ce1 · red"]
-    ce4["ce4 · blue"]
-    ce6["ce6 · services"]
-  end
+flowchart TB
+  ce6["ce6<br/>services"]
+  ce3["ce3<br/>red"]
+  ce4["ce4<br/>blue"]
+  ce11["ce11<br/>red"]
+  ce1["ce1<br/>red"]
   subgraph P["Provider, AS 65000"]
     r1["r1 · PE"]
     r2["r2 · PE"]
@@ -16,10 +14,8 @@ flowchart LR
     r4["r4 · P"]
     r5["r5 · PE"]
   end
-  subgraph E[" "]
-    ce2["ce2 · red"]
-    ce5["ce5 · blue"]
-  end
+  ce2["ce2<br/>red"]
+  ce5["ce5<br/>blue"]
   ce3 --- r1
   ce6 --- r1
   ce4 --- r1

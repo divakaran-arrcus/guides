@@ -109,4 +109,16 @@ test('every rung has the same steps, and shows its broken and fixed captures', (
   }
 });
 
+test('every diagram and every lab block is filled in', () => {
+  const dia = [...html.matchAll(/<!--DIAGRAM:([\w-]+)-->([\s\S]*?)<!--\/DIAGRAM/g)];
+  assert.equal(dia.length, 10);
+  for (const [, id, svg] of dia) assert.match(svg, /<svg[\s\S]+<\/svg>/, id);
+  for (const [, id, body] of html.matchAll(/<!--(?:CAP|SRC):([\w./-]+)[^>]*-->([\s\S]*?)<!--\//g)) assert.ok(body.trim().length > 20, id);
+});
+
+test('no leftover markup in the text', () => {
+  const text = html.slice(html.indexOf('<main'), html.lastIndexOf('<script>')).replace(/<(pre|script|svg)[\s\S]*?<\/\1>/g, '').replace(/<code>[\s\S]*?<\/code>/g, '').replace(/<[^>]+>/g, '');
+  assert.doesNotMatch(text, /\*\*|`|\]\(|@cap|@src/);
+});
+
 test('no G-SID content', () => assert.doesNotMatch(html, /G-SID|REPLACE-C-SID/i));

@@ -7,9 +7,8 @@ Future guides to build. The **Up next** table is in build order; the shipped tab
 | Order | Guide | Audience Bridge | Status |
 |-------|-------|-----------------|--------|
 | 1 | **SRv6 Service Programming with uSID** | Old #9 (SFC). uSID only — no G-SID / REPLACE-C-SID. SR-aware (End.AN) vs SR-unaware proxies (End.AS / End.AD / End.AM) in uSID networks, stateful chains, chains across domains. Links to `srv6-network-programming-guide.html` for uSID basics instead of repeating them | Planned |
-| 2 | **L3VPN from First Principles** | RFC 4364 on its own, before the transport-specific L3VPN sections in the SR-MPLS / SRv6 / migration guides — VRF, RD vs RT, VPNv4/v6 route carriage, label allocation (per prefix / per VRF / per CE), route reflectors and RT-constrained distribution, hub-and-spoke and extranet, PE–CE routing and loop prevention, inter-AS options A / B / C, carrier's carrier. Lab kit with open-source routing containers, sharing the IS-IS kit's topology | Planned |
-| 3 | **Fast Convergence End to End** | BFD, SPF / LSP throttling, prefix prioritization, BGP PIC core / edge, FIB download time; ties together the existing TI-LFA material | Planned |
-| 4 | **Network Automation with BGP** | Provisioning EVPN / SRv6 VPNs from code — gNMI / YANG, intent checks | Planned |
+| 2 | **Fast Convergence End to End** | BFD, SPF / LSP throttling, prefix prioritization, BGP PIC core / edge, FIB download time; ties together the existing TI-LFA material | Planned |
+| 3 | **Network Automation with BGP** | Provisioning EVPN / SRv6 VPNs from code — gNMI / YANG, intent checks | Planned |
 
 ## Shipped
 
@@ -29,4 +28,5 @@ Future guides to build. The **Up next** table is in build order; the shipped tab
 | Memory Debugging from First Principles | `memory-debugging-guide.html` | 2026-11-17 — with `labs/memory-debugging/` kit |
 | Performance & Tracing for Network Daemons | `perf-tracing-guide.html` | 2026-11-19 — sequel to Memory Debugging, with `labs/perf-tracing/` kit |
 | IS-IS from First Principles | `isis-guide.html` | 2026-12-11 — adjacency, flooding, SPF, levels, SR / SRv6 TLVs, break-it ladder, with `labs/isis/` kit |
+| L3VPN from First Principles | `l3vpn-guide.html` | 2026-12-22 — RFC 4364 end to end, inter-AS A / B / C, carrier's carrier, 21-fault ladder, with `labs/l3vpn/` kit |
 | Chess for Kids | `chess-for-kids-guide.html` | 2026-06-13 |

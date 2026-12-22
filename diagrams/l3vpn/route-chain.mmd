@@ -1,4 +1,4 @@
-flowchart LR
+flowchart TB
   a["CE sends it"] --> b["local VRF"]
   b -- "export: R1" --> c["local VPN table"]
   c -- "session, address family: R4, R8<br/>border: R17, R18" --> d["remote VPN table"]
