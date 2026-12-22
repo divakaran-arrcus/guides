@@ -19,7 +19,7 @@
 #   ./lab.sh harness [pytest args]       up, wait-converged, pytest harness in s1 (-q unless args), down; exits with pytest's status
 #
 # py, unit, bg and harness run with cwd /lab, PYTHONPATH=/lab and /opt/venv/bin first on PATH.
-# Exit codes: 0 ok, 2 usage / lab already up, 3 timeout (wait-converged, bg-wait).
+# Exit codes: 0 ok, 2 usage / lab already up, 3 timeout (wait-converged, bg-wait); harness: see cmd_harness.
 # Node PIDs live in /run/scapy-lab/<node>.pid (the holder process of each namespace),
 # bg job PIDs in /run/scapy-lab/bg-<node>.pid.
 set -u
@@ -306,12 +306,17 @@ cmd_bg_stop() {
   return 0
 }
 
+# Exits with pytest's status (0-5), or 10 lab already up, 11 boot failed, 12 not converged,
+# 130 interrupted. Every exit but "already up" leaves the lab down.
 cmd_harness() {
-  (cmd_up) || exit 2
-  (cmd_wait) || { rc=$?; cmd_down; exit $rc; }
+  [ -z "$(live_pids)" ] || { echo "lab.sh: harness: lab already up (run ./lab.sh down first)" >&2; exit 10; }
+  trap 'cmd_down; exit 130' INT TERM HUP   # Ctrl-C: pytest stops first, then this tears down
+  (cmd_up) || { cmd_down; exit 11; }
+  (cmd_wait) || { cmd_down; exit 12; }
   [ $# -eq 0 ] && set -- -q      # quiet by default; any pytest args (e.g. -v) replace it
   pyenv nsenter -t "$(pidof_ns s1)" -n -u python -m pytest harness "$@"
   rc=$?
+  trap - INT TERM HUP
   cmd_down
   exit $rc
 }

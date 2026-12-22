@@ -57,48 +57,83 @@ def r1_seq_of(lsp_id):
 
 
 class SpeakerHandle:
-    def __init__(self, flood, prefix):
+    """loop.run in a daemon thread. status is its live status dict; error is the
+    exception that ended the thread, if one did."""
+
+    def __init__(self, flood, prefix, wait=True):
         self.status = {}
+        self.error = None
         self._stop = threading.Event()
         self._thread = threading.Thread(
-            target=loop.run, args=(IFACE, 3600),
-            kwargs=dict(flood=flood, stop=self._stop, status=self.status, prefix=prefix), daemon=True)
+            target=self._run, kwargs=dict(flood=flood, prefix=prefix), daemon=True)
         self._thread.start()
-        # Up on both sides: the speaker is Up when r1's hello lists it; r1 is Up when
-        # the speaker's hello lists r1, which comes a little later.
-        both = lambda: self.status.get("state") == "Up" and neighbor_state("r1", "scapy") == "Up"
-        if not wait_for(both, 30):
-            self.stop()
-            pytest.fail(f"adjacency never Up on both sides: {self.status}")
+        if wait and not wait_for(self.up_both, 30):
+            msg = f"adjacency never Up on both sides: {self.status} {self.error!r}"
+            try:
+                self.stop()
+            except RuntimeError as e:
+                msg += f"; and {e}"
+            pytest.fail(msg)
+
+    def _run(self, **kw):
+        try:
+            loop.run(IFACE, 3600, stop=self._stop, status=self.status, **kw)
+        except BaseException as e:
+            self.error = e
+            raise
+
+    @property
+    def alive(self):
+        return self._thread.is_alive()
+
+    def up_both(self):
+        """Up on both sides: the speaker is Up when r1's hello lists it; r1 is Up
+        when the speaker's hello lists r1, which comes a little later."""
+        return self.status.get("state") == "Up" and neighbor_state("r1", "scapy") == "Up"
 
     def stop(self):
-        """Stop the speaker, then wait until r1 has dropped the adjacency."""
+        """Stop the speaker, then wait until r1 has dropped the adjacency.
+        Raises RuntimeError if the thread will not stop or r1 keeps the adjacency."""
         if self._stop.is_set():
             return
         self._stop.set()
         self._thread.join(10)
-        wait_for(lambda: neighbor_state("r1", "scapy") is None, SPEAKER_HOLD + 5)
+        if self._thread.is_alive():
+            raise RuntimeError("speaker thread still running 10 s after stop")
+        if not wait_for(lambda: neighbor_state("r1", "scapy") is None, SPEAKER_HOLD + 5):
+            raise RuntimeError(f"r1 still lists the speaker: {neighbor_state('r1', 'scapy')}")
 
 
 @pytest.fixture(scope="session")
 def lab():
-    assert neighbor_state("r1", "r2") == "Up", "lab not up: run the suite with ./lab.sh harness"
+    try:
+        state = neighbor_state("r1", "r2")
+    except (OSError, subprocess.SubprocessError) as e:
+        state = f"vtysh failed: {e}"
+    assert state == "Up", f"lab not up (r1-r2: {state}): run the suite with ./lab.sh harness"
 
 
 @pytest.fixture
 def start_speaker(lab):
-    """A factory: start_speaker(flood=True, prefix=None) starts loop.run in a thread and returns
-    once r1 and the speaker are Up. Every speaker it started is stopped at teardown."""
+    """A factory: start_speaker(flood=True, prefix=None, wait=True) starts loop.run in a thread
+    and returns a SpeakerHandle, once r1 and the speaker are Up unless wait=False.
+    Every speaker it started is stopped at teardown, even if stopping one fails."""
     handles = []
 
-    def start(flood=True, prefix=None):
-        h = SpeakerHandle(flood, prefix)
+    def start(flood=True, prefix=None, wait=True):
+        h = SpeakerHandle(flood, prefix, wait)
         handles.append(h)
         return h
 
     yield start
+    errors = []
     for h in handles:
-        h.stop()
+        try:
+            h.stop()
+        except RuntimeError as e:
+            errors.append(str(e))
+    if errors:
+        pytest.fail("speaker teardown: " + "; ".join(errors))
 
 
 @pytest.fixture
@@ -112,12 +147,18 @@ def armed_sniffer(iface, bpf):
 
     AsyncSniffer.start() returns before the capture socket is open; anything
     sent in that gap is lost. started_callback fires once it is open. Stop it
-    with stop() or join(timeout=...); Scapy 2.8.0 rejects AsyncSniffer(timeout=...).
+    with stop(), which returns the packets: join() only waits, it does not stop
+    the capture, and results stays None until stop(). Scapy 2.8.0 rejects
+    AsyncSniffer(timeout=...).
     """
     armed = threading.Event()
     s = AsyncSniffer(iface=iface, filter=bpf, started_callback=armed.set)
     s.start()
     if not armed.wait(5):
-        s.stop()
-        raise RuntimeError("sniffer did not start")
+        # stop() is a no-op until the socket is open. A failed open ends the
+        # thread with s.exception set; a late one can still be stopped.
+        s.thread.join(1)
+        if armed.is_set():
+            s.stop()
+        raise RuntimeError(f"sniffer did not start in 5 s: {s.exception!r}")
     return s

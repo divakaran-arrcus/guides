@@ -6,12 +6,18 @@ from scapy.all import ICMP, IP, send
 from conftest import armed_sniffer, neighbor_state, r1_seq_of, vtysh, wait_for
 
 
-def test_adjacency_up(speaker):
-    assert neighbor_state("r1", "scapy") == "Up"
+def test_adjacency_up(start_speaker):
+    h = start_speaker(wait=False)
+    assert wait_for(lambda: h.status.get("state") == "Up", 30), (h.status, h.error)
+    assert wait_for(lambda: neighbor_state("r1", "scapy") == "Up", 30)
 
 
-def test_prefix_on_r2(speaker):
-    assert wait_for(lambda: "203.0.113.99/32" in vtysh("r2", "show ip route isis"), 10)
+def test_prefix_on_r2(start_speaker):
+    """A prefix no other test uses, so only this run's LSP can put it on r2:
+    r1 keeps an earlier run's LSP until its lifetime (1200 s) runs out."""
+    h = start_speaker(prefix="203.0.113.97/32")
+    assert wait_for(lambda: h.status.get("lsp_seq") and r1_seq_of("scapy.00-00") == h.status["lsp_seq"], 10), h.status
+    assert wait_for(lambda: "203.0.113.97/32" in vtysh("r2", "show ip route isis"), 10)
 
 
 def test_restart_replaces_stale_lsp(start_speaker):
@@ -39,6 +45,7 @@ def test_restart_replaces_stale_lsp(start_speaker):
 
     first = r1_seq_of("scapy.00-00")
     time.sleep(12)                               # longer than r1's 10 s CSNP interval
+    assert h2.alive and h2.status["state"] == "Up", (h2.status, h2.error)
     assert r1_seq_of("scapy.00-00") == first == h2.status["lsp_seq"]   # no churn
 
 

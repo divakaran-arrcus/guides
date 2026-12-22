@@ -78,12 +78,12 @@ For an interactive Scapy prompt in `s1`: `./lab.sh sh s1 /opt/venv/bin/scapy`.
 | `./lab.sh bg-wait <node> <regex> [secs]` | Wait until a line of that log matches (default 30 s). Exit 3 on timeout, or if the job ends first. |
 | `./lab.sh bg-log <node>` | Print the background job's log. |
 | `./lab.sh bg-stop <node>` | Stop the background job and everything it started. |
-| `./lab.sh harness [pytest args]` | `up`, `wait-converged`, the pytest suite in `harness/` from `s1`, then `down`. Exits with pytest's status. |
+| `./lab.sh harness [pytest args]` | `up`, `wait-converged`, the pytest suite in `harness/` from `s1`, then `down`, also on Ctrl-C. Exits with pytest's status, or 10 lab already up, 11 boot failed, 12 not converged, 130 interrupted. |
 
 `py`, `unit`, `bg` and `harness` run with the working directory `/lab`, `PYTHONPATH=/lab` and the
 venv first on `PATH`, so `python -m speaker.loop` finds both the venv's Scapy and the kit's code.
 
-Exit codes: 0 ok, 2 usage error or lab already up, 3 timeout (`wait-converged`, `bg-wait`).
+Exit codes: 0 ok, 2 usage error or lab already up, 3 timeout (`wait-converged`, `bg-wait`); `harness` has its own (above).
 
 ## Session files and `repl.py`
 
