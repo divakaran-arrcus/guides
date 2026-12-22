@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r17-opt-a.sh 210948768ca64f44bc0519838d5b81fdb67f61f08237a4d2274f9f4785479a0f
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
 # src variants/opta/r4.conf 94c405595b55518bb0212e8faee593fa059088444de6ca7fa0ef43087c705f47
@@ -31,18 +31,18 @@ RIB entries 4, using 640 bytes of memory
 Peers 1, using 23 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.13      4      65001        16        19        8    0    0 00:00:07            2        4 N/A
+192.0.2.13      4      65001        16        21        8    0    0 00:00:09            2        4 N/A
 
 Total number of neighbors 1
 
 r4# show bgp vrf blue ipv4 unicast summary
 BGP router identifier 203.0.113.4, local AS number 65000 VRF blue vrf-id 8
-BGP table version 6
+BGP table version 8
 RIB entries 4, using 640 bytes of memory
 Peers 1, using 23 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.15      4      65001        13        17        6    0    0 00:00:06            2        4 N/A
+192.0.2.15      4      65001        15        21        8    0    0 00:00:09            2        4 N/A
 
 Total number of neighbors 1
 

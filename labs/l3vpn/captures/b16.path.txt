@@ -1,4 +1,4 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
 # src hops.sh 51f3c21e16f96be52a1ef38e81ed1cd93c3bafedff84d5946cab638f6e2d6cbb
 # src variants/optc/r2.conf f8783e6b608c59a4fa5b4a65d68951542297ac611d8e718d97ca09c17aa8e69b
@@ -13,15 +13,15 @@
 # src variants/optc/ce7.conf 7089010ec0a5f26c4d37562cb705704617f5bffede19dbd7906720162097c28e
 # cmd ./lab.sh up -v optc r2 r4 r5 r6 r7 r8 r9 r10 ce1 ce7 && ./lab.sh wait-converged && { ./hops.sh 'ce1 ping -c 6 -i 0.3 -W 1 -I 10.1.1.1 10.7.7.1' r2:r2-e0 r7:r7-e2 r4:r4-e3 r8:r8-e2 r10:r10-c7; echo; ./lab.sh show r2 'show ip route vrf red 10.7.7.0/24' 'show bgp ipv4 labeled-unicast 203.0.113.10/32' 'show bgp ipv4 vpn 10.7.7.0/24' | grep -v 'Last update'; ./lab.sh show r4 'show mpls table' | grep -E '^r[0-9]+#|Inbound|^ ---| BGP '; }
 --- r2-e0
-MPLS (label 16004, tc 0, ttl 63) (label 18, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 275, seq 0, length 64
+MPLS (label 16004, tc 0, ttl 63) (label 18, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 249, seq 0, length 64
 --- r7-e2
-MPLS (label 18, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 275, seq 0, length 64
+MPLS (label 18, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 249, seq 0, length 64
 --- r4-e3
-MPLS (label 16, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 275, seq 0, length 64
+MPLS (label 18, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 249, seq 0, length 64
 --- r8-e2
-MPLS (label 16010, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 275, seq 0, length 64
+MPLS (label 16010, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 249, seq 0, length 64
 --- r10-c7
-IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 275, seq 0, length 64
+IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 249, seq 0, length 64
 
 r2# show ip route vrf red 10.7.7.0/24
 Routing entry for 10.7.7.0/24
@@ -57,4 +57,4 @@ Paths: (1 available, best #1)
 r4# show mpls table
  Inbound Label  Type        Nexthop            Outbound Label  
  --------------------------------------------------------------
- 18             BGP         192.0.2.13         16              
+ 18             BGP         192.0.2.13         18              

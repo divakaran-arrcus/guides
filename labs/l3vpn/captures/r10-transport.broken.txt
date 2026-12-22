@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src hops.sh 51f3c21e16f96be52a1ef38e81ed1cd93c3bafedff84d5946cab638f6e2d6cbb
 # src faults/r10-transport.sh 9c3cfc5b24ce70156f12eb8140b002a58a0868c66c0a2daedfe8d87f2e08dd2c
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
@@ -22,8 +22,8 @@ Routing entry for 10.2.2.0/24
   Known via "bgp", distance 200, metric 0, vrf red, best
   Flags: Recursion iBGP Selected 
   Status: Installed 
-    203.0.113.5(vrf default) (recursive), label 16, weight 1
-  *   192.0.2.3, via r2-e0(vrf default), label 16005/16, weight 1
+    203.0.113.5(vrf default) (recursive), label 17, weight 1
+  *   192.0.2.3, via r2-e0(vrf default), label 16005/17, weight 1
 
 
 r7# show mpls table
@@ -34,6 +34,6 @@ r7# show mpls table
 r7$ ip -M route show 16005
 
 --- r2-e0
-MPLS (label 16005, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 335, seq 0, length 64
+MPLS (label 16005, tc 0, ttl 63) (label 17, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 429, seq 0, length 64
 --- r7-e2
 (no echo request seen)

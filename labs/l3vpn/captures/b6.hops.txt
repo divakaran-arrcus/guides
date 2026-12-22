@@ -1,4 +1,4 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
 # src hops.sh 51f3c21e16f96be52a1ef38e81ed1cd93c3bafedff84d5946cab638f6e2d6cbb
 # src variants/ldp/r2.conf fb52bb1b8f9b201012cc1adbb4bdd08ab938be1c776be8d84441d760ede804c5
@@ -10,12 +10,12 @@
 # src configs/ce2.conf 0e44926156614de950b06e5345744ec1bdceaa7820401855c63c119ec4837abb
 # cmd ./lab.sh up -v ldp r2 r4 r5 r6 r7 ce1 ce2 && ./lab.sh wait-converged && { ./hops.sh 'ce1 ping -c 6 -i 0.3 -W 1 -I 10.1.1.1 10.2.2.1' ce1:ce1-e0 r2:r2-e0 r7:r7-e2 r4:r4-e2 r5:r5-c2; }
 --- ce1-e0
-IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 247, seq 0, length 64
+IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 261, seq 0, length 64
 --- r2-e0
-MPLS (label 20, tc 0, ttl 63) (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 247, seq 0, length 64
+MPLS (label 19, tc 0, ttl 63) (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 261, seq 0, length 64
 --- r7-e2
-MPLS (label 18, tc 0, ttl 62) (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 247, seq 0, length 64
+MPLS (label 17, tc 0, ttl 62) (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 261, seq 0, length 64
 --- r4-e2
-MPLS (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 247, seq 0, length 64
+MPLS (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 261, seq 0, length 64
 --- r5-c2
-IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 247, seq 0, length 64
+IP 10.1.1.1 > 10.2.2.1: ICMP echo request, id 261, seq 0, length 64

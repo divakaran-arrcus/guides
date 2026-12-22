@@ -1,4 +1,4 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
 # src variants/ldp/r2.conf fb52bb1b8f9b201012cc1adbb4bdd08ab938be1c776be8d84441d760ede804c5
 # src variants/ldp/r4.conf 80d7bfba3aff3194aaa6e32284995f84fae6361b34641af65e09035da6d18e56
@@ -10,11 +10,11 @@
 # cmd ./lab.sh up -v ldp r2 r4 r5 r6 r7 ce1 ce2 && ./lab.sh wait-converged && { ./lab.sh show r2 'show mpls ldp neighbor' 'show mpls ldp binding 203.0.113.5/32' 'show ip route vrf red 10.2.2.0/24' | grep -v 'Last update'; for n in r7 r4; do ./lab.sh show $n 'show mpls ldp binding 203.0.113.5/32'; done; }
 r2# show mpls ldp neighbor
 AF   ID              State       Remote Address  Uptime  
-ipv4 203.0.113.7     OPERATIONAL 203.0.113.7     00:00:05
+ipv4 203.0.113.7     OPERATIONAL 203.0.113.7     00:00:12
 
 r2# show mpls ldp binding 203.0.113.5/32
 AF   Destination          Nexthop         Local Label Remote Label  In Use
-ipv4 203.0.113.5/32       203.0.113.7     22          20               yes
+ipv4 203.0.113.5/32       203.0.113.7     20          20               yes
 
 
 r2# show ip route vrf red 10.2.2.0/24
@@ -28,7 +28,7 @@ Routing entry for 10.2.2.0/24
 
 r7# show mpls ldp binding 203.0.113.5/32
 AF   Destination          Nexthop         Local Label Remote Label  In Use
-ipv4 203.0.113.5/32       203.0.113.2     20          22                no
+ipv4 203.0.113.5/32       203.0.113.2     20          20                no
 ipv4 203.0.113.5/32       203.0.113.4     20          18               yes
 
 

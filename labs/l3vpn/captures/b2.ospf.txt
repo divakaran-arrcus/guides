@@ -1,4 +1,4 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
 # src configs/r1.conf 70cdc1fb1ec0de8f25d2bc0ef94646b6065597a65796326c85c1be1cac5d20d3
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
@@ -14,13 +14,13 @@ r1# show ip ospf vrf blue neighbor
 VRF Name: blue
 
 Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
-10.1.1.1          1 Full/-          13.687s           35.785s 172.16.4.2      r1-c4:172.16.4.1                     0     0     0
+10.1.1.1          1 Full/-          14.952s           34.140s 172.16.4.2      r1-c4:172.16.4.1                     0     0     0
 
 
 ce4# show ip route ospf
 IPv4 unicast VRF default:
-O>* 10.2.2.1/32 [110/20] via 172.16.4.1, ce4-e0, weight 1, 00:00:07
-  *                      via 172.16.14.1, ce4-e1, weight 1, 00:00:07
-O>* 172.16.5.0/30 [110/20] via 172.16.4.1, ce4-e0, weight 1, 00:00:07
-  *                        via 172.16.14.1, ce4-e1, weight 1, 00:00:07
+O>* 10.2.2.1/32 [110/20] via 172.16.4.1, ce4-e0, weight 1, 00:00:10
+  *                      via 172.16.14.1, ce4-e1, weight 1, 00:00:10
+O>* 172.16.5.0/30 [110/20] via 172.16.4.1, ce4-e0, weight 1, 00:00:10
+  *                        via 172.16.14.1, ce4-e1, weight 1, 00:00:10
 

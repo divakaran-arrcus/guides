@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r15-hub.sh 3d8f45d4af29f9a802f210dac688cd92fa6be6c73bb6bac05fef0da13c5f8fd5
 # src variants/hub/r1.conf e0cb473cd2bb77783e6e86b3f1ebadca3befa975bc5e259f070e390b9950911a
 # src variants/hub/r2.conf 6e004d8876575d413c4247750b87f4eeeed613f11a4353ba82372b31621627a7
@@ -15,13 +15,13 @@
 # cmd ./rung.sh r15-hub before
 ce1$ traceroute -n -w 1 -q 1 -s 10.1.1.1 10.2.2.1
 traceroute to 10.2.2.1 (10.2.2.1) from 10.1.1.1, 30 hops max, 46 byte packets
- 1  172.16.1.1  0.649 ms
+ 1  172.16.1.1  0.006 ms
  2  *
- 3  172.16.31.2  0.013 ms
- 4  172.16.31.1  0.002 ms
+ 3  172.16.31.2  0.006 ms
+ 4  172.16.31.1  0.003 ms
  5  *
  6  *
- 7  10.2.2.1  0.005 ms
+ 7  10.2.2.1  0.004 ms
 
 r2# show bgp vrf red ipv4 unicast 10.2.2.0/24
 BGP routing table entry for 10.2.2.0/24, version 5

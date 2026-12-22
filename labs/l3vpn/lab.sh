@@ -22,7 +22,7 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 SLOT=${LAB_SLOT:-0}
 case $SLOT in [0-7]) ;; *) echo "lab.sh: LAB_SLOT must be 0-7" >&2; exit 2 ;; esac
-ME=$(id -un | tr -cd 'a-zA-Z0-9')$SLOT; PRE="l3vpn-$ME-"; LABEL=l3vpn-lab
+ME=u$(id -u)s$SLOT; PRE="l3vpn-$ME-"; LABEL=l3vpn-lab
 IMG=l3vpn-lab
 TTL=${LAB_TTL:-1800}
 STATE=${TMPDIR:-/tmp}/l3vpn-lab-$ME
@@ -133,7 +133,7 @@ cmd_up() {
     pids+=($!)
   done < "$STATE/nets"
   for n in ${pids[@]+"${pids[@]}"}; do wait "$n" || rc=1; done
-  [ $rc = 0 ] || { cmd_down; die "up: could not create the networks (is 198.18.0.0/16 in use?)"; }
+  [ $rc = 0 ] || { cmd_down; die "up: could not create the networks. All logins on a host share slots 0-7: try another LAB_SLOT. Otherwise 198.18.0.0/16 is in use"; }
   pids=(); for n in "$@"; do boot_node "$n" "$v" & pids+=($!); done
   for n in "${pids[@]}"; do wait "$n" || rc=1; done
   [ $rc = 0 ] || { cmd_down; die "up: a node failed to start"; }
@@ -154,9 +154,10 @@ cmd_check_clean() {
   return $rc
 }
 
-# Runs in a node. $1 = addresses of all booted nodes. Prints "wait: ..." for each missing neighbor, then a route checksum.
+# Runs in a node. $1 = addresses of all booted nodes, $2 = LDP neighbors to expect. Prints "wait: ..." for each
+# missing neighbor, then a route checksum. A daemon that hangs must not hang the lab, or look converged.
 PROBE='
-v() { vtysh -c "$1" 2>/dev/null; }
+v() { timeout 5 vtysh -c "$1" 2>/dev/null; [ $? -lt 124 ] || echo "wait: no answer to: $1" >&2; }
 have=" $(ls /sys/class/net | tr "\n" " ") "; c=/etc/frr/frr.conf
 if grep -q "^router isis" $c; then
   v "show isis neighbor" > /tmp/isis
@@ -171,10 +172,18 @@ if grep -q "^router ospf" $c; then
   got=$(v "show ip ospf vrf all neighbor" | grep -c " Full/"); [ $got -ge $want ] || echo "wait: ospf $got/$want"
 fi
 if grep -q "^mpls ldp" $c; then
-  want=$(awk "/^mpls ldp/{p=1} /^exit/{p=0} p&&/interface /{print \$2}" $c | while read i; do case $have in *" $i "*) case $i in *-e1) [ -n "$LAN" ] && echo x;; esac; echo x;; esac; done | wc -l)
-  got=$(v "show mpls ldp discovery" | grep -c "ipv4"); n=$(v "show mpls ldp neighbor" | grep -c OPERATIONAL); [ $n -ge 1 ] || echo "wait: ldp"
+  n=$(v "show mpls ldp neighbor" | grep -c OPERATIONAL); [ $n -ge $2 ] || echo "wait: ldp $n/$2"
 fi
 { ip route show table all; ip -6 route show table all; ip -M route; } | grep -v -e "^fe80" -e "^multicast" | sed "s/nhid [0-9]*//; s/ expires .*//" | sort | cksum'
+
+ldp_peers() {  # <node>: how many booted nodes on its links run LDP, if it does
+  local v p n=0; v=$(cat "$STATE/variant")
+  grep -q '^mpls ldp' "$(conf_of "$1" "$v")" || { echo 0; return; }
+  for p in $(awk -v me="$1" 'NR==FNR{if($2==me)on[$1]=1;next} ($1 in on)&&$2!=me{print $2}' "$STATE/links" "$STATE/links" | sort -u); do
+    ! grep -q '^mpls ldp' "$(conf_of "$p" "$v")" || n=$((n + 1))
+  done
+  echo $n
+}
 
 cmd_wait() {  # <1 = also require neighbors> [secs]
   local strict=$1; shift
@@ -184,10 +193,11 @@ cmd_wait() {  # <1 = also require neighbors> [secs]
   for n in $(booted); do addrs="$addrs $(awk '$1=="ip"&&$2=="address"||$1=="ipv6"&&$2=="address"{sub("/.*","",$3);print $3}' "$(conf_of "$n" "$(cat "$STATE/variant")")" | tr '\n' ' ')"; done
   start=$(date +%s); since=$start
   while :; do
-    out=$(for n in $(booted); do dx "$n" sh -c "$PROBE" probe "$addrs" 2>&1 | sed "s/^/$n /" & done; wait)
+    out=$(for n in $(booted); do dx "$n" sh -c "$PROBE" probe "$addrs" "$(ldp_peers "$n")" 2>&1 | sed "s/^/$n /" & done; wait)
     now=$(date +%s); bad=$([ "$strict" = 0 ] || echo "$out" | grep 'wait:' | sort); out=$(echo "$out" | sort)
     if [ -n "$bad" ] || [ "$out" != "$last" ]; then since=$now; last=$out; fi
-    [ -z "$bad" ] && [ $((now - since)) -ge 3 ] && return 0
+    # OSPF may hold back a changed LSA for 5 seconds, so a shorter pause does not mean that it is done.
+    [ -z "$bad" ] && [ $((now - since)) -ge 6 ] && return 0
     if [ $((now - start)) -ge "$limit" ]; then
       echo "wait-converged: timeout after ${limit}s; ${bad:-routes still changing}" >&2; exit 3
     fi
@@ -197,7 +207,7 @@ cmd_wait() {  # <1 = also require neighbors> [secs]
 
 cmd_until() {
   local n=$1 c=$2 re=$3 limit=${4:-40} start; is_up "$n"; start=$(date +%s)
-  until dx "$n" vtysh -c "$c" 2>&1 | grep -Eq -- "$re"; do
+  until dx "$n" timeout 5 vtysh -c "$c" 2>&1 | grep -Eq -- "$re"; do
     [ $(($(date +%s) - start)) -lt "$limit" ] || { echo "until: $n: '$c' never matched /$re/ in ${limit}s" >&2; exit 3; }
     sleep 1
   done

@@ -152,6 +152,8 @@ r12-mtu.before	mtu 9000
 r12-mtu.broken	0 packets received, 100% packet loss
 r12-mtu.broken	mtu 1500
 r12-mtu.fixed	mtu 9000
+r12-mtu.fixed	3 packets received, 0% packet loss
+r12-mtu.fixed	!100% packet loss
 r13-soo.before	SoO:65000:3
 r13-soo.before	 1  10\.3\.3\.1 
 r13-soo.broken	 1  172\.16\.11\.1 
@@ -205,3 +207,7 @@ r21-boss.broken	no echo request seen
 r21-boss.broken	Originator: 203\.0\.113\.2
 r21-boss.broken	r2-c14 \(vrf blue\)
 r21-boss.fixed	3 packets received, 0% packet loss
+r21-boss.fixed	!100% packet loss
+r21-boss.fixed	!Network unreachable
+r21-boss.fixed	!vrf blue
+r21-boss.fixed	!no echo request seen

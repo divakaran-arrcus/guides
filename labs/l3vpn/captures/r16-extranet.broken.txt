@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r16-extranet.sh fc5417e89f6eb6fa396b8eb842a6f67c8c83031209707a77301c2db85fb0e1ff
 # src variants/extranet/r1.conf 216ecefff476b0eaf4c4e0c2e0a5b223334d2d4e83720afedc355b203269e5af
 # src variants/extranet/r2.conf 77cb8770a6d8a4efe5d5aab28e7376cf7aa4d7fe34f8cbce2b3a351e3337ac68
@@ -14,15 +14,15 @@
 # src configs/ce6.conf 2d9add7bec748dd4575d0674fed092e34fb4b72e830ddb28edfc5e01b6e653b0
 # cmd ./rung.sh r16-extranet broken
 r2# show ip route vrf red
-B>* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:18
-B>* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:18
-B>* 10.200.1.1/32 [110/10] via 172.16.14.2, r2-c14 (vrf blue), weight 1, 00:00:04
-B>  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:04
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:04
-C>* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:23
-L>* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:23
-B>  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:04
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:04
+B>* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:23
+B>* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:23
+B>* 10.200.1.1/32 [110/10] via 172.16.14.2, r2-c14 (vrf blue), weight 1, 00:00:06
+B>  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:06
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:06
+C>* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:28
+L>* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:28
+B>  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:06
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:06
 
 r2# show bgp ipv4 vpn 10.200.1.1/32
 BGP routing table entry for 65000:12:10.200.1.1/32, version 3
@@ -59,5 +59,5 @@ PING 10.250.6.1 (10.250.6.1) from 10.100.1.1: 56 data bytes
 
 --- 10.250.6.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.363/0.673/1.158 ms
+round-trip min/avg/max = 0.175/0.474/0.980 ms
 

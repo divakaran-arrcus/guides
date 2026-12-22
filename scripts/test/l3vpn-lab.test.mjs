@@ -31,6 +31,14 @@ const net = ([, ip, len]) => {
   return `${Math.floor(n / 2 ** (32 - len))}/${len}`;
 };
 
+// An IPv6 prefix as a number: expand ::, then drop the host bits.
+const addr6 = (body) => body?.match(/^ ipv6 address ([0-9a-f:]+)\/(\d+)$/m);
+const net6 = ([, ip, len]) => {
+  const [a, b] = ip.split('::').map((p) => p.split(':').filter(Boolean));
+  const full = b ? [...a, ...Array(8 - a.length - b.length).fill('0'), ...b] : a;
+  return `${full.reduce((n, h) => n * 65536n + BigInt(`0x${h}`), 0n) >> BigInt(128 - len)}/${len}`;
+};
+
 for (const v of VARIANTS) {
   test(`${v}: every link end is configured, and both ends share a subnet`, () => {
     for (const l of links(v)) {
@@ -46,6 +54,8 @@ for (const v of VARIANTS) {
         return net(a);
       });
       assert.equal(new Set(nets).size, 1, `${v}: ${l.name} ends are in different subnets`);
+      const six = l.ends.map(({ node, ifn }) => addr6(ifBody(conf(node, v), ifn))).filter(Boolean).map(net6);
+      assert.ok(new Set(six).size <= 1, `${v}: ${l.name} ends are in different IPv6 subnets`);
     }
   });
 
@@ -91,8 +101,8 @@ const RUNGS = ['r1-export', 'r2-rt', 'r3-extcomm', 'r4-af', 'r5-rd', 'r6-no-host
   'r18-opt-b', 'r19-opt-c', 'r20-csc', 'r21-boss'];
 const tsv = (f) => read(f).split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t'));
 const body = (id) => read('captures', `${id}.txt`).split('\n').filter((l) => !/^# (src|cmd) /.test(l));
-const expects = (id) => tsv('expect.tsv').filter((r) => r[0] === id).map((r) => new RegExp(r[1]));
-const passes = (id, regs) => regs.every((re) => body(id).some((l) => re.test(l)));
+const expects = (id) => tsv('expect.tsv').filter((r) => r[0] === id).map((r) => ({ not: r[1].startsWith('!'), re: new RegExp(r[1].replace(/^!/, '')) }));
+const passes = (id, regs) => regs.every(({ not, re }) => body(id).some((l) => re.test(l)) !== not);
 
 test('every capture row has expectations and a capture, and none are left over', () => {
   const ids = tsv('captures.tsv').map((r) => r[0]);

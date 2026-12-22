@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r14-ospf-loop.sh 322e5e7623a3261ecd37edb7d8978f5d5fdba73df1487c0e55810ea38ec4149f
 # src configs/r1.conf 70cdc1fb1ec0de8f25d2bc0ef94646b6065597a65796326c85c1be1cac5d20d3
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
@@ -55,7 +55,7 @@ Routing entry for 10.2.2.1/32
 
 ce4$ traceroute -n -w 1 -q 1 -m 8 10.2.2.1
 traceroute to 10.2.2.1 (10.2.2.1), 8 hops max, 46 byte packets
- 1  172.16.14.1  0.016 ms
+ 1  172.16.14.1  0.006 ms
  2  *
  3  *
  4  *

@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src hops.sh 51f3c21e16f96be52a1ef38e81ed1cd93c3bafedff84d5946cab638f6e2d6cbb
 # src faults/r20-csc.sh c023f751b8a3b83f9994f46d9dc650687bc1577d5702e25d652fff503885c958
 # src csc-labels.sh 19c7ada70ecc8a81b734f0502a693b801169a59167667b7159342aee404bae65
@@ -25,7 +25,7 @@ PING 10.9.9.1 (10.9.9.1) from 10.8.8.1: 56 data bytes
 
 --- 10.9.9.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.334/0.702/0.891 ms
+round-trip min/avg/max = 0.197/0.339/0.581 ms
 
 cp1# show ip route vrf cust 10.9.9.0/24
 Routing entry for 10.9.9.0/24
@@ -42,6 +42,6 @@ r2$ sh -c ip -M route show | grep -vE "^1[56][0-9]{3} "
 30063 as to 16005/17 via inet 192.0.2.3 dev r2-e0 
 
 --- cc1-e0
-MPLS (label 30063, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 > 10.9.9.1: ICMP echo request, id 337, seq 0, length 64
+MPLS (label 30063, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 > 10.9.9.1: ICMP echo request, id 578, seq 0, length 64
 --- r2-e0
-MPLS (label 16005, tc 0, ttl 61) (label 17, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 > 10.9.9.1: ICMP echo request, id 337, seq 0, length 64
+MPLS (label 16005, tc 0, ttl 61) (label 17, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 > 10.9.9.1: ICMP echo request, id 578, seq 0, length 64

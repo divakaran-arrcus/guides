@@ -675,13 +675,13 @@
     <p>Every terminal block is a real capture from the kit in <code>labs/l3vpn/</code>. Nothing is retyped. Where the software can't do something, the guide draws a diagram and labels it <em>not captured</em>.</p>
     <pre class="term" data-hl="0% packet loss"><code><!--CAP:00.up-->ce1$ ping -c 3 -I 10.1.1.1 10.2.2.1
 PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 56 data bytes
-64 bytes from 10.2.2.1: seq=0 ttl=62 time=0.840 ms
-64 bytes from 10.2.2.1: seq=1 ttl=62 time=0.203 ms
-64 bytes from 10.2.2.1: seq=2 ttl=62 time=0.510 ms
+64 bytes from 10.2.2.1: seq=0 ttl=62 time=0.348 ms
+64 bytes from 10.2.2.1: seq=1 ttl=62 time=1.050 ms
+64 bytes from 10.2.2.1: seq=2 ttl=62 time=0.449 ms
 
 --- 10.2.2.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.203/0.517/0.840 ms
+round-trip min/avg/max = 0.348/0.615/1.050 ms
 
 <!--/CAP:00.up--></code></pre>
     <ul>
@@ -805,7 +805,7 @@ Routing entry for 10.1.1.1/32
     <p>On Linux a VRF is a network device, and its routing table is an ordinary kernel table:</p>
     <pre class="term" data-hl="vrf table 10|l3mdev-table|encap mpls +16005/\d+"><code><!--CAP:b1.vrf-->r2$ ip -d link show red
 6: red: &lt;NOARP,MASTER,UP,LOWER_UP&gt; mtu 65575 qdisc noqueue state UP mode DEFAULT group default qlen 1000
-    link/ether 66:e8:ef:fc:aa:b3 brd ff:ff:ff:ff:ff:ff promiscuity 0 allmulti 0 minmtu 1280 maxmtu 65575 
+    link/ether fe:64:8c:08:95:92 brd ff:ff:ff:ff:ff:ff promiscuity 0 allmulti 0 minmtu 1280 maxmtu 65575 
     vrf table 10 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
 
 r2$ ip rule
@@ -815,16 +815,16 @@ r2$ ip rule
 32767:	from all lookup default
 
 r2$ ip route show vrf red
-10.1.1.0/24 nhid 68 via 172.16.1.2 dev r2-c1 proto bgp metric 20 
-10.2.2.0/24 nhid 67  encap mpls  16005/16 via 192.0.2.3 dev r2-e0 proto bgp metric 20 
+10.1.1.0/24 nhid 69 via 172.16.1.2 dev r2-c1 proto bgp metric 20 
+10.2.2.0/24 nhid 60  encap mpls  16005/16 via 192.0.2.3 dev r2-e0 proto bgp metric 20 
 172.16.1.0/30 dev r2-c1 proto kernel scope link src 172.16.1.1 
-172.16.2.0/30 nhid 67  encap mpls  16005/16 via 192.0.2.3 dev r2-e0 proto bgp metric 20 
+172.16.2.0/30 nhid 60  encap mpls  16005/16 via 192.0.2.3 dev r2-e0 proto bgp metric 20 
 
 r2$ ip route show vrf blue
 10.1.1.1 nhid 105 via 172.16.14.2 dev r2-c14 proto ospf metric 20 
-10.2.2.1 nhid 63  encap mpls  16005/17 via 192.0.2.3 dev r2-e0 proto bgp metric 20 
+10.2.2.1 nhid 64  encap mpls  16005/17 via 192.0.2.3 dev r2-e0 proto bgp metric 20 
 172.16.4.0/30 nhid 105 via 172.16.14.2 dev r2-c14 proto ospf metric 20 
-172.16.5.0/30 nhid 63  encap mpls  16005/17 via 192.0.2.3 dev r2-e0 proto bgp metric 20 
+172.16.5.0/30 nhid 64  encap mpls  16005/17 via 192.0.2.3 dev r2-e0 proto bgp metric 20 
 172.16.14.0/30 dev r2-c14 proto kernel scope link src 172.16.14.1 
 
 <!--/CAP:b1.vrf--></code></pre>
@@ -882,7 +882,7 @@ RIB entries 4, using 640 bytes of memory
 Peers 2, using 46 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-172.16.1.2      4      65100         7         7        4    0    0 00:00:07            1        4 N/A
+172.16.1.2      4      65100         7         7        4    0    0 00:00:10            1        4 N/A
 172.16.11.2     4      65100         0         0        0    0    0    never       Active        0 N/A
 
 Total number of neighbors 2
@@ -912,15 +912,15 @@ Displayed 4 routes and 5 total paths
 VRF Name: blue
 
 Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
-10.1.1.1          1 Full/-          13.687s           35.785s 172.16.4.2      r1-c4:172.16.4.1                     0     0     0
+10.1.1.1          1 Full/-          14.952s           34.140s 172.16.4.2      r1-c4:172.16.4.1                     0     0     0
 
 
 ce4# show ip route ospf
 IPv4 unicast VRF default:
-O&gt;* 10.2.2.1/32 [110/20] via 172.16.4.1, ce4-e0, weight 1, 00:00:07
-  *                      via 172.16.14.1, ce4-e1, weight 1, 00:00:07
-O&gt;* 172.16.5.0/30 [110/20] via 172.16.4.1, ce4-e0, weight 1, 00:00:07
-  *                        via 172.16.14.1, ce4-e1, weight 1, 00:00:07
+O&gt;* 10.2.2.1/32 [110/20] via 172.16.4.1, ce4-e0, weight 1, 00:00:10
+  *                      via 172.16.14.1, ce4-e1, weight 1, 00:00:10
+O&gt;* 172.16.5.0/30 [110/20] via 172.16.4.1, ce4-e0, weight 1, 00:00:10
+  *                        via 172.16.14.1, ce4-e1, weight 1, 00:00:10
 
 <!--/CAP:b2.ospf--></code></pre>
     <p>ce4 is dual-homed, so it has the remote prefix twice, through r1 (<code>172.16.4.1</code>) and through r2 (<code>172.16.14.1</code>). OSPF advertises a loopback as a /32, which is why blue's sites show up as host routes.</p>
@@ -930,9 +930,9 @@ O&gt;* 172.16.5.0/30 [110/20] via 172.16.4.1, ce4-e0, weight 1, 00:00:07
     <h2>Static</h2>
     <pre class="term" data-hl="S&gt;\* 10\.250\.6\.0/24|vrf services|RT:65000:300"><code><!--CAP:b2.static-->r1# show ip route vrf services
 IPv4 unicast VRF services:
-S&gt;* 10.250.6.0/24 [1/0] via 172.16.6.2, r1-c6, weight 1, 00:00:08
-C&gt;* 172.16.6.0/30 is directly connected, r1-c6, weight 1, 00:00:08
-L&gt;* 172.16.6.1/32 is directly connected, r1-c6, weight 1, 00:00:08
+S&gt;* 10.250.6.0/24 [1/0] via 172.16.6.2, r1-c6, weight 1, 00:00:18
+C&gt;* 172.16.6.0/30 is directly connected, r1-c6, weight 1, 00:00:18
+L&gt;* 172.16.6.1/32 is directly connected, r1-c6, weight 1, 00:00:18
 
 r1# show bgp ipv4 vpn 10.250.6.0/24
 BGP routing table entry for 65000:13:10.250.6.0/24, version 1
@@ -983,10 +983,10 @@ Route Distinguisher: 65000:12
     UN=203.0.113.1 EC{65000:200} label=16 type=bgp, subtype=0
 Route Distinguisher: 65000:21
  *&gt;i 10.1.1.0/24      203.0.113.2              0    100      0 65100 i
-    UN=203.0.113.2 EC{65000:100} label=16 type=bgp, subtype=0
+    UN=203.0.113.2 EC{65000:100} label=17 type=bgp, subtype=0
 Route Distinguisher: 65000:22
  *&gt;i 10.1.1.1/32      203.0.113.2             10    100      0 ?
-    UN=203.0.113.2 EC{65000:200} label=17 type=bgp, subtype=0
+    UN=203.0.113.2 EC{65000:200} label=18 type=bgp, subtype=0
 <!--/CAP:b3.vpn-table--></code></pre>
     <p>In this lab red's prefix is a /24 and blue's a /32, so those two would differ anyway. Blue's two entries show the RD at work: same prefix, two keys.</p>
     <p>r5's BGP table holds three entries for one address. One is red's. Two are blue's: ce4 is attached to both r1 and r2, and each PE used its own RD.</p>
@@ -1149,7 +1149,7 @@ exit<!--/SRC:configs/r2.conf--></code></pre>
   <div class="card">
     <h2>What the receiver sees</h2>
     <pre class="term" data-hl="IPv4 VPN: advertised and received|RT:65000:100|Remote labels: \d+|203\.0\.113\.2 \(metric \d+\)|Originator: \S+"><code><!--CAP:b4.neighbor-->r5# show bgp neighbors 203.0.113.6
-  BGP state = Established, up for 00:00:07
+  BGP state = Established, up for 00:00:11
     4 Byte AS: advertised and received
     Address Family IPv4 VPN: advertised and received
     Address Family IPv6 VPN: advertised and received
@@ -1165,7 +1165,7 @@ exit<!--/SRC:configs/r2.conf--></code></pre>
   Community attribute sent to this neighbor(all)
 
 r5# show bgp ipv4 vpn 10.1.1.0/24
-BGP routing table entry for 65000:21:10.1.1.0/24, version 1
+BGP routing table entry for 65000:21:10.1.1.0/24, version 2
 not allocated
 Paths: (1 available, best #1)
   Not advertised to any peer
@@ -1174,7 +1174,7 @@ Paths: (1 available, best #1)
       Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
       Extended Community: RT:65000:100
       Originator: 203.0.113.2, Cluster list: 203.0.113.6 
-      Remote labels: 16
+      Remote labels: 17
 
 <!--/CAP:b4.neighbor--></code></pre>
     <ul>
@@ -1203,15 +1203,15 @@ Paths: (1 available, best #1)
   <div class="card">
     <h2>One ping, five places</h2>
     <pre class="term" data-hl="label 16005|label (?!16005)\d+, tc 0, \[S\]|ttl 6[123]|label 16005/\d+"><code><!--CAP:b5.hops-->--- ce1-e0
-IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 249, seq 0, length 64
+IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 284, seq 0, length 64
 --- r2-e0
-MPLS (label 16005, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 249, seq 0, length 64
+MPLS (label 16005, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 284, seq 0, length 64
 --- r7-e2
-MPLS (label 16005, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 249, seq 0, length 64
+MPLS (label 16005, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 284, seq 0, length 64
 --- r4-e2
-MPLS (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 249, seq 0, length 64
+MPLS (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 284, seq 0, length 64
 --- r5-c2
-IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 249, seq 0, length 64
+IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 284, seq 0, length 64
 
 r2# show ip route vrf red 10.2.2.0/24
 Routing entry for 10.2.2.0/24
@@ -1360,8 +1360,8 @@ MultiProtocol Label Switching Header, Label: 16005, Exp: 0, S: 0, TTL: 63
     .... .... .... .... .... 000. .... .... = MPLS Experimental Bits: 0
     .... .... .... .... .... ...0 .... .... = MPLS Bottom Of Label Stack: 0
     .... .... .... .... .... .... 0011 1111 = MPLS TTL: 63
-MultiProtocol Label Switching Header, Label: 16, Exp: 0, S: 1, TTL: 63
-    0000 0000 0000 0001 0000 .... .... .... = MPLS Label: 16 (0x00010)
+MultiProtocol Label Switching Header, Label: 17, Exp: 0, S: 1, TTL: 63
+    0000 0000 0000 0001 0001 .... .... .... = MPLS Label: 17 (0x00011)
     .... .... .... .... .... 000. .... .... = MPLS Experimental Bits: 0
     .... .... .... .... .... ...1 .... .... = MPLS Bottom Of Label Stack: 1
     .... .... .... .... .... .... 0011 1111 = MPLS TTL: 63
@@ -1408,11 +1408,11 @@ exit<!--/SRC:variants/ldp/r7.conf--></code></pre>
     <p>LDP is a separate protocol whose only job is to hand out labels. Each router picks <strong>its own</strong> label for each IGP prefix, loopbacks included, and tells its neighbors. So the label for r5 usually differs from link to link, and every router has to keep a session with each neighbor.</p>
     <pre class="term" data-hl="OPERATIONAL|Local Label|Remote Label|imp-null +yes|label \d+/\d+"><code><!--CAP:b6.tables-->r2# show mpls ldp neighbor
 AF   ID              State       Remote Address  Uptime  
-ipv4 203.0.113.7     OPERATIONAL 203.0.113.7     00:00:05
+ipv4 203.0.113.7     OPERATIONAL 203.0.113.7     00:00:12
 
 r2# show mpls ldp binding 203.0.113.5/32
 AF   Destination          Nexthop         Local Label Remote Label  In Use
-ipv4 203.0.113.5/32       203.0.113.7     22          20               yes
+ipv4 203.0.113.5/32       203.0.113.7     20          20               yes
 
 
 r2# show ip route vrf red 10.2.2.0/24
@@ -1426,7 +1426,7 @@ Routing entry for 10.2.2.0/24
 
 r7# show mpls ldp binding 203.0.113.5/32
 AF   Destination          Nexthop         Local Label Remote Label  In Use
-ipv4 203.0.113.5/32       203.0.113.2     20          22                no
+ipv4 203.0.113.5/32       203.0.113.2     20          20                no
 ipv4 203.0.113.5/32       203.0.113.4     20          18               yes
 
 
@@ -1445,17 +1445,17 @@ ipv4 203.0.113.5/32       203.0.113.7     18          20                no
   <div class="card">
     <h2>On the wire</h2>
     <pre class="term" data-hl="label \d+, tc 0, ttl \d+"><code><!--CAP:b6.hops-->--- ce1-e0
-IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 247, seq 0, length 64
+IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 261, seq 0, length 64
 --- r2-e0
-MPLS (label 20, tc 0, ttl 63) (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 247, seq 0, length 64
+MPLS (label 19, tc 0, ttl 63) (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 261, seq 0, length 64
 --- r7-e2
-MPLS (label 18, tc 0, ttl 62) (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 247, seq 0, length 64
+MPLS (label 17, tc 0, ttl 62) (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 261, seq 0, length 64
 --- r4-e2
-MPLS (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 247, seq 0, length 64
+MPLS (label 80, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 261, seq 0, length 64
 --- r5-c2
-IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 247, seq 0, length 64
+IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 261, seq 0, length 64
 <!--/CAP:b6.hops--></code></pre>
-    <p>Compare with <a onclick="go('b5-label-stack')">chapter 5</a>: the outer label now <strong>changes</strong> from one link to the next. The inner label still doesn't change on the way: it is <code>80</code> on every link. (It was <code>16</code> in chapter 5; the number is whatever r5 had free.) The hops and the VRFs are the same.</p>
+    <p>Compare with <a onclick="go('b5-label-stack')">chapter 5</a>: the outer label now <strong>changes</strong> from one link to the next. The inner label still doesn't change on the way: it is the same number on every link. (Which number is up to r5: whatever it had free.) The hops and the VRFs are the same.</p>
     <table class="tbl">
       <tr><th></th><th>LDP</th><th>SR-MPLS</th></tr>
       <tr><td>Who picks the label</td><td>each router, for itself</td><td>one index per router; the same label everywhere if all routers use the same block</td></tr>
@@ -1516,20 +1516,20 @@ r2$ sh -c ip -M route show | grep -vE &quot;^1[56][0-9]{3} &quot;
  16             BGP         red                 -               
  17             BGP         red                 -               
  18             BGP         fe80::ff:fe00:4100  -               
- 19             BGP         172.16.11.2         -               
- 20             BGP         fe80::ff:fe00:4b00  -               
- 21             BGP         172.16.1.2          -               
+ 19             BGP         172.16.1.2          -               
+ 20             BGP         172.16.11.2         -               
+ 21             BGP         fe80::ff:fe00:4b00  -               
 r5# show bgp ipv4 vpn 10.1.1.0/24
-BGP routing table entry for 65000:21:10.1.1.0/24, version 4
+BGP routing table entry for 65000:21:10.1.1.0/24, version 3
 Paths: (1 available, best #1)
-      Remote labels: 21
+      Remote labels: 19
 r5# show bgp ipv4 vpn 10.3.11.0/24
 BGP routing table entry for 65000:11:10.3.11.0/24, version 3
 Paths: (1 available, best #1)
       Remote labels: 16
-BGP routing table entry for 65000:21:10.3.11.0/24, version 1
+BGP routing table entry for 65000:21:10.3.11.0/24, version 4
 Paths: (1 available, best #1)
-      Remote labels: 19
+      Remote labels: 20
 <!--/CAP:b7.per-ce--></code></pre>
     <p>Now each CE has its own label, for IPv4 and for IPv6, pointing at that CE's address. On r5, two prefixes from r2 carry two different labels, because they sit behind two different CEs. The two per-VRF labels are still there, for routes with no CE behind them, such as the connected PE–CE subnets. The entry with RD <code>65000:11</code> is r1's copy of ce11's prefix, with r1's own label.</p>
   </div>
@@ -1566,9 +1566,9 @@ RIB entries 5, using 800 bytes of memory
 Peers 3, using 69 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.1     4      65000         7        21        3    0    0 00:00:16            3       12 N/A
-203.0.113.2     4      65000        11        21        3    0    0 00:00:15            5       12 N/A
-203.0.113.5     4      65000        10        21        3    0    0 00:00:15            4       12 N/A
+203.0.113.1     4      65000         7        21        3    0    0 00:00:18            3       12 N/A
+203.0.113.2     4      65000        11        21        3    0    0 00:00:18            5       12 N/A
+203.0.113.5     4      65000        10        21        3    0    0 00:00:18            4       12 N/A
 
 Total number of neighbors 3
 
@@ -1592,7 +1592,7 @@ Paths: (1 available, best #1)
       Origin incomplete, metric 10, localpref 100, valid, internal, best (First path received)
       Extended Community: RT:65000:200
       Originator: 203.0.113.2, Cluster list: 203.0.113.6 
-      Remote labels: 18
+      Remote labels: 17
 
 <!--/CAP:b8.rr--></code></pre>
     <ul>
@@ -1608,7 +1608,7 @@ Paths: (1 available, best #1)
     <p>r5 has VRFs red and blue. It has no VRF that imports the services route <code>10.250.6.0/24</code>, yet the reflector sends it.</p>
     <pre class="term" data-hl="State/PfxRcd|RT:65000:300|Network not in table|\(after[^\n]*"><code><!--CAP:b8.retain-->r5# show bgp ipv4 vpn summary
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.6     4      65000        21        10        3    0    0 00:00:17           10        4 N/A
+203.0.113.6     4      65000        21        10        3    0    0 00:00:32           10        4 N/A
 r5# show bgp ipv4 vpn 10.250.6.0/24
 BGP routing table entry for 65000:13:10.250.6.0/24, version 1
 Paths: (1 available, best #1)
@@ -1617,7 +1617,7 @@ Paths: (1 available, best #1)
 (after: no bgp retain route-target all)
 r5# show bgp ipv4 vpn summary
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.6     4      65000        43        32        9    0    0 00:00:10            8        4 N/A
+203.0.113.6     4      65000        43        28        9    0    0 00:00:20            8        4 N/A
 r5# show bgp ipv4 vpn 10.250.6.0/24
 % Network not in table
 <!--/CAP:b8.retain--></code></pre>
@@ -1655,27 +1655,27 @@ Paths: (1 available, best #1)
       Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
       Extended Community: RT:65000:100
       Originator: 203.0.113.2, Cluster list: 203.0.113.6 
-      Remote labels: 17
+      Remote labels: 16
 
 r5# show ipv6 route vrf red 2001:db8:101::/64
 Routing entry for 2001:db8:101::/64
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
   Flags: Recursion iBGP Selected 
   Status: Installed 
-    2001:db8::2(vrf default) (recursive), label 17, weight 1
-  *   fe80::ff:fe00:402, via r5-e0(vrf default), label 16102/17, weight 1
+    2001:db8::2(vrf default) (recursive), label 16, weight 1
+  *   fe80::ff:fe00:402, via r5-e0(vrf default), label 16102/16, weight 1
 
 
 --- ce2-e0
-IP6 2001:db8:102::1 &gt; 2001:db8:101::1: ICMP6, echo request, id 247, seq 0, length 64
+IP6 2001:db8:102::1 &gt; 2001:db8:101::1: ICMP6, echo request, id 237, seq 0, length 64
 --- r5-e0
-MPLS (label 16102, tc 0, ttl 63) (label 17, tc 0, [S], ttl 63) IP6 2001:db8:102::1 &gt; 2001:db8:101::1: ICMP6, echo request, id 247, seq 0, length 64
+MPLS (label 16102, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP6 2001:db8:102::1 &gt; 2001:db8:101::1: ICMP6, echo request, id 237, seq 0, length 64
 --- r4-e1
-MPLS (label 16102, tc 0, ttl 62) (label 17, tc 0, [S], ttl 63) IP6 2001:db8:102::1 &gt; 2001:db8:101::1: ICMP6, echo request, id 247, seq 0, length 64
+MPLS (label 16102, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP6 2001:db8:102::1 &gt; 2001:db8:101::1: ICMP6, echo request, id 237, seq 0, length 64
 --- r7-e1
-MPLS (label 17, tc 0, [S], ttl 63) IP6 2001:db8:102::1 &gt; 2001:db8:101::1: ICMP6, echo request, id 247, seq 0, length 64
+MPLS (label 16, tc 0, [S], ttl 63) IP6 2001:db8:102::1 &gt; 2001:db8:101::1: ICMP6, echo request, id 237, seq 0, length 64
 --- r2-c1
-IP6 2001:db8:102::1 &gt; 2001:db8:101::1: ICMP6, echo request, id 247, seq 0, length 64
+IP6 2001:db8:102::1 &gt; 2001:db8:101::1: ICMP6, echo request, id 237, seq 0, length 64
 <!--/CAP:b9.6vpe--></code></pre>
     <ul>
       <li>The VPN label differs from the IPv4 one: FRR allocates one per VRF <em>and address family</em>.</li>
@@ -1765,16 +1765,16 @@ Displayed 5 routes and 5 total paths
     <h2>Proof</h2>
     <pre class="term" data-hl="172\.16\.31\.2|RT:65000:101|65100 65000 65000"><code><!--CAP:b10.trace-->ce1$ traceroute -n -w 1 -q 1 -s 10.1.1.1 10.2.2.1
 traceroute to 10.2.2.1 (10.2.2.1) from 10.1.1.1, 30 hops max, 46 byte packets
- 1  172.16.1.1  0.014 ms
+ 1  172.16.1.1  0.006 ms
  2  *
- 3  172.16.31.2  0.018 ms
- 4  172.16.31.1  0.014 ms
+ 3  172.16.31.2  0.022 ms
+ 4  172.16.31.1  0.003 ms
  5  *
  6  *
- 7  10.2.2.1  1.106 ms
+ 7  10.2.2.1  0.012 ms
 
 r2# show bgp vrf red ipv4 unicast 10.2.2.0/24
-BGP routing table entry for 10.2.2.0/24, version 5
+BGP routing table entry for 10.2.2.0/24, version 4
 Paths: (1 available, best #1, vrf red)
   Advertised to peers:
   172.16.1.2
@@ -1831,35 +1831,35 @@ Paths: (1 available, best #1)
 <!--/CAP:b11.rt--></code></pre>
     <p>Two prefixes from the same VRF. The first carries only red's RT. The second carries both.</p>
     <pre class="term" data-hl="10\.250\.6\.0/24|10\.100\.1\.0/24|10\.200\.1\.1/32|0% packet loss"><code><!--CAP:b11.routes-->r2# show ip route vrf red
-B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:29
-B&gt;  10.2.2.0/24 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:20
-B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:29
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:22
+B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:24
+B&gt;  10.2.2.0/24 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:24
+B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:24
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:21
 r2# show ip route vrf blue
-O&gt;* 10.1.1.1/32 [110/10] via 172.16.14.2, r2-c14, weight 1, 00:00:19
-O   10.2.2.1/32 [110/20] via 172.16.14.2, r2-c14 inactive, weight 1, 00:00:10
-B&gt;  10.2.2.1/32 [200/10] via 203.0.113.5 (vrf default) (recursive), label 17, weight 1, 00:00:10
-O&gt;* 10.200.1.1/32 [110/10] via 172.16.14.2, r2-c14, weight 1, 00:00:19
-O   10.250.6.0/24 [110/20] via 172.16.14.2, r2-c14 inactive, weight 1, 00:00:18
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:22
+O&gt;* 10.1.1.1/32 [110/10] via 172.16.14.2, r2-c14, weight 1, 00:00:15
+O   10.2.2.1/32 [110/20] via 172.16.14.2, r2-c14 inactive, weight 1, 00:00:14
+B&gt;  10.2.2.1/32 [200/10] via 203.0.113.5 (vrf default) (recursive), label 17, weight 1, 00:00:16
+O&gt;* 10.200.1.1/32 [110/10] via 172.16.14.2, r2-c14, weight 1, 00:00:15
+O   10.250.6.0/24 [110/20] via 172.16.14.2, r2-c14 inactive, weight 1, 00:00:14
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:21
 r1# show ip route vrf services
-B&gt;  10.100.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:27
-B&gt;* 10.200.1.1/32 [110/10] via 172.16.4.2, r1-c4 (vrf blue), weight 1, 00:00:24
-S&gt;* 10.250.6.0/24 [1/0] via 172.16.6.2, r1-c6, weight 1, 00:00:37
+B&gt;  10.100.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:19
+B&gt;* 10.200.1.1/32 [110/10] via 172.16.4.2, r1-c4 (vrf blue), weight 1, 00:00:15
+S&gt;* 10.250.6.0/24 [1/0] via 172.16.6.2, r1-c6, weight 1, 00:00:28
 
 ce1$ ping -q -c 3 -W 1 -I 10.100.1.1 10.250.6.1
 PING 10.250.6.1 (10.250.6.1) from 10.100.1.1: 56 data bytes
 
 --- 10.250.6.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.225/1.352/3.514 ms
+round-trip min/avg/max = 0.567/0.888/1.309 ms
 
 ce4$ ping -q -c 3 -W 1 -I 10.200.1.1 10.250.6.1
 PING 10.250.6.1 (10.250.6.1) from 10.200.1.1: 56 data bytes
 
 --- 10.250.6.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.732/4.499/6.969 ms
+round-trip min/avg/max = 0.330/0.594/0.968 ms
 
 <!--/CAP:b11.routes--></code></pre>
     <ul>
@@ -1895,7 +1895,7 @@ round-trip min/avg/max = 0.732/4.499/6.969 ms
       <li><strong><code>allowas-in</code></strong>, on the CE. The CE accepts its own AS in the path. Use it if you can't change the PE.</li>
     </ul>
     <pre class="term" data-hl="65000 65000 i"><code><!--CAP:b12.override-->r5# show bgp vrf red ipv4 unicast 10.1.1.0/24
-BGP routing table entry for 10.1.1.0/24, version 3
+BGP routing table entry for 10.1.1.0/24, version 4
 Paths: (1 available, best #1, vrf red)
   Advertised to peers:
   172.16.2.2
@@ -1948,7 +1948,7 @@ Displayed 4 routes and 4 total paths
 
 ce11$ traceroute -n -w 1 -q 1 -s 10.3.11.1 10.3.3.1
 traceroute to 10.3.3.1 (10.3.3.1) from 10.3.11.1, 30 hops max, 46 byte packets
- 1  10.3.3.1  0.006 ms
+ 1  10.3.3.1  0.009 ms
 
 <!--/CAP:b12.soo--></code></pre>
     <ul>
@@ -2002,14 +2002,14 @@ route-map FROM-VPN permit 10
 route-map NOT-FROM-VPN deny 10
  match tag 65000<!--/SRC:configs/r1.conf--></code></pre>
     <pre class="term" data-hl="External Route Tag: 65000|Known via &quot;bgp&quot;[^\n]*best|Known via &quot;ospf&quot;[^\n]*|inactive"><code><!--CAP:b13.tag-->ce4# show ip ospf database external 10.2.2.1
-  LS age: 6
+  LS age: 15
   Options: 0x2  : *|-|-|-|-|-|E|-
   Link State ID: 10.2.2.1 (External Network Number)
   Advertising Router: 203.0.113.1
         Metric Type: 2 (Larger than any link state path)
         Metric: 20
         External Route Tag: 65000
-  LS age: 6
+  LS age: 15
   Options: 0x2  : *|-|-|-|-|-|E|-
   Link State ID: 10.2.2.1 (External Network Number)
   Advertising Router: 203.0.113.2
@@ -2063,7 +2063,7 @@ Routing entry for 10.2.2.1/32
 
   <div class="card">
     <h2>The problem</h2>
-    <p>Red's fourth site, ce7, hangs off r10, in a second provider's network, AS 65001. RDs, labels and loopbacks mean something only inside one provider. Something has to connect the two.</p>
+    <p>Red's fourth site, ce7, hangs off r10, in a second provider's network, AS 65001. Labels and loopbacks mean something only inside one provider. Something has to connect the two.</p>
     <figure class="diagram"><!--DIAGRAM:interas-->
 <svg id="d-interas-n0" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" viewBox="0 0 596.87890625 922" role="img" style="max-width:100%;height:auto"><title>The second provider, joined at r4 and r8</title><desc>The second provider, joined at r4 and r8</desc><style>#d-interas-n0{font-family:inherit;font-size:16px;fill:currentColor;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#d-interas-n0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#d-interas-n0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#d-interas-n0 .error-icon{fill:var(--surface3);}#d-interas-n0 .error-text{fill:currentColor;stroke:currentColor;}#d-interas-n0 .edge-thickness-normal{stroke-width:1px;}#d-interas-n0 .edge-thickness-thick{stroke-width:3.5px;}#d-interas-n0 .edge-pattern-solid{stroke-dasharray:0;}#d-interas-n0 .edge-thickness-invisible{stroke-width:0;fill:none;}#d-interas-n0 .edge-pattern-dashed{stroke-dasharray:3;}#d-interas-n0 .edge-pattern-dotted{stroke-dasharray:2;}#d-interas-n0 .marker{fill:var(--text-dim);stroke:var(--text-dim);}#d-interas-n0 .marker.cross{stroke:var(--text-dim);}#d-interas-n0 svg{font-family:inherit;font-size:16px;}#d-interas-n0 p{margin:0;}#d-interas-n0 .label{font-family:inherit;color:currentColor;}#d-interas-n0 .cluster-label text{fill:currentColor;}#d-interas-n0 .cluster-label span{color:currentColor;}#d-interas-n0 .cluster-label span p{background-color:transparent;}#d-interas-n0 .label text,#d-interas-n0 span{fill:currentColor;color:currentColor;}#d-interas-n0 .node rect,#d-interas-n0 .node circle,#d-interas-n0 .node ellipse,#d-interas-n0 .node polygon,#d-interas-n0 .node path{fill:var(--surface2);stroke:var(--border);stroke-width:1px;}#d-interas-n0 .rough-node .label text,#d-interas-n0 .node .label text,#d-interas-n0 .image-shape .label,#d-interas-n0 .icon-shape .label{text-anchor:middle;}#d-interas-n0 .node .katex path{fill:currentColor;stroke:currentColor;stroke-width:1px;}#d-interas-n0 .rough-node .label,#d-interas-n0 .node .label,#d-interas-n0 .image-shape .label,#d-interas-n0 .icon-shape .label{text-align:center;}#d-interas-n0 .node.clickable{cursor:pointer;}#d-interas-n0 .root .anchor path{fill:var(--text-dim)!important;stroke-width:0;stroke:var(--text-dim);}#d-interas-n0 .arrowheadPath{fill:var(--text-dim);}#d-interas-n0 .edgePath .path{stroke:var(--text-dim);stroke-width:1px;}#d-interas-n0 .flowchart-link{stroke:var(--text-dim);fill:none;}#d-interas-n0 .edgeLabel{background-color:var(--bg);text-align:center;}#d-interas-n0 .edgeLabel p{background-color:var(--bg);}#d-interas-n0 .edgeLabel rect{opacity:0.5;background-color:var(--bg);fill:var(--bg);}#d-interas-n0 .labelBkg{background-color:rgba(240, 160, 1, 0.5);}#d-interas-n0 .cluster rect{fill:var(--bg);stroke:var(--border);stroke-width:1px;}#d-interas-n0 .cluster text{fill:currentColor;}#d-interas-n0 .cluster span{color:currentColor;}#d-interas-n0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:inherit;font-size:12px;background:var(--surface3);border:1px solid var(--border);border-radius:2px;pointer-events:none;z-index:100;}#d-interas-n0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:currentColor;}#d-interas-n0 rect.text{fill:none;stroke-width:0;}#d-interas-n0 .icon-shape,#d-interas-n0 .image-shape{background-color:var(--bg);text-align:center;}#d-interas-n0 .icon-shape p,#d-interas-n0 .image-shape p{background-color:var(--bg);padding:2px;}#d-interas-n0 .icon-shape .label rect,#d-interas-n0 .image-shape .label rect{opacity:0.5;background-color:var(--bg);fill:var(--bg);}#d-interas-n0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#d-interas-n0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#d-interas-n0 .node .neo-node{stroke:var(--border);}#d-interas-n0 [data-look="neo"].node rect,#d-interas-n0 [data-look="neo"].cluster rect,#d-interas-n0 [data-look="neo"].node polygon{stroke:url(#d-interas-n45);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-interas-n0 [data-look="neo"].node path{stroke:url(#d-interas-n45);stroke-width:1px;}#d-interas-n0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-interas-n0 [data-look="neo"].node .neo-line path{stroke:var(--border);filter:none;}#d-interas-n0 [data-look="neo"].node circle{stroke:url(#d-interas-n45);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-interas-n0 [data-look="neo"].node circle .state-start{fill:currentColor;}#d-interas-n0 [data-look="neo"].icon-shape .icon{fill:url(#d-interas-n45);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-interas-n0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#d-interas-n45);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#d-interas-n0 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="d-interas-n1" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="d-interas-n2" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="d-interas-n3" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="d-interas-n4" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="d-interas-n5" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="d-interas-n6" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="d-interas-n7" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="d-interas-n8" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"/></marker><marker id="d-interas-n9" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="d-interas-n10" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="d-interas-n11" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"/></marker><marker id="d-interas-n12" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"><g class="cluster" id="d-interas-n13" data-look="classic"><rect style="" x="8" y="473" width="309.609375" height="337"/><g class="cluster-label" transform="translate(130.8515625, 473)"><foreignObject width="63.90625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>AS 65001</p></span></div></foreignObject></g></g><g class="cluster" id="d-interas-n14" data-look="classic"><rect style="" x="337.609375" y="112" width="251.26953125" height="465"/><g class="cluster-label" transform="translate(431.291015625, 112)"><foreignObject width="63.90625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5;"><span class="nodeLabel"><p>AS 65000</p></span></div></foreignObject></g></g></g><g class="edgePaths"><path d="M459.102,62L459.102,66.167C459.102,70.333,459.102,78.667,459.102,87C459.102,95.333,459.102,103.667,459.102,112C459.102,120.333,459.102,128.667,459.102,132.833L459.102,137" id="d-interas-n15" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-interas-n16" data-points="W3sieCI6NDU5LjEwMTU2MjUsInkiOjYyfSx7IngiOjQ1OS4xMDE1NjI1LCJ5Ijo4N30seyJ4Ijo0NTkuMTAxNTYyNSwieSI6MTEyfSx7IngiOjQ1OS4xMDE1NjI1LCJ5IjoxMzd9XQ==" data-look="classic"/><path d="M459.102,191L459.102,195.167C459.102,199.333,459.102,207.667,459.102,216C459.102,224.333,459.102,232.667,459.102,236.833L459.102,241" id="d-interas-n17" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-interas-n18" data-points="W3sieCI6NDU5LjEwMTU2MjUsInkiOjE5MX0seyJ4Ijo0NTkuMTAxNTYyNSwieSI6MjE2fSx7IngiOjQ1OS4xMDE1NjI1LCJ5IjoyNDF9XQ==" data-look="classic"/><path d="M459.102,295L459.102,299.167C459.102,303.333,459.102,311.667,459.102,320C459.102,328.333,459.102,336.667,459.102,340.833L459.102,345" id="d-interas-n19" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-interas-n20" data-points="W3sieCI6NDU5LjEwMTU2MjUsInkiOjI5NX0seyJ4Ijo0NTkuMTAxNTYyNSwieSI6MzIwfSx7IngiOjQ1OS4xMDE1NjI1LCJ5IjozNDV9XQ==" data-look="classic"/><path d="M474.459,399L477.966,405.167C481.474,411.333,488.489,423.667,491.996,436C495.504,448.333,495.504,460.667,495.504,471C495.504,481.333,495.504,489.667,495.504,493.833L495.504,498" id="d-interas-n21" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-interas-n22" data-points="W3sieCI6NDc0LjQ1ODgwMTI2OTUzMTI1LCJ5IjozOTl9LHsieCI6NDk1LjUwMzkwNjI1LCJ5Ijo0MzZ9LHsieCI6NDk1LjUwMzkwNjI1LCJ5Ijo0NzN9LHsieCI6NDk1LjUwMzkwNjI1LCJ5Ijo0OTh9XQ==" data-look="classic"/><path d="M167.805,552L167.805,556.167C167.805,560.333,167.805,568.667,167.805,577C167.805,585.333,167.805,593.667,167.805,602C167.805,610.333,167.805,618.667,167.805,622.833L167.805,627" id="d-interas-n23" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-interas-n24" data-points="W3sieCI6MTY3LjgwNDY4NzUsInkiOjU1Mn0seyJ4IjoxNjcuODA0Njg3NSwieSI6NTc3fSx7IngiOjE2Ny44MDQ2ODc1LCJ5Ijo2MDJ9LHsieCI6MTY3LjgwNDY4NzUsInkiOjYyN31d" data-look="classic"/><path d="M167.805,681L167.805,685.167C167.805,689.333,167.805,697.667,167.805,706C167.805,714.333,167.805,722.667,167.805,726.833L167.805,731" id="d-interas-n25" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-interas-n26" data-points="W3sieCI6MTY3LjgwNDY4NzUsInkiOjY4MX0seyJ4IjoxNjcuODA0Njg3NSwieSI6NzA2fSx7IngiOjE2Ny44MDQ2ODc1LCJ5Ijo3MzF9XQ==" data-look="classic"/><path d="M443.744,399L440.237,405.167C436.729,411.333,429.714,423.667,426.207,436C422.699,448.333,422.699,460.667,390.613,473.379C358.526,486.092,294.353,499.183,262.266,505.729L230.18,512.275" id="d-interas-n27" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-interas-n28" data-points="W3sieCI6NDQzLjc0NDMyMzczMDQ2ODc1LCJ5IjozOTl9LHsieCI6NDIyLjY5OTIxODc1LCJ5Ijo0MzZ9LHsieCI6NDIyLjY5OTIxODc1LCJ5Ijo0NzN9LHsieCI6MjMwLjE3OTY4NzUsInkiOjUxMi4yNzUxMjkxMTI4Mzc3fV0=" data-look="classic"/><path d="M120.494,785L113.193,789.167C105.892,793.333,91.29,801.667,83.989,810C76.688,818.333,76.688,826.667,76.688,835C76.688,843.333,76.688,851.667,76.688,855.833L76.688,860" id="d-interas-n29" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-interas-n30" data-points="W3sieCI6MTIwLjQ5Mzg0MDE0NDIzMDc3LCJ5Ijo3ODV9LHsieCI6NzYuNjg3NSwieSI6ODEwfSx7IngiOjc2LjY4NzUsInkiOjgzNX0seyJ4Ijo3Ni42ODc1LCJ5Ijo4NjB9XQ==" data-look="classic"/><path d="M215.116,785L222.417,789.167C229.718,793.333,244.32,801.667,251.621,810C258.922,818.333,258.922,826.667,258.922,835C258.922,843.333,258.922,851.667,258.922,855.833L258.922,860" id="d-interas-n31" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="d-interas-n32" data-points="W3sieCI6MjE1LjExNTUzNDg1NTc2OTIzLCJ5Ijo3ODV9LHsieCI6MjU4LjkyMTg3NSwieSI6ODEwfSx7IngiOjI1OC45MjE4NzUsInkiOjgzNX0seyJ4IjoyNTguOTIxODc1LCJ5Ijo4NjB9XQ==" data-look="classic"/></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="d-interas-n16" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="d-interas-n18" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="d-interas-n20" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="d-interas-n22" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="d-interas-n24" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="d-interas-n26" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(422.69921875, 436)"><g class="label" data-id="d-interas-n28" transform="translate(-52.8046875, -12)"><foreignObject width="105.609375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"><p>options A, B, C</p></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="d-interas-n30" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" data-id="d-interas-n32" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="d-interas-n33" data-look="classic" transform="translate(459.1015625, 35)"><rect class="basic label-container" style="" x="-62.2109375" y="-27" width="124.421875" height="54"/><g class="label" style="" transform="translate(-32.2109375, -12)"><rect/><foreignObject width="64.421875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>ce1 · red</p></span></div></foreignObject></g></g><g class="node default" id="d-interas-n34" data-look="classic" transform="translate(459.1015625, 164)"><rect class="basic label-container" style="" x="-53.8125" y="-27" width="107.625" height="54"/><g class="label" style="" transform="translate(-23.8125, -12)"><rect/><foreignObject width="47.625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r2 · PE</p></span></div></foreignObject></g></g><g class="node default" id="d-interas-n35" data-look="classic" transform="translate(459.1015625, 268)"><rect class="basic label-container" style="" x="-49.5234375" y="-27" width="99.046875" height="54"/><g class="label" style="" transform="translate(-19.5234375, -12)"><rect/><foreignObject width="39.046875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r7 · P</p></span></div></foreignObject></g></g><g class="node default" id="d-interas-n36" data-look="classic" transform="translate(459.1015625, 372)"><rect class="basic label-container" style="" x="-62.375" y="-27" width="124.75" height="54"/><g class="label" style="" transform="translate(-32.375, -12)"><rect/><foreignObject width="64.75" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r4 · ASBR</p></span></div></foreignObject></g></g><g class="node default" id="d-interas-n37" data-look="classic" transform="translate(495.50390625, 525)"><rect class="basic label-container" style="" x="-54.375" y="-27" width="108.75" height="54"/><g class="label" style="" transform="translate(-24.375, -12)"><rect/><foreignObject width="48.75" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r6 · RR</p></span></div></foreignObject></g></g><g class="node default" id="d-interas-n38" data-look="classic" transform="translate(167.8046875, 525)"><rect class="basic label-container" style="" x="-62.375" y="-27" width="124.75" height="54"/><g class="label" style="" transform="translate(-32.375, -12)"><rect/><foreignObject width="64.75" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r8 · ASBR</p></span></div></foreignObject></g></g><g class="node default" id="d-interas-n39" data-look="classic" transform="translate(167.8046875, 654)"><rect class="basic label-container" style="" x="-49.5234375" y="-27" width="99.046875" height="54"/><g class="label" style="" transform="translate(-19.5234375, -12)"><rect/><foreignObject width="39.046875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r9 · P</p></span></div></foreignObject></g></g><g class="node default" id="d-interas-n40" data-look="classic" transform="translate(167.8046875, 758)"><rect class="basic label-container" style="" x="-58.0078125" y="-27" width="116.015625" height="54"/><g class="label" style="" transform="translate(-28.0078125, -12)"><rect/><foreignObject width="56.015625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>r10 · PE</p></span></div></foreignObject></g></g><g class="node default" id="d-interas-n41" data-look="classic" transform="translate(76.6875, 887)"><rect class="basic label-container" style="" x="-62.2109375" y="-27" width="124.421875" height="54"/><g class="label" style="" transform="translate(-32.2109375, -12)"><rect/><foreignObject width="64.421875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>ce7 · red</p></span></div></foreignObject></g></g><g class="node default" id="d-interas-n42" data-look="classic" transform="translate(258.921875, 887)"><rect class="basic label-container" style="" x="-70.0234375" y="-27" width="140.046875" height="54"/><g class="label" style="" transform="translate(-40.0234375, -12)"><rect/><foreignObject width="80.046875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>ce10 · blue</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="d-interas-n43" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="currentColor"/></filter></defs><defs><filter id="d-interas-n44" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="currentColor"/></filter></defs><linearGradient id="d-interas-n45" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--border)" stop-opacity="1"/><stop offset="100%" stop-color="var(--border)" stop-opacity="1"/></linearGradient></svg>
 <!--/DIAGRAM:interas--><figcaption class="ann">The second provider. r4 becomes the <strong>ASBR</strong>, the border router, of AS 65000. r8 is the ASBR of AS 65001. Chapters 14 to 16 join them in three ways. Option A uses one link per VPN; B and C use a single link.</figcaption></figure>
@@ -2074,21 +2074,21 @@ Routing entry for 10.2.2.1/32
     <p>Each ASBR has VRF red, and the two are joined by an ordinary interface in that VRF, with ordinary eBGP on it. r4 sees r8 as a CE, and the other way round. No labels cross the border.</p>
     <p>With more customers you need one interface, VLAN or subinterface, and one BGP session, <strong>per VPN</strong>.</p>
     <pre class="term" data-hl="label 16004, tc 0, ttl \d+|(?&lt;=\n)IP 10[^\n]*|label 16010, tc 0, ttl \d+|192\.0\.2\.13, r4-e3|vrf red"><code><!--CAP:b14.path-->--- r2-e0
-MPLS (label 16004, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 261, seq 0, length 64
+MPLS (label 16004, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 225, seq 0, length 64
 --- r4-e3
-IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 261, seq 0, length 64
+IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 225, seq 0, length 64
 --- r8-e2
-MPLS (label 16010, tc 0, ttl 61) (label 16, tc 0, [S], ttl 61) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 261, seq 0, length 64
+MPLS (label 16010, tc 0, ttl 61) (label 16, tc 0, [S], ttl 61) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 225, seq 0, length 64
 --- r10-c7
-IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 261, seq 0, length 64
+IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 225, seq 0, length 64
 
 r4# show ip route vrf red
-B&gt;  10.1.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:11
-B&gt;* 10.7.7.0/24 [20/0] via 192.0.2.13, r4-e3, weight 1, 00:00:11
+B&gt;  10.1.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:17
+B&gt;* 10.7.7.0/24 [20/0] via 192.0.2.13, r4-e3, weight 1, 00:00:19
 
 r4# show bgp vrf red ipv4 unicast summary
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.13      4      65001         7         7        4    0    0 00:00:15            2        4 N/A
+192.0.2.13      4      65001         7         7        4    0    0 00:00:24            2        4 N/A
 <!--/CAP:b14.path--></code></pre>
     <ul>
       <li><code>r2-e0</code>: a normal VPN packet to r4. The transport label is <code>16004</code>, r4 itself.</li>
@@ -2139,13 +2139,13 @@ Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down Sta
  exit-address-family
 exit<!--/SRC:variants/optb/r4.conf--></code></pre>
     <pre class="term" data-hl="label 16004, tc 0, ttl \d+|label \d+, tc 0, \[S\], ttl \d+|BGP +192\.0\.2\.13 +\d+|Remote labels: \d+|203\.0\.113\.4 \(metric \d+\)"><code><!--CAP:b15.path-->--- r2-e0
-MPLS (label 16004, tc 0, ttl 63) (label 17, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 287, seq 0, length 64
+MPLS (label 16004, tc 0, ttl 63) (label 17, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 276, seq 0, length 64
 --- r4-e3
-MPLS (label 16, tc 0, [S], ttl 62) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 287, seq 0, length 64
+MPLS (label 16, tc 0, [S], ttl 62) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 276, seq 0, length 64
 --- r8-e2
-MPLS (label 16010, tc 0, ttl 61) (label 16, tc 0, [S], ttl 61) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 287, seq 0, length 64
+MPLS (label 16010, tc 0, ttl 61) (label 16, tc 0, [S], ttl 61) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 276, seq 0, length 64
 --- r10-c7
-IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 287, seq 0, length 64
+IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 276, seq 0, length 64
 
 r4# show mpls table
  Inbound Label  Type        Nexthop            Outbound Label  
@@ -2173,7 +2173,7 @@ Paths: (1 available, best #1)
     <ul>
       <li><code>r2-e0</code>: the transport label takes the packet to r4. The VPN label is <strong>r4's</strong>, not r10's.</li>
       <li><code>r4-e3</code>: r4 swapped the VPN label for r8's. One label crosses the border.</li>
-      <li><code>r8-e2</code>: r8 swapped it again, for r10's, and pushed its own transport label. Both VPN labels happen to be <code>16</code>, because each router numbers its own.</li>
+      <li><code>r8-e2</code>: r8 swapped it again, for r10's, and pushed its own transport label. The two VPN labels can show the same number, because each router numbers its own. On r8, <code>show mpls table</code> lists the swap.</li>
       <li>r2's route to <code>10.7.7.0/24</code> has next hop r4. r2 knows nothing about AS 65001's loopbacks.</li>
     </ul>
   </div>
@@ -2229,15 +2229,15 @@ Paths: (1 available, best #1)
  exit-address-family
 exit<!--/SRC:variants/optc/r4.conf--></code></pre>
     <pre class="term" data-hl="label 16004/\d+/\d+|203\.0\.113\.10\(vrf default\)|label 16004, tc 0, ttl \d+|BGP +192\.0\.2\.13 +\d+|203\.0\.113\.10 from"><code><!--CAP:b16.path-->--- r2-e0
-MPLS (label 16004, tc 0, ttl 63) (label 18, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 275, seq 0, length 64
+MPLS (label 16004, tc 0, ttl 63) (label 18, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 249, seq 0, length 64
 --- r7-e2
-MPLS (label 18, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 275, seq 0, length 64
+MPLS (label 18, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 249, seq 0, length 64
 --- r4-e3
-MPLS (label 16, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 275, seq 0, length 64
+MPLS (label 18, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 249, seq 0, length 64
 --- r8-e2
-MPLS (label 16010, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 275, seq 0, length 64
+MPLS (label 16010, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 249, seq 0, length 64
 --- r10-c7
-IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 275, seq 0, length 64
+IP 10.1.1.1 &gt; 10.7.7.1: ICMP echo request, id 249, seq 0, length 64
 
 r2# show ip route vrf red 10.7.7.0/24
 Routing entry for 10.7.7.0/24
@@ -2273,7 +2273,7 @@ Paths: (1 available, best #1)
 r4# show mpls table
  Inbound Label  Type        Nexthop            Outbound Label  
  --------------------------------------------------------------
- 18             BGP         192.0.2.13         16              
+ 18             BGP         192.0.2.13         18              
 <!--/CAP:b16.path--></code></pre>
     <p>r2 pushes <strong>three labels</strong>, and each answers a different question:</p>
     <table class="tbl">
@@ -2282,7 +2282,7 @@ r4# show mpls table
       <tr><td>middle</td><td>how r4 reaches r10</td><td>BGP labeled unicast</td></tr>
       <tr><td>bottom</td><td>VRF red at r10</td><td>VPNv4, from r10 through r6</td></tr>
     </table>
-    <p>On the wire, r7 pops the first, r4 swaps the second for r8's label, r8 swaps that for its own path to r10, and the bottom label is untouched from r2 to r10. On <code>r4-e3</code> both labels are <code>16</code>, by coincidence: the top one is r8's, the bottom one r10's. In option B, both ASBRs replaced it.</p>
+    <p>On the wire, r7 pops the first, r4 swaps the second for r8's label, r8 swaps that for its own path to r10, and the bottom label is untouched from r2 to r10. On <code>r4-e3</code> the top label is r8's and the bottom one r10's. Each router numbers its own labels, so on some boots the two show the same number. In option B, both ASBRs replaced it.</p>
   </div>
 
   <div class="card">
@@ -2386,7 +2386,7 @@ r4# show mpls table
       "role": "VPN"
      }
     ],
-    "note": "r8 swapped it for r10’s (also 16, by coincidence) and pushed its transport label."
+    "note": "r8 swapped it for r10’s, which can be the same number, and pushed its transport label."
    },
    {
     "stack": [],
@@ -2417,7 +2417,7 @@ r4# show mpls table
    {
     "stack": [
      {
-      "label": 16,
+      "label": 18,
       "ttl": 62,
       "role": "to r10"
      },
@@ -2493,19 +2493,19 @@ r4# show mpls table
 <!--/DIAGRAM:csc-signal--><figcaption class="ann"><em>Not captured: FRR refuses both labeled unicast and LDP inside a VRF.</em> How the labels between CE and PE are normally signaled.</figcaption></figure>
     <div class="info orange"><strong>What is real here and what isn't.</strong> The VPN routes, and the loopbacks between the border routers and the backbone, are signaled by real BGP. cp1's route to cc2's loopback is static, with a label; the script adds it, and cp1's VPNv4 session can't come up without it. <code>csc-labels.sh</code> installs by hand the labels for carrier B's loopbacks, on cp1, cc1, cc2 and at the edge of r2 and r5, in place of the signaling FRR lacks: <code>30063</code> for cc2's loopback and <code>30062</code> for cp1's. The packets, and the path between r2 and r5, are real.</div>
     <pre class="term" data-hl="label 30063, tc 0, ttl \d+|label 16005, tc 0, ttl \d+|(?&lt;=\n)IP 10[^\n]*|label 30063/\d+|label 16005/\d+"><code><!--CAP:b17.path-->--- cp1-e0
-MPLS (label 30063, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 192, seq 0, length 64
+MPLS (label 30063, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 224, seq 0, length 64
 --- cc1-e0
-MPLS (label 30063, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 192, seq 0, length 64
+MPLS (label 30063, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 224, seq 0, length 64
 --- r2-e0
-MPLS (label 16005, tc 0, ttl 61) (label 17, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 192, seq 0, length 64
+MPLS (label 16005, tc 0, ttl 61) (label 17, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 224, seq 0, length 64
 --- r7-e2
-MPLS (label 16005, tc 0, ttl 60) (label 17, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 192, seq 0, length 64
+MPLS (label 16005, tc 0, ttl 60) (label 17, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 224, seq 0, length 64
 --- r4-e2
-MPLS (label 17, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 192, seq 0, length 64
+MPLS (label 17, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 224, seq 0, length 64
 --- r5-c22
-MPLS (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 192, seq 0, length 64
+MPLS (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 224, seq 0, length 64
 --- cc2-c9
-IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 192, seq 0, length 64
+IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 224, seq 0, length 64
 
 cp1# show ip route vrf cust 10.9.9.0/24
 Routing entry for 10.9.9.0/24
@@ -2530,7 +2530,7 @@ Routing entry for 203.0.113.63/32
     <ol>
       <li><strong>cp1</strong> pushes two labels: <code>30063</code> to reach cc2, and carrier B's VPN label for the customer.</li>
       <li><strong>cc1</strong> swaps <code>30063</code> for <code>30063</code> and sends the packet to r2.</li>
-      <li><strong>r2</strong> receives a <em>labeled</em> packet from its customer. It swaps <code>30063</code> for r5's VPN label, <code>17</code>, and adds the transport label to r5, <code>16005</code>. The stack is <strong>three deep</strong> through the core.</li>
+      <li><strong>r2</strong> receives a <em>labeled</em> packet from its customer. It swaps <code>30063</code> for r5's VPN label and adds the transport label to r5, <code>16005</code>. The stack is <strong>three deep</strong> through the core.</li>
       <li><strong>r5</strong> pops the backbone's last label and sends what is left to cc2: one label, carrier B's own.</li>
       <li><strong>cc2</strong> pops it and sends IP to ce9.</li>
     </ol>
@@ -2625,7 +2625,7 @@ Routing entry for 203.0.113.63/32
 r2# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via &quot;bgp&quot;, distance 20, metric 0, vrf red, best
-  Last update 00:00:09 ago
+  Last update 00:00:16 ago
   Flags: Selected 
   Status: Installed 
   * 172.16.1.2, via r2-c1, weight 1
@@ -2666,7 +2666,7 @@ ping: sendto: Network unreachable
     <pre class="term" data-hl="label 16002/\d+|export vpn|0% packet loss"><code><!--CAP:r1-export.fixed lines=1-8,31-35,41-->r5# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
-  Last update 00:00:05 ago
+  Last update 00:00:06 ago
   Flags: Recursion iBGP Selected 
   Status: Installed 
     203.0.113.2(vrf default) (recursive), label 16, weight 1
@@ -2720,8 +2720,8 @@ Paths: (1 available, best #1)
       Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
       Extended Community: RT:65000:100
       Originator: 203.0.113.2, Cluster list: 203.0.113.6 
-      Remote labels: 16
-      Last update: Tue Dec 22 10:57:07 2026
+      Remote labels: 17
+      Last update: Tue Dec 22 15:37:08 2026
 r5# show running-config        (router bgp ... vrf red, ipv4 unicast)
   rd vpn export 65000:51
   rt vpn import 65000:110
@@ -2758,7 +2758,7 @@ ping: sendto: Network unreachable
     <pre class="term" data-hl="label 16002/\d+|rt vpn (both|import) 65000:100|0% packet loss"><code><!--CAP:r2-rt.fixed lines=1-8,21-25,31-->r5# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
-  Last update 00:00:03 ago
+  Last update 00:00:09 ago
   Flags: Recursion iBGP Selected 
   Status: Installed 
     203.0.113.2(vrf default) (recursive), label 17, weight 1
@@ -2813,8 +2813,8 @@ Paths: (1 available, best #1)
     203.0.113.2 (metric 40) from 203.0.113.6 (203.0.113.2)
       Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
       Originator: 203.0.113.2, Cluster list: 203.0.113.6 
-      Remote labels: 16
-      Last update: Tue Dec 22 14:13:42 2026
+      Remote labels: 17
+      Last update: Tue Dec 22 15:38:18 2026
 
 r6# show bgp ipv4 vpn 10.1.1.0/24
 BGP routing table entry for 65000:21:10.1.1.0/24, version 5
@@ -2825,8 +2825,8 @@ Paths: (1 available, best #1)
   65100, (Received from a RR-client)
     203.0.113.2 (metric 40) from 203.0.113.2 (203.0.113.2)
       Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
-      Remote labels: 16
-      Last update: Tue Dec 22 14:13:42 2026
+      Remote labels: 17
+      Last update: Tue Dec 22 15:38:17 2026
 
 r2# show bgp neighbors 203.0.113.6
  For address family: IPv4 VPN
@@ -2859,11 +2859,11 @@ r2# show bgp neighbors 203.0.113.6
     <pre class="term" data-hl="RT:65000:100|label 16002/\d+"><code><!--CAP:r3-extcomm.fixed lines=1-8,11-19-->r5# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
-  Last update 00:00:05 ago
+  Last update 00:00:08 ago
   Flags: Recursion iBGP Selected 
   Status: Installed 
-    203.0.113.2(vrf default) (recursive), label 16, weight 1
-  *   192.0.2.10, via r5-e0(vrf default), label 16002/16, weight 1
+    203.0.113.2(vrf default) (recursive), label 17, weight 1
+  *   192.0.2.10, via r5-e0(vrf default), label 16002/17, weight 1
 ⋯
 r5# show bgp ipv4 vpn 10.1.1.0/24
 BGP routing table entry for 65000:21:10.1.1.0/24, version 7
@@ -2914,7 +2914,7 @@ RIB entries 2, using 320 bytes of memory
 Peers 1, using 23 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.6     4      65000        20        16        6    0    0 00:00:06            2        2 N/A
+203.0.113.6     4      65000        20        16        6    0    0 00:00:11            2        2 N/A
 
 Total number of neighbors 1
 
@@ -2922,7 +2922,7 @@ r5# show bgp ipv4 vpn 10.1.1.0/24
 % Network not in table
 
 r5# show bgp neighbors 203.0.113.6
-  BGP state = Established, up for 00:00:06
+  BGP state = Established, up for 00:00:11
     Address Family IPv4 VPN: received
     Address Family IPv6 VPN: advertised and received
  For address family: IPv6 VPN
@@ -2951,11 +2951,11 @@ r5# show bgp neighbors 203.0.113.6
     <pre class="term" data-hl="IPv4 VPN: advertised and received|label 16002/\d+"><code><!--CAP:r4-af.fixed lines=1-8,49-->r5# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
-  Last update 00:00:06 ago
+  Last update 00:00:08 ago
   Flags: Recursion iBGP Selected 
   Status: Installed 
-    203.0.113.2(vrf default) (recursive), label 17, weight 1
-  *   192.0.2.10, via r5-e0(vrf default), label 16002/17, weight 1
+    203.0.113.2(vrf default) (recursive), label 16, weight 1
+  *   192.0.2.10, via r5-e0(vrf default), label 16002/16, weight 1
 ⋯
     Address Family IPv4 VPN: advertised and received<!--/CAP:r4-af.fixed--></code></pre>
     <p>Both address families say <code>advertised and received</code>.</p>
@@ -3039,7 +3039,7 @@ Paths: (1 available, best #1)
   <div class="card">
     <h2>Re-check</h2>
     <pre class="term" data-hl="entry for \S+|Paths: \(\d available, best #1\)"><code><!--CAP:r5-rd.fixed lines=23-33-->r5# show bgp ipv4 vpn 10.1.1.1/32
-BGP routing table entry for 65000:12:10.1.1.1/32, version 3
+BGP routing table entry for 65000:12:10.1.1.1/32, version 2
 not allocated
 Paths: (1 available, best #1)
   Not advertised to any peer
@@ -3083,7 +3083,7 @@ Paths: (1 available, best #1)
 % Network not in table
 
 r5# show bgp ipv4 vpn 10.1.1.0/24
-BGP routing table entry for 65000:21:10.1.1.0/24, version 2
+BGP routing table entry for 65000:21:10.1.1.0/24, version 1
 not allocated
 Paths: (1 available, best #1)
   Not advertised to any peer
@@ -3105,16 +3105,16 @@ Routing entry for 203.0.113.2/32
 r5# show bgp nexthop 203.0.113.2
  203.0.113.2 valid [IGP metric 0], #paths 4
   Resolved prefix 203.0.113.0/24
-  gate 192.0.2.10, if r5-e0, ifindex 2
+  gate 192.0.2.10, if r5-e0, ifindex 3
   Paths:
-    1/1 10.1.1.0/24 VRF red flags 0x4001
-    1/3 10.1.1.0/24 RD 65000:21 VRF default flags 0x418
     1/1 172.16.1.0/30 VRF red flags 0x4001
     1/3 172.16.1.0/30 RD 65000:21 VRF default flags 0x418
+    1/1 10.1.1.0/24 VRF red flags 0x4001
+    1/3 10.1.1.0/24 RD 65000:21 VRF default flags 0x418
 
 ce2$ ping -q -c 3 -W 1 -I 10.2.2.1 10.1.1.1
-ping: sendto: Network unreachable
 PING 10.1.1.1 (10.1.1.1) from 10.2.2.1: 56 data bytes
+ping: sendto: Network unreachable
 
 <!--/CAP:r6-no-host-route.broken--></code></pre>
     <ul>
@@ -3144,8 +3144,8 @@ Routing entry for 10.1.1.0/24
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
   Flags: Recursion iBGP Selected 
   Status: Installed 
-    203.0.113.2(vrf default) (recursive), label 17, weight 1
-  *   192.0.2.10, via r5-e0(vrf default), label 16002/17, weight 1
+    203.0.113.2(vrf default) (recursive), label 16, weight 1
+  *   192.0.2.10, via r5-e0(vrf default), label 16002/16, weight 1
 ⋯
   Resolved prefix 203.0.113.2/32
 ⋯
@@ -3182,7 +3182,7 @@ Routing entry for 10.1.1.0/24
     <pre class="term" data-hl="label 16002/\d+|10\.1\.1\.0/24 +0\.0\.0\.0@0&lt; +0 +0 65100 i|65100 i|Displayed 3 routes|Network unreachable"><code><!--CAP:r7-asloop.broken-->r5# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
-  Last update 00:00:07 ago
+  Last update 00:00:16 ago
   Flags: Recursion iBGP Selected 
   Status: Installed 
     203.0.113.2(vrf default) (recursive), label 16, weight 1
@@ -3207,8 +3207,8 @@ ce2# show ip bgp
 Displayed 3 routes and 3 total paths
 
 ce2$ ping -q -c 3 -W 1 -I 10.2.2.1 10.1.1.1
-PING 10.1.1.1 (10.1.1.1) from 10.2.2.1: 56 data bytes
 ping: sendto: Network unreachable
+PING 10.1.1.1 (10.1.1.1) from 10.2.2.1: 56 data bytes
 
 <!--/CAP:r7-asloop.broken--></code></pre>
     <ul>
@@ -3280,7 +3280,7 @@ RIB entries 2, using 320 bytes of memory
 Peers 1, using 23 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.6     4      65000        14        14        0    0    0 00:00:11         Idle        0 N/A
+203.0.113.6     4      65000        15        16        0    0    0 00:00:15         Idle        0 N/A
 
 Total number of neighbors 1
 
@@ -3291,7 +3291,7 @@ RIB entries 2, using 320 bytes of memory
 Peers 1, using 23 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.6     4      65000        14        14        0    0    0 00:00:11         Idle        0 N/A
+203.0.113.6     4      65000        15        16        0    0    0 00:00:15         Idle        0 N/A
 
 Total number of neighbors 1
 
@@ -3303,12 +3303,12 @@ r5# show ipv6 route vrf red 2001:db8:101::/64
 
 r5# show bgp neighbors 203.0.113.6
   BGP state = Idle
-    Notifications:          4          0
-  Last reset 00:00:11,  User reset (n/a)
+    Notifications:          5          0
+  Last reset 00:00:16,  User reset (n/a)
 r6# show bgp neighbors 203.0.113.5
   BGP state = Idle
-    Notifications:          0          6
-  Last reset 00:00:11,  Notification received (Cease/Unspecific/Hard Reset)
+    Notifications:          1         10
+  Last reset 00:00:16,  Notification received (Cease/Unspecific)
 r5: BGP&#39;s log, one of each message
 203.0.113.6: No local IPv6 address, and zebra does not support V6 routing with v4 nexthops, BGP routing for V6 will not work
 <!--/CAP:r8-6vpe.broken--></code></pre>
@@ -3338,22 +3338,22 @@ r5: BGP&#39;s log, one of each message
     <pre class="term" data-hl="BGP state = Established|label 16002/\d+|label 16102/\d+"><code><!--CAP:r8-6vpe.fixed lines=24-31,34-41,45-->r5# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
-  Last update 00:00:09 ago
+  Last update 00:00:15 ago
   Flags: Recursion iBGP Selected 
   Status: Installed 
-    203.0.113.2(vrf default) (recursive), label 16, weight 1
-  *   192.0.2.10, via r5-e0(vrf default), label 16002/16, weight 1
+    203.0.113.2(vrf default) (recursive), label 17, weight 1
+  *   192.0.2.10, via r5-e0(vrf default), label 16002/17, weight 1
 ⋯
 r5# show ipv6 route vrf red 2001:db8:101::/64
 Routing entry for 2001:db8:101::/64
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
-  Last update 00:00:09 ago
+  Last update 00:00:15 ago
   Flags: Recursion iBGP Selected 
   Status: Installed 
-    2001:db8::2(vrf default) (recursive), label 17, weight 1
-  *   fe80::ff:fe00:402, via r5-e0(vrf default), label 16102/17, weight 1
+    2001:db8::2(vrf default) (recursive), label 16, weight 1
+  *   fe80::ff:fe00:402, via r5-e0(vrf default), label 16102/16, weight 1
 ⋯
-  BGP state = Established, up for 00:00:10<!--/CAP:r8-6vpe.fixed--></code></pre>
+  BGP state = Established, up for 00:00:16<!--/CAP:r8-6vpe.fixed--></code></pre>
     <p>The session is Established and both families are back.</p>
   </div>
 
@@ -3440,7 +3440,7 @@ Routing entry for 10.2.2.0/24
 ⋯
 r2# show mpls ldp neighbor
 AF   ID              State       Remote Address  Uptime  
-ipv4 203.0.113.7     OPERATIONAL 203.0.113.7     00:00:06
+ipv4 203.0.113.7     OPERATIONAL 203.0.113.7     00:00:08
 ⋯
 3 packets transmitted, 3 packets received, 0% packet loss<!--/CAP:r9-ldp.fixed--></code></pre>
     <p>The LDP session is back, and the route has a label again.</p>
@@ -3484,8 +3484,8 @@ Routing entry for 10.2.2.0/24
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
   Flags: Recursion iBGP Selected 
   Status: Installed 
-    203.0.113.5(vrf default) (recursive), label 16, weight 1
-  *   192.0.2.3, via r2-e0(vrf default), label 16005/16, weight 1
+    203.0.113.5(vrf default) (recursive), label 17, weight 1
+  *   192.0.2.3, via r2-e0(vrf default), label 16005/17, weight 1
 
 
 r7# show mpls table
@@ -3496,7 +3496,7 @@ r7# show mpls table
 r7$ ip -M route show 16005
 
 --- r2-e0
-MPLS (label 16005, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 335, seq 0, length 64
+MPLS (label 16005, tc 0, ttl 63) (label 17, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 429, seq 0, length 64
 --- r7-e2
 (no echo request seen)
 <!--/CAP:r10-transport.broken--></code></pre>
@@ -3528,9 +3528,9 @@ r7$ ip -M route show 16005
 16005 as to 16005 via inet 192.0.2.9 dev r7-e2 
 ⋯
 --- r2-e0
-MPLS (label 16005, tc 0, ttl 63) (label 17, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 382, seq 0, length 64
+MPLS (label 16005, tc 0, ttl 63) (label 17, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 601, seq 0, length 64
 --- r7-e2
-MPLS (label 16005, tc 0, ttl 62) (label 17, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 382, seq 0, length 64<!--/CAP:r10-transport.fixed--></code></pre>
+MPLS (label 16005, tc 0, ttl 62) (label 17, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 601, seq 0, length 64<!--/CAP:r10-transport.fixed--></code></pre>
     <p>The kernel has the entry, and the packet leaves r7 with TTL 62.</p>
   </div>
 
@@ -3589,7 +3589,7 @@ r5$ sh -c ip -M route show | grep -vE &quot;^1[56][0-9]{3} &quot;
 17 dev red proto bgp 
 
 --- r4-e2
-MPLS (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 288, seq 0, length 64
+MPLS (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 457, seq 0, length 64
 --- r5-c2
 (no echo request seen)
 <!--/CAP:r11-php-label.broken--></code></pre>
@@ -3618,13 +3618,13 @@ MPLS (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request,
     <pre class="term" data-hl="0% packet loss|dev red|label \d+, tc 0, \[S\]"><code><!--CAP:r11-php-label.fixed lines=5,26-29,30-33-->3 packets transmitted, 3 packets received, 0% packet loss
 ⋯
 r5$ sh -c ip -M route show | grep -vE &quot;^1[56][0-9]{3} &quot;
-16 dev red proto bgp 
-17 dev red 
+16 dev red 
+17 dev red proto bgp 
 
 --- r4-e2
-MPLS (label 17, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 431, seq 0, length 64
+MPLS (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 605, seq 0, length 64
 --- r5-c2
-IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 431, seq 0, length 64<!--/CAP:r11-php-label.fixed--></code></pre>
+IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 605, seq 0, length 64<!--/CAP:r11-php-label.fixed--></code></pre>
     <p>Both labels are in the kernel, and the packet comes out of <code>r5-c2</code>.</p>
   </div>
 
@@ -3660,7 +3660,7 @@ PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 56 data bytes
 
 --- 10.2.2.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.153/0.188/0.258 ms
+round-trip min/avg/max = 0.150/0.169/0.208 ms
 
 ce1$ ping -q -c 3 -W 1 -s 1472 -I 10.1.1.1 10.2.2.1
 PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 1472 data bytes
@@ -3673,16 +3673,16 @@ PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 1464 data bytes
 
 --- 10.2.2.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.136/0.171/0.219 ms
+round-trip min/avg/max = 0.158/0.537/1.229 ms
 
 r7# show isis neighbor
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r2                  r7-e1       2  Up            28       2020.2020.2020
- r4                  r7-e2       2  Up            28       2020.2020.2020
+ r2                  r7-e1       2  Up            27       2020.2020.2020
+ r4                  r7-e2       2  Up            29       2020.2020.2020
 
 r7$ ip link show r7-e2
-3: r7-e2@if5568: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc noqueue state UP mode DEFAULT group default 
+3: r7-e2@if8274: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc noqueue state UP mode DEFAULT group default 
     link/ether 02:00:00:00:07:02 brd ff:ff:ff:ff:ff:ff link-netnsid 0
 
 <!--/CAP:r12-mtu.broken--></code></pre>
@@ -3714,7 +3714,7 @@ PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 1472 data bytes
 --- 10.2.2.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
 ⋯
-3: r7-e2@if5251: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 9000 qdisc noqueue state UP mode DEFAULT group default <!--/CAP:r12-mtu.fixed--></code></pre>
+2: r7-e2@if8907: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 9000 qdisc noqueue state UP mode DEFAULT group default <!--/CAP:r12-mtu.fixed--></code></pre>
     <p>The full-size ping works.</p>
   </div>
 
@@ -3747,9 +3747,9 @@ PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 1472 data bytes
     <h2>Read</h2>
     <pre class="term" data-hl="1  172\.16\.11\.1|\*&gt;  10\.3\.3\.0/24[^\n]*|\* i +172\.16\.33\.1[^\n]*|Extended Community: [^\n]*"><code><!--CAP:r13-soo.broken-->ce11$ traceroute -n -w 1 -q 1 -s 10.3.11.1 10.3.3.1
 traceroute to 10.3.3.1 (10.3.3.1) from 10.3.11.1, 30 hops max, 46 byte packets
- 1  172.16.11.1  0.010 ms
+ 1  172.16.11.1  0.006 ms
  2  *
- 3  10.3.3.1  0.007 ms
+ 3  10.3.3.1  0.004 ms
 
 ce11# show ip bgp
      Network          Next Hop            Metric LocPrf Weight Path
@@ -3800,7 +3800,7 @@ Paths: (1 available, best #1)
     <h2>Re-check</h2>
     <pre class="term" data-hl="1  10\.3\.3\.1|SoO:65000:3|\*&gt;i 10\.3\.3\.0/24[^\n]*"><code><!--CAP:r13-soo.fixed lines=1-3,5-7,22-->ce11$ traceroute -n -w 1 -q 1 -s 10.3.11.1 10.3.3.1
 traceroute to 10.3.3.1 (10.3.3.1) from 10.3.11.1, 30 hops max, 46 byte packets
- 1  10.3.3.1  0.007 ms
+ 1  10.3.3.1  0.009 ms
 ⋯
 ce11# show ip bgp
      Network          Next Hop            Metric LocPrf Weight Path
@@ -3880,7 +3880,7 @@ Routing entry for 10.2.2.1/32
 
 ce4$ traceroute -n -w 1 -q 1 -m 8 10.2.2.1
 traceroute to 10.2.2.1 (10.2.2.1), 8 hops max, 46 byte packets
- 1  172.16.14.1  0.016 ms
+ 1  172.16.14.1  0.006 ms
  2  *
  3  *
  4  *
@@ -3997,10 +3997,10 @@ traceroute: can&#39;t connect to remote host (10.2.2.1): Network unreachable
     <h2>Read</h2>
     <pre class="term" data-hl="4  10\.2\.2\.1|best \(AS Path\)|RT:65000:102(?=\n)|rt vpn import 65000:101 65000:102|Paths: \(2 available[^\n]*|Imported from \S+"><code><!--CAP:r15-hub.broken-->ce1$ traceroute -n -w 1 -q 1 -s 10.1.1.1 10.2.2.1
 traceroute to 10.2.2.1 (10.2.2.1) from 10.1.1.1, 30 hops max, 46 byte packets
- 1  172.16.1.1  0.008 ms
+ 1  172.16.1.1  0.006 ms
  2  *
  3  *
- 4  10.2.2.1  0.168 ms
+ 4  10.2.2.1  0.014 ms
 
 r2# show bgp vrf red ipv4 unicast 10.2.2.0/24
 BGP routing table entry for 10.2.2.0/24, version 6
@@ -4054,13 +4054,13 @@ r2# show running-config        (router bgp ... vrf red, ipv4 unicast)
     <h2>Re-check</h2>
     <pre class="term" data-hl="172\.16\.31\.2|rt vpn import 65000:101"><code><!--CAP:r15-hub.fixed lines=1-9,24-29-->ce1$ traceroute -n -w 1 -q 1 -s 10.1.1.1 10.2.2.1
 traceroute to 10.2.2.1 (10.2.2.1) from 10.1.1.1, 30 hops max, 46 byte packets
- 1  172.16.1.1  0.006 ms
+ 1  172.16.1.1  0.007 ms
  2  *
- 3  172.16.31.2  0.006 ms
- 4  172.16.31.1  0.003 ms
+ 3  172.16.31.2  0.005 ms
+ 4  172.16.31.1  0.002 ms
  5  *
  6  *
- 7  10.2.2.1  0.010 ms
+ 7  10.2.2.1  0.007 ms
 ⋯
 r2# show running-config        (router bgp ... vrf red, ipv4 unicast)
   rd vpn export 65000:21
@@ -4099,15 +4099,15 @@ r2# show running-config        (router bgp ... vrf red, ipv4 unicast)
   <div class="card">
     <h2>Read</h2>
     <pre class="term" data-hl="10\.200\.1\.1/32 \[[^\n]*vrf blue\)|RT:65000:310|rt vpn import 65000:100 65000:300 65000:310|0% packet loss"><code><!--CAP:r16-extranet.broken-->r2# show ip route vrf red
-B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:18
-B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:18
-B&gt;* 10.200.1.1/32 [110/10] via 172.16.14.2, r2-c14 (vrf blue), weight 1, 00:00:04
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:04
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:04
-C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:23
-L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:23
-B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:04
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:04
+B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:23
+B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:23
+B&gt;* 10.200.1.1/32 [110/10] via 172.16.14.2, r2-c14 (vrf blue), weight 1, 00:00:06
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:06
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:06
+C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:28
+L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:28
+B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:06
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:06
 
 r2# show bgp ipv4 vpn 10.200.1.1/32
 BGP routing table entry for 65000:12:10.200.1.1/32, version 3
@@ -4144,7 +4144,7 @@ PING 10.250.6.1 (10.250.6.1) from 10.100.1.1: 56 data bytes
 
 --- 10.250.6.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.363/0.673/1.158 ms
+round-trip min/avg/max = 0.175/0.474/0.980 ms
 
 <!--/CAP:r16-extranet.broken--></code></pre>
     <ul>
@@ -4171,13 +4171,13 @@ round-trip min/avg/max = 0.363/0.673/1.158 ms
   <div class="card">
     <h2>Re-check</h2>
     <pre class="term" data-hl="rt vpn import 65000:100 65000:300|10\.250\.6\.0/24"><code><!--CAP:r16-extranet.fixed lines=1-8,34-39-->r2# show ip route vrf red
-B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:19
-B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:19
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:04
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:04
-C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:24
-L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:24
-B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:04
+B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:29
+B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:29
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:06
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:06
+C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:34
+L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:34
+B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:06
 ⋯
 r2# show running-config        (router bgp ... vrf red, ipv4 unicast)
   rd vpn export 65000:21
@@ -4225,18 +4225,18 @@ RIB entries 2, using 320 bytes of memory
 Peers 1, using 23 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.13      4      65001         7        10        0    0    0 00:00:06       Active        0 N/A
+192.0.2.13      4      65001         7        12        0    0    0 00:00:09       Active        0 N/A
 
 Total number of neighbors 1
 
 r4# show bgp vrf blue ipv4 unicast summary
 BGP router identifier 203.0.113.4, local AS number 65000 VRF blue vrf-id 8
-BGP table version 4
+BGP table version 6
 RIB entries 2, using 320 bytes of memory
 Peers 1, using 23 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.15      4      65001         5         9        0    0    0 00:00:06       Active        0 N/A
+192.0.2.15      4      65001         7        12        0    0    0 00:00:09       Active        0 N/A
 
 Total number of neighbors 1
 
@@ -4276,9 +4276,9 @@ Routing entry for 10.7.7.0/24
     203.0.113.4(vrf default) (recursive), label 17, weight 1
   *   192.0.2.3, via r2-e0(vrf default), label 16004/17, weight 1
 ⋯
-192.0.2.13      4      65001        16        19        8    0    0 00:00:07            2        4 N/A
+192.0.2.13      4      65001        16        21        8    0    0 00:00:09            2        4 N/A
 ⋯
-192.0.2.15      4      65001        13        17        6    0    0 00:00:06            2        4 N/A
+192.0.2.15      4      65001        15        21        8    0    0 00:00:09            2        4 N/A
 ⋯
 r8-e1           up      blue            192.0.2.15/31
 r8-e0           up      red             192.0.2.13/31<!--/CAP:r17-opt-a.fixed--></code></pre>
@@ -4322,8 +4322,8 @@ RIB entries 2, using 320 bytes of memory
 Peers 2, using 46 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.13      4      65001        18        16        4    0    0 00:00:05            0        0 N/A
-203.0.113.6     4      65000        13        12        4    0    0 00:00:05            0        0 N/A
+192.0.2.13      4      65001        18        17        4    0    0 00:00:07            0        0 N/A
+203.0.113.6     4      65000        13        13        4    0    0 00:00:07            0        0 N/A
 
 Total number of neighbors 2
 
@@ -4332,11 +4332,11 @@ No BGP prefixes displayed, 0 exist
 
 r6# show bgp ipv4 vpn summary
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.4     4      65000        13        13        4    0    0 00:00:06            0        2 N/A
+203.0.113.4     4      65000        14        13        4    0    0 00:00:07            0        2 N/A
 
 r8# show bgp ipv4 vpn summary
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.12      4      65000        17        19        4    0    0 00:00:07            0        2 N/A
+192.0.2.12      4      65000        18        19        4    0    0 00:00:07            0        2 N/A
 
 r4# show mpls table
  Inbound Label  Type        Nexthop            Outbound Label  
@@ -4376,7 +4376,7 @@ r4# show mpls table
  Inbound Label  Type        Nexthop            Outbound Label  
  --------------------------------------------------------------
  16             BGP         192.0.2.8          16002/16        
- 17             BGP         192.0.2.13         17              <!--/CAP:r18-opt-b.fixed--></code></pre>
+ 17             BGP         192.0.2.13         16              <!--/CAP:r18-opt-b.fixed--></code></pre>
     <p>r4 has VPN routes again, and a label to swap for each.</p>
   </div>
 
@@ -4422,15 +4422,15 @@ r2# show ip route 203.0.113.10/32
 
 r6# show bgp ipv4 vpn summary
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.10    4      65001         6         7        0    0    0 00:00:07       Active        0 N/A
+203.0.113.10    4      65001         7         8        0    0    0 00:00:07       Active        0 N/A
 
 r4# show bgp summary
 IPv4 Unicast Summary:
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.13      4      65001        11        16        5    0    0 00:00:14            0        3 N/A
+192.0.2.13      4      65001        11        17        5    0    0 00:00:14            0        3 N/A
 IPv4 Labeled Unicast Summary:
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.6     4      65000         8         5        5    0    0 00:00:28            3        0 N/A
+203.0.113.6     4      65000         8         5        5    0    0 00:00:27            3        0 N/A
 
 r4# show bgp ipv4 labeled-unicast 203.0.113.10/32
 % Network not in table
@@ -4468,7 +4468,7 @@ PING 10.7.7.1 (10.7.7.1) from 10.1.1.1: 56 data bytes
 
 --- 10.7.7.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.839/4.966/12.927 ms
+round-trip min/avg/max = 0.175/0.736/1.701 ms
 
 r2# show ip route vrf red 10.7.7.0/24
 Routing entry for 10.7.7.0/24
@@ -4501,13 +4501,13 @@ Routing entry for 203.0.113.10/32
 
 r6# show bgp ipv4 vpn summary
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.10    4      65001        17        17        6    0    0 00:00:08            2        4 N/A
+203.0.113.10    4      65001        17        17        6    0    0 00:00:12            2        4 N/A
 
 r4# show bgp summary
 IPv4 Labeled Unicast Summary:
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.13      4      65001        22        26        6    0    0 00:00:15            1        4 N/A
-203.0.113.6     4      65000         9         6        6    0    0 00:00:46            3        1 N/A
+192.0.2.13      4      65001        17        26        6    0    0 00:00:17            1        4 N/A
+203.0.113.6     4      65000        10         8        6    0    0 00:00:47            3        1 N/A
 
 r4# show bgp ipv4 labeled-unicast 203.0.113.10/32
 BGP routing table entry for 203.0.113.10/32, version 6
@@ -4518,12 +4518,12 @@ Paths: (1 available, best #1, table default)
   65001
     192.0.2.13 from 192.0.2.13 (203.0.113.8)
       Origin IGP, valid, external, best (First path received)
-      Remote labels: 18
+      Remote labels: 16
 
 r4# show mpls table
  Inbound Label  Type        Nexthop            Outbound Label  
  --------------------------------------------------------------
- 19             BGP         192.0.2.13         18              
+ 19             BGP         192.0.2.13         16              
 <!--/CAP:r19-opt-c.fixed--></code></pre>
     <p>r4 has a label for r10's loopback again, the VPNv4 session is back, and r2 builds its three-label stack.</p>
   </div>
@@ -4575,7 +4575,7 @@ r2$ sh -c ip -M route show | grep -vE &quot;^1[56][0-9]{3} &quot;
 17 as to 16 via inet 172.16.21.2 dev r2-c21 
 
 --- cc1-e0
-MPLS (label 30063, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 246, seq 0, length 64
+MPLS (label 30063, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 433, seq 0, length 64
 --- r2-e0
 (no echo request seen)
 <!--/CAP:r20-csc.broken--></code></pre>
@@ -4607,8 +4607,8 @@ MPLS (label 30063, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 
 
 ⋯
 --- r2-e0
-MPLS (label 16005, tc 0, ttl 61) (label 17, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 337, seq 0, length 64<!--/CAP:r20-csc.fixed--></code></pre>
-    <p>r2 swaps <code>30063</code> for the VPN label that r5 gave it (<code>17</code> here) and adds the transport label. r2's own table can hold the same number for a different purpose: labels belong to the router that assigned them.</p>
+MPLS (label 16005, tc 0, ttl 61) (label 17, tc 0, ttl 61) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 &gt; 10.9.9.1: ICMP echo request, id 578, seq 0, length 64<!--/CAP:r20-csc.fixed--></code></pre>
+    <p>r2 swaps <code>30063</code> for the VPN label that r5 gave it and adds the transport label. r2's own table can hold the same number for a different purpose: labels belong to the router that assigned them.</p>
   </div>
 
   <div class="card">
@@ -4647,17 +4647,17 @@ PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 56 data bytes
 3 packets transmitted, 0 packets received, 100% packet loss
 
 ce2$ ping -q -c 3 -W 1 -I 10.2.2.1 10.1.1.1
-PING 10.1.1.1 (10.1.1.1) from 10.2.2.1: 56 data bytes
 ping: sendto: Network unreachable
+PING 10.1.1.1 (10.1.1.1) from 10.2.2.1: 56 data bytes
 
 r5# show ip route vrf red
-B&gt;* 10.2.2.0/24 [20/0] via 172.16.2.2, r5-c2, weight 1, 00:00:41
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:40
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:40
-C&gt;* 172.16.2.0/30 is directly connected, r5-c2, weight 1, 00:00:46
-L&gt;* 172.16.2.1/32 is directly connected, r5-c2, weight 1, 00:00:46
-B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:40
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:40
+B&gt;* 10.2.2.0/24 [20/0] via 172.16.2.2, r5-c2, weight 1, 00:00:35
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:35
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:35
+C&gt;* 172.16.2.0/30 is directly connected, r5-c2, weight 1, 00:00:40
+L&gt;* 172.16.2.1/32 is directly connected, r5-c2, weight 1, 00:00:40
+B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:35
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:35
 
 r5# show bgp ipv4 vpn 10.1.1.0/24
 BGP routing table entry for 65000:21:10.1.1.0/24, version 7
@@ -4672,22 +4672,22 @@ Paths: (1 available, best #1)
 
 
 r2# show ip route vrf red
-B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:42
-B&gt;  10.2.2.0/24 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:12
-  *                       via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:12
-B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:42
-B&gt;* 10.200.1.1/32 [110/10] via 172.16.14.2, r2-c14 (vrf blue), weight 1, 00:00:12
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:12
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:12
-C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:47
-L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:47
-B&gt;  172.16.2.0/30 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:12
-  *                         via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:12
-B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:12
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:12
+B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:34
+B&gt;  10.2.2.0/24 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:09
+  *                       via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:09
+B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:34
+B&gt;* 10.200.1.1/32 [110/10] via 172.16.14.2, r2-c14 (vrf blue), weight 1, 00:00:09
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:09
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:09
+C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:40
+L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:40
+B&gt;  172.16.2.0/30 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:09
+  *                         via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:09
+B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:09
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:09
 
 --- r2-e0
-MPLS (label 16005, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 361, seq 0, length 64
+MPLS (label 16005, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 781, seq 0, length 64
 --- r7-e2
 (no echo request seen)
 r7$ ip -M route show 16005
@@ -4715,7 +4715,7 @@ r7$ ip -M route show 16005
   <div class="card">
     <h2>Fix</h2>
     <pre class="term"><code><!--SRC:faults/r21-boss.sh lines=7-9-->fix_it() {
-  for r in r3-extcomm r10-transport r16-extranet; do ( . &quot;faults/$r.sh&quot;; fix_it ); done
+  for r in r3-extcomm r10-transport r16-extranet; do ( . &quot;faults/$r.sh&quot;; fix_it ) || exit 1; done
 }<!--/SRC:faults/r21-boss.sh--></code></pre>
   </div>
 
@@ -4726,29 +4726,29 @@ PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 56 data bytes
 
 --- 10.2.2.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 1.286/2.031/3.448 ms
+round-trip min/avg/max = 0.171/0.271/0.335 ms
 
 ce2$ ping -q -c 3 -W 1 -I 10.2.2.1 10.1.1.1
 PING 10.1.1.1 (10.1.1.1) from 10.2.2.1: 56 data bytes
 
 --- 10.1.1.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.536/0.822/1.101 ms
+round-trip min/avg/max = 0.252/0.383/0.536 ms
 
 r5# show ip route vrf red
-B&gt;  10.1.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:09
-  *                       via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:09
-B&gt;* 10.2.2.0/24 [20/0] via 172.16.2.2, r5-c2, weight 1, 00:00:44
-B&gt;  10.100.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:09
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:09
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:40
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:40
-B&gt;  172.16.1.0/30 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:09
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:09
-C&gt;* 172.16.2.0/30 is directly connected, r5-c2, weight 1, 00:00:49
-L&gt;* 172.16.2.1/32 is directly connected, r5-c2, weight 1, 00:00:49
-B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:40
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:40
+B&gt;  10.1.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:10
+  *                       via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:10
+B&gt;* 10.2.2.0/24 [20/0] via 172.16.2.2, r5-c2, weight 1, 00:00:43
+B&gt;  10.100.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:10
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:10
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 17, weight 1, 00:00:42
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/17, weight 1, 00:00:42
+B&gt;  172.16.1.0/30 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:10
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:10
+C&gt;* 172.16.2.0/30 is directly connected, r5-c2, weight 1, 00:00:48
+L&gt;* 172.16.2.1/32 is directly connected, r5-c2, weight 1, 00:00:48
+B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 17, weight 1, 00:00:42
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/17, weight 1, 00:00:42
 
 r5# show bgp ipv4 vpn 10.1.1.0/24
 BGP routing table entry for 65000:21:10.1.1.0/24, version 10
@@ -4764,23 +4764,23 @@ Paths: (1 available, best #1)
 
 
 r2# show ip route vrf red
-B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:41
+B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:42
 B&gt;  10.2.2.0/24 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:10
   *                       via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:10
-B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:41
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:10
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:10
-C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:46
-L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:46
+B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:42
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 17, weight 1, 00:00:10
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/17, weight 1, 00:00:10
+C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:47
+L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:47
 B&gt;  172.16.2.0/30 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:10
   *                         via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:10
-B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:10
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:10
+B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 17, weight 1, 00:00:10
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/17, weight 1, 00:00:10
 
 --- r2-e0
-MPLS (label 16005, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 500, seq 0, length 64
+MPLS (label 16005, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 872, seq 0, length 64
 --- r7-e2
-MPLS (label 16005, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 500, seq 0, length 64
+MPLS (label 16005, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 872, seq 0, length 64
 r7$ ip -M route show 16005
 16005 as to 16005 via inet 192.0.2.9 dev r7-e2 
 
@@ -5571,7 +5571,7 @@ exit<!--/SRC:configs/r7.conf--></code></pre>
     <ul>
       <li><strong>Docker 28 or newer on Linux</strong>, x86-64 or arm64.</li>
       <li><strong>A kernel with the <code>mpls_router</code>, <code>mpls_iptunnel</code> and <code>vrf</code> modules loaded.</strong> The kit checks for them and stops if they're missing. It never loads modules or changes the host.</li>
-      <li>About 100 MB of memory per router. The full network is 14 containers.</li>
+      <li>Little memory: 14 to 33 MB per router at rest, when we measured. The full base network is 14 containers.</li>
       <li><strong>The image</strong>, built once: <code>docker build -t l3vpn-lab - &lt; Dockerfile</code>.</li>
     </ul>
     <p>On a Mac, Docker Desktop's kernel has no VRF support, so the lab can't run there. <code>mac.sh</code> creates a small Podman virtual machine whose kernel does, loads the modules inside it, and deletes it when you are done: <code>./mac.sh up</code>, which also builds the image, then <code>./mac.sh run ./rung.sh r2-rt broken</code>, and <code>./mac.sh down</code>.</p>
@@ -5826,13 +5826,17 @@ exit<!--/SRC:configs/r7.conf--></code></pre>
     if (!box || !D) return;
     let vrfs, preset;
     box.className = 'fsm';
+    // The status stays in the page while the rest is redrawn, so screen readers announce its new text.
+    const main = mkEl('div'), status = mkEl('div', 'fsm-msg');
+    status.setAttribute('aria-live', 'polite');
+    box.replaceChildren(main, status);
     function load(name) { preset = name; vrfs = JSON.parse(JSON.stringify(D.presets[name])); render(); }
     function render(focus) {
-      box.replaceChildren();
+      main.replaceChildren();
       const top = mkEl('div', 'fsm-top'), modes = mkEl('div', 'fsm-modes');
       Object.keys(D.presets).forEach(n => { const b = mkBtn(n, () => { load(n); box.querySelector('[aria-pressed="true"]')?.focus(); }); b.setAttribute('aria-pressed', String(n === preset)); modes.append(b); });
       top.append(mkEl('div', 'fsm-title', 'Route targets, 65000:N'), modes);
-      box.append(top);
+      main.append(top);
       const got = importedRoutes(vrfs, D.prefixes), grid = mkEl('div', 'rt-grid');
       Object.entries(vrfs).forEach(([name, v]) => {
         const c = mkEl('div', 'rt-vrf');
@@ -5856,8 +5860,8 @@ exit<!--/SRC:configs/r7.conf--></code></pre>
         c.append(list);
         grid.append(c);
       });
-      grid.setAttribute('aria-live', 'polite');
-      box.append(grid);
+      main.append(grid);
+      status.textContent = 'Routes learned: ' + Object.keys(vrfs).map(v => v + ' ' + got[v].length).join(', ') + '.';
       if (focus) box.querySelector('[data-id="' + focus + '"]')?.focus();
     }
     load(Object.keys(D.presets)[0]);
@@ -5865,7 +5869,7 @@ exit<!--/SRC:configs/r7.conf--></code></pre>
   // Triage trees (ref-triage): <div class="tree" data-tree="route|fwd"> walks <script type="application/json" id="tree-route|tree-fwd">.
   // Nodes: question {id, q, cmd, field, answers: [{a, next} | {a, end}]}, leaf {id, fault, why, cmd, field, rung, note?, see?},
   // jump {id, q, cmd, field, jump, label}; an {a, end} answer may add see: [section ids]. A jump restarts the walk in the other tree. Text between backticks renders as <code>; everything else is textContent.
-  // scripts/test/l3vpn-guide.test.mjs checks the data: reachability, no cycles, leaves -> rungs, IDs = Part II's.
+  // scripts/test/l3vpn-guide.test.mjs checks the data: reachability, no cycles, leaves -> rungs, leaf IDs = Part II's.
   const TREES = {};
   document.querySelectorAll('.tree[data-tree]').forEach(box => {
     const name = box.dataset.tree;
@@ -5893,8 +5897,8 @@ exit<!--/SRC:configs/r7.conf--></code></pre>
     box.setAttribute('aria-label', data.title + ' tree');
     const top = el('div', 'tree-top');
     const ctl = el('div', 'tree-ctl');
-    const back = button('Back', () => { if (!trail.length) return; cur = trail.pop().id; render(); });
-    const restart = button('Restart', () => { trail = []; cur = data.start; render(); });
+    const back = button('Back', () => { if (!trail.length) return; cur = trail.pop().id; render(true); });
+    const restart = button('Restart', () => { trail = []; cur = data.start; render(true); });
     ctl.append(back, restart);
     const crumbs = el('ol', 'tree-trail');
     crumbs.setAttribute('aria-label', 'Answers so far');

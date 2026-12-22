@@ -1,7 +1,7 @@
 // Checks l3vpn-guide.html against its own structure and against the lab captures in labs/l3vpn/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,6 +38,14 @@ test('every link to another guide has a target there', () => {
     assert.ok(existsSync(join(ROOT, file)), file);
     if (hash) assert.match(readFileSync(join(ROOT, file), 'utf8'), new RegExp(`id="${hash}"`), `${file}#${hash}`);
   }
+});
+
+test('every link from another guide has a target here', () => {
+  let n = 0;
+  for (const file of readdirSync(ROOT).filter((f) => /\.(html|md)$/.test(f) && f !== 'l3vpn-guide.html')) {
+    for (const [, id] of readFileSync(join(ROOT, file), 'utf8').matchAll(/l3vpn-guide\.html#([\w-]+)/g)) { assert.ok(sections.includes(id), `${file}: #${id}`); n++; }
+  }
+  assert.ok(n > 0);
 });
 
 test('every highlight matches something in its block', () => {

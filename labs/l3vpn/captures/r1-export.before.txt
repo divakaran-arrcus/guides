@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r1-export.sh 95a8e745837c97139a15333d6ac92881ba3e419224fea0752a7b0947336a1729
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
 # src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
@@ -13,7 +13,7 @@
 r5# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via "bgp", distance 200, metric 0, vrf red, best
-  Last update 00:00:05 ago
+  Last update 00:00:12 ago
   Flags: Recursion iBGP Selected 
   Status: Installed 
     203.0.113.2(vrf default) (recursive), label 16, weight 1
@@ -23,7 +23,7 @@ Routing entry for 10.1.1.0/24
 r2# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via "bgp", distance 20, metric 0, vrf red, best
-  Last update 00:00:05 ago
+  Last update 00:00:13 ago
   Flags: Selected 
   Status: Installed 
   * 172.16.1.2, via r2-c1, weight 1
@@ -39,7 +39,7 @@ Paths: (1 available, best #1)
       Extended Community: RT:65000:100
       Originator: 203.0.113.2
       Remote labels: 16
-      Last update: Tue Dec 22 10:56:00 2026
+      Last update: Tue Dec 22 15:36:58 2026
 r2# show running-config        (router bgp ... vrf red, ipv4 unicast)
   rd vpn export 65000:21
   rt vpn both 65000:100
@@ -51,5 +51,5 @@ PING 10.1.1.1 (10.1.1.1) from 10.2.2.1: 56 data bytes
 
 --- 10.1.1.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.325/0.479/0.608 ms
+round-trip min/avg/max = 0.250/0.311/0.345 ms
 

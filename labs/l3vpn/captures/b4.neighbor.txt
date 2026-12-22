@@ -1,4 +1,4 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
 # src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
@@ -9,7 +9,7 @@
 # src configs/ce2.conf 0e44926156614de950b06e5345744ec1bdceaa7820401855c63c119ec4837abb
 # cmd ./lab.sh up r2 r4 r5 r6 r7 ce1 ce2 && ./lab.sh wait-converged && { ./lab.sh show r5 'show bgp neighbors 203.0.113.6' | grep -E '^r5#|BGP state|4 Byte AS|Address Family|Community attribute|End-of-RIB'; echo; ./lab.sh show r5 'show bgp ipv4 vpn 10.1.1.0/24' | grep -v 'Last update'; }
 r5# show bgp neighbors 203.0.113.6
-  BGP state = Established, up for 00:00:07
+  BGP state = Established, up for 00:00:11
     4 Byte AS: advertised and received
     Address Family IPv4 VPN: advertised and received
     Address Family IPv6 VPN: advertised and received
@@ -25,7 +25,7 @@ r5# show bgp neighbors 203.0.113.6
   Community attribute sent to this neighbor(all)
 
 r5# show bgp ipv4 vpn 10.1.1.0/24
-BGP routing table entry for 65000:21:10.1.1.0/24, version 1
+BGP routing table entry for 65000:21:10.1.1.0/24, version 2
 not allocated
 Paths: (1 available, best #1)
   Not advertised to any peer
@@ -34,5 +34,5 @@ Paths: (1 available, best #1)
       Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
       Extended Community: RT:65000:100
       Originator: 203.0.113.2, Cluster list: 203.0.113.6 
-      Remote labels: 16
+      Remote labels: 17
 

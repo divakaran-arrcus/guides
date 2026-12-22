@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r5-rd.sh 20abdab18806cf0c2e9d64be8114d9a5661a9e0d5de68b888247b09703eb716e
 # src configs/r1.conf 70cdc1fb1ec0de8f25d2bc0ef94646b6065597a65796326c85c1be1cac5d20d3
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
@@ -13,7 +13,7 @@
 # src configs/ce5.conf eb2794505e04ce1e7a9fa515cd34426e7202cfd7f05af40458e074ef40189b00
 # cmd ./rung.sh r5-rd fixed
 r6# show bgp ipv4 vpn 10.1.1.1/32
-BGP routing table entry for 65000:12:10.1.1.1/32, version 3
+BGP routing table entry for 65000:12:10.1.1.1/32, version 4
 not allocated
 Paths: (1 available, best #1)
   Advertised to peers:
@@ -23,7 +23,7 @@ Paths: (1 available, best #1)
       Origin incomplete, metric 10, localpref 100, valid, internal, best (First path received)
       Extended Community: RT:65000:200
       Remote labels: 16
-BGP routing table entry for 65000:22:10.1.1.1/32, version 3
+BGP routing table entry for 65000:22:10.1.1.1/32, version 7
 not allocated
 Paths: (1 available, best #1)
   Advertised to peers:
@@ -35,7 +35,7 @@ Paths: (1 available, best #1)
       Remote labels: 16
 
 r5# show bgp ipv4 vpn 10.1.1.1/32
-BGP routing table entry for 65000:12:10.1.1.1/32, version 3
+BGP routing table entry for 65000:12:10.1.1.1/32, version 2
 not allocated
 Paths: (1 available, best #1)
   Not advertised to any peer
@@ -45,7 +45,7 @@ Paths: (1 available, best #1)
       Extended Community: RT:65000:200
       Originator: 203.0.113.1, Cluster list: 203.0.113.6 
       Remote labels: 16
-BGP routing table entry for 65000:22:10.1.1.1/32, version 3
+BGP routing table entry for 65000:22:10.1.1.1/32, version 7
 not allocated
 Paths: (1 available, best #1)
   Not advertised to any peer

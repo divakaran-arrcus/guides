@@ -1,4 +1,4 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
 # src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
@@ -9,7 +9,7 @@
 # src configs/ce2.conf 0e44926156614de950b06e5345744ec1bdceaa7820401855c63c119ec4837abb
 # cmd ./lab.sh up r2 r4 r5 r6 r7 ce1 ce2 && ./lab.sh wait-converged && { ./lab.sh show r5 'show bgp vrf red ipv4 unicast 10.1.1.0/24' | grep -v 'Last update'; ./lab.sh show ce2 'show ip bgp'; }
 r5# show bgp vrf red ipv4 unicast 10.1.1.0/24
-BGP routing table entry for 10.1.1.0/24, version 3
+BGP routing table entry for 10.1.1.0/24, version 4
 Paths: (1 available, best #1, vrf red)
   Advertised to peers:
   172.16.2.2

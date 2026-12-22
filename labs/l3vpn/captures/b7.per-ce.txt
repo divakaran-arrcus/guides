@@ -1,4 +1,4 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
 # src variants/percea/r2.conf ce1047459116b492dbb98871337f6592fd7922a540016023c7831c9e45ad5754
 # src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
@@ -18,17 +18,17 @@ r2# show mpls table
  16             BGP         red                 -               
  17             BGP         red                 -               
  18             BGP         fe80::ff:fe00:4100  -               
- 19             BGP         172.16.11.2         -               
- 20             BGP         fe80::ff:fe00:4b00  -               
- 21             BGP         172.16.1.2          -               
+ 19             BGP         172.16.1.2          -               
+ 20             BGP         172.16.11.2         -               
+ 21             BGP         fe80::ff:fe00:4b00  -               
 r5# show bgp ipv4 vpn 10.1.1.0/24
-BGP routing table entry for 65000:21:10.1.1.0/24, version 4
+BGP routing table entry for 65000:21:10.1.1.0/24, version 3
 Paths: (1 available, best #1)
-      Remote labels: 21
+      Remote labels: 19
 r5# show bgp ipv4 vpn 10.3.11.0/24
 BGP routing table entry for 65000:11:10.3.11.0/24, version 3
 Paths: (1 available, best #1)
       Remote labels: 16
-BGP routing table entry for 65000:21:10.3.11.0/24, version 1
+BGP routing table entry for 65000:21:10.3.11.0/24, version 4
 Paths: (1 available, best #1)
-      Remote labels: 19
+      Remote labels: 20

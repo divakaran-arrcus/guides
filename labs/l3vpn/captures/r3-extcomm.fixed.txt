@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r3-extcomm.sh 2f1bffdf70d17200ab6c3640961b45ad193d8a7a7d01352f2819528af4b00616
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
 # src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
@@ -13,11 +13,11 @@
 r5# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via "bgp", distance 200, metric 0, vrf red, best
-  Last update 00:00:05 ago
+  Last update 00:00:08 ago
   Flags: Recursion iBGP Selected 
   Status: Installed 
-    203.0.113.2(vrf default) (recursive), label 16, weight 1
-  *   192.0.2.10, via r5-e0(vrf default), label 16002/16, weight 1
+    203.0.113.2(vrf default) (recursive), label 17, weight 1
+  *   192.0.2.10, via r5-e0(vrf default), label 16002/17, weight 1
 
 
 r5# show bgp ipv4 vpn 10.1.1.0/24
@@ -30,8 +30,8 @@ Paths: (1 available, best #1)
       Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
       Extended Community: RT:65000:100
       Originator: 203.0.113.2, Cluster list: 203.0.113.6 
-      Remote labels: 16
-      Last update: Tue Dec 22 14:14:46 2026
+      Remote labels: 17
+      Last update: Tue Dec 22 15:38:09 2026
 
 r6# show bgp ipv4 vpn 10.1.1.0/24
 BGP routing table entry for 65000:21:10.1.1.0/24, version 7
@@ -43,8 +43,8 @@ Paths: (1 available, best #1)
     203.0.113.2 (metric 40) from 203.0.113.2 (203.0.113.2)
       Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
       Extended Community: RT:65000:100
-      Remote labels: 16
-      Last update: Tue Dec 22 14:14:45 2026
+      Remote labels: 17
+      Last update: Tue Dec 22 15:38:09 2026
 
 r2# show bgp neighbors 203.0.113.6
  For address family: IPv4 VPN

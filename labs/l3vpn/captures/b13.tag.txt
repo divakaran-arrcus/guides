@@ -1,4 +1,4 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
 # src configs/r1.conf 70cdc1fb1ec0de8f25d2bc0ef94646b6065597a65796326c85c1be1cac5d20d3
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
@@ -11,14 +11,14 @@
 # src configs/ce5.conf eb2794505e04ce1e7a9fa515cd34426e7202cfd7f05af40458e074ef40189b00
 # cmd ./lab.sh up r1 r2 r3 r4 r5 r6 r7 ce4 ce5 && ./lab.sh wait-converged && { ./lab.sh show ce4 'show ip ospf database external 10.2.2.1' | grep -E '#|LS age|Options|Link State ID|Advertising|Metric|Tag'; echo; ./lab.sh show r1 'show ip route vrf blue 10.2.2.1/32' | grep -v 'Last update'; }
 ce4# show ip ospf database external 10.2.2.1
-  LS age: 6
+  LS age: 15
   Options: 0x2  : *|-|-|-|-|-|E|-
   Link State ID: 10.2.2.1 (External Network Number)
   Advertising Router: 203.0.113.1
         Metric Type: 2 (Larger than any link state path)
         Metric: 20
         External Route Tag: 65000
-  LS age: 6
+  LS age: 15
   Options: 0x2  : *|-|-|-|-|-|E|-
   Link State ID: 10.2.2.1 (External Network Number)
   Advertising Router: 203.0.113.2

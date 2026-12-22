@@ -2,7 +2,7 @@
 # check.sh — match captures/<id>.txt against expect.tsv.
 # usage: ./check.sh [id ...]              (no ids = every id in expect.tsv)
 # Prints PASS <id> or FAIL <id>: <reason> per id; exits 1 on any miss.
-# Regexes are POSIX ERE and see only the capture body, never the # src / # cmd header.
+# A regex that starts with ! must NOT match. Regexes are POSIX ERE and see only the capture body, never the # src / # cmd header.
 set -u
 cd "$(dirname "$0")" || exit 2
 
@@ -26,7 +26,10 @@ for id in ${ids[@]+"${ids[@]}"}; do
     [ "$eid" = "$id" ] || continue
     n=$((n + 1))
     [ -n "$re" ] || { echo "FAIL $id: empty regex in $TSV"; miss=1; continue; }
-    printf '%s\n' "$body" | grep -Eq -- "$re" || { echo "FAIL $id: missing /$re/"; miss=1; }
+    case $re in
+      !*) ! printf '%s\n' "$body" | grep -Eq -- "${re#!}" || { echo "FAIL $id: must not contain /${re#!}/"; miss=1; } ;;
+      *) printf '%s\n' "$body" | grep -Eq -- "$re" || { echo "FAIL $id: missing /$re/"; miss=1; } ;;
+    esac
   done < <(exp)
   if [ $n -eq 0 ]; then echo "FAIL $id: no expectations in $TSV"; miss=1; fi
   if [ $miss -eq 0 ]; then echo "PASS $id"; else rc=1; fi

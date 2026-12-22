@@ -3,7 +3,7 @@
 #   ./rung.sh <rung> before    boot the rung's lab, healthy, and run its show commands
 #   ./rung.sh <rung> broken    boot it, break it, look
 #   ./rung.sh <rung> fixed     boot it, break it, fix it, look
-# The lab stays up afterwards, so you can dig further with ./lab.sh. Rungs are in faults/<rung>.sh.
+# It replaces any lab that is up in this slot. The lab stays up afterwards, so you can dig further with ./lab.sh. Rungs are in faults/<rung>.sh.
 set -u
 cd "$(dirname "$0")" || exit 2
 L=./lab.sh
@@ -20,6 +20,13 @@ vrfconf() {  # a VRF's route distinguisher and route targets
   $L vtysh "$1" 'show running-config' | sed -n "/^router bgp .* vrf $2\$/,/^exit/p" | sed -n '/ipv4 unicast/,/exit-address/p' | grep -E 'rd vpn|rt vpn|export vpn|import vpn'; echo
 }
 onwire() { ./hops.sh "$@"; }   # the labels a ping carries at each point
+
+# One run per slot at a time. A run called by another (run-capture.sh runs rung.sh) uses the caller's lock.
+if [ -z "${LAB_LOCKED:-}" ]; then
+  exec 9> "${TMPDIR:-/tmp}/l3vpn-lab-u$(id -u)s${LAB_SLOT:-0}.lock"
+  flock -n 9 || { echo "rung.sh: slot ${LAB_SLOT:-0} is busy with another run; wait for it, or set another LAB_SLOT" >&2; exit 2; }
+  export LAB_LOCKED=1
+fi
 
 . "faults/$1.sh"
 $L down

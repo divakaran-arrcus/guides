@@ -1,4 +1,4 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
 # src configs/r1.conf 70cdc1fb1ec0de8f25d2bc0ef94646b6065597a65796326c85c1be1cac5d20d3
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
@@ -19,7 +19,7 @@ Route Distinguisher: 65000:12
     UN=203.0.113.1 EC{65000:200} label=16 type=bgp, subtype=0
 Route Distinguisher: 65000:21
  *>i 10.1.1.0/24      203.0.113.2              0    100      0 65100 i
-    UN=203.0.113.2 EC{65000:100} label=16 type=bgp, subtype=0
+    UN=203.0.113.2 EC{65000:100} label=17 type=bgp, subtype=0
 Route Distinguisher: 65000:22
  *>i 10.1.1.1/32      203.0.113.2             10    100      0 ?
-    UN=203.0.113.2 EC{65000:200} label=17 type=bgp, subtype=0
+    UN=203.0.113.2 EC{65000:200} label=18 type=bgp, subtype=0

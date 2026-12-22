@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r4-af.sh 94ac12ae4e79e68df1d3b815216825124fcffdf3c53dfdb3175ffdf97f239213
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
 # src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
@@ -21,7 +21,7 @@ RIB entries 2, using 320 bytes of memory
 Peers 1, using 23 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.6     4      65000        20        16        6    0    0 00:00:06            2        2 N/A
+203.0.113.6     4      65000        20        16        6    0    0 00:00:11            2        2 N/A
 
 Total number of neighbors 1
 
@@ -29,7 +29,7 @@ r5# show bgp ipv4 vpn 10.1.1.0/24
 % Network not in table
 
 r5# show bgp neighbors 203.0.113.6
-  BGP state = Established, up for 00:00:06
+  BGP state = Established, up for 00:00:11
     Address Family IPv4 VPN: received
     Address Family IPv6 VPN: advertised and received
  For address family: IPv6 VPN

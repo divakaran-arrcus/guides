@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r12-mtu.sh 6bfcc27dee381758657dd9a86d083c3c00e95c9bd2a85716c35c2e6d5c7a9bec
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
 # src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
@@ -15,29 +15,29 @@ PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 56 data bytes
 
 --- 10.2.2.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.321/2.482/6.552 ms
+round-trip min/avg/max = 0.203/0.225/0.244 ms
 
 ce1$ ping -q -c 3 -W 1 -s 1472 -I 10.1.1.1 10.2.2.1
 PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 1472 data bytes
 
 --- 10.2.2.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.303/0.619/1.137 ms
+round-trip min/avg/max = 0.119/2.969/8.609 ms
 
 ce1$ ping -q -c 3 -W 1 -s 1464 -I 10.1.1.1 10.2.2.1
 PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 1464 data bytes
 
 --- 10.2.2.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.170/0.382/0.667 ms
+round-trip min/avg/max = 0.186/0.191/0.199 ms
 
 r7# show isis neighbor
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r2                  r7-e1       2  Up            29       2020.2020.2020
- r4                  r7-e2       2  Up            28       2020.2020.2020
+ r2                  r7-e1       2  Up            30       2020.2020.2020
+ r4                  r7-e2       2  Up            29       2020.2020.2020
 
 r7$ ip link show r7-e2
-3: r7-e2@if5251: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9000 qdisc noqueue state UP mode DEFAULT group default 
+2: r7-e2@if8907: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9000 qdisc noqueue state UP mode DEFAULT group default 
     link/ether 02:00:00:00:07:02 brd ff:ff:ff:ff:ff:ff link-netnsid 0
 

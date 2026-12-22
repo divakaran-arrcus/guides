@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r1-export.sh 95a8e745837c97139a15333d6ac92881ba3e419224fea0752a7b0947336a1729
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
 # src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
@@ -16,7 +16,7 @@ r5# show ip route vrf red 10.1.1.0/24
 r2# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via "bgp", distance 20, metric 0, vrf red, best
-  Last update 00:00:09 ago
+  Last update 00:00:16 ago
   Flags: Selected 
   Status: Installed 
   * 172.16.1.2, via r2-c1, weight 1

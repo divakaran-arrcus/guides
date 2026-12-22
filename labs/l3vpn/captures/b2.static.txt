@@ -1,4 +1,4 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
 # src configs/r1.conf 70cdc1fb1ec0de8f25d2bc0ef94646b6065597a65796326c85c1be1cac5d20d3
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
@@ -11,9 +11,9 @@
 # cmd ./lab.sh up r1 r2 r3 r4 r5 r6 r7 ce6 && ./lab.sh wait-converged && { ./lab.sh show r1 'show ip route vrf services' 'show bgp ipv4 vpn 10.250.6.0/24' | grep -v 'Last update'; }
 r1# show ip route vrf services
 IPv4 unicast VRF services:
-S>* 10.250.6.0/24 [1/0] via 172.16.6.2, r1-c6, weight 1, 00:00:08
-C>* 172.16.6.0/30 is directly connected, r1-c6, weight 1, 00:00:08
-L>* 172.16.6.1/32 is directly connected, r1-c6, weight 1, 00:00:08
+S>* 10.250.6.0/24 [1/0] via 172.16.6.2, r1-c6, weight 1, 00:00:18
+C>* 172.16.6.0/30 is directly connected, r1-c6, weight 1, 00:00:18
+L>* 172.16.6.1/32 is directly connected, r1-c6, weight 1, 00:00:18
 
 r1# show bgp ipv4 vpn 10.250.6.0/24
 BGP routing table entry for 65000:13:10.250.6.0/24, version 1

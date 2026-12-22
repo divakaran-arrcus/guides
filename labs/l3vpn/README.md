@@ -27,7 +27,8 @@ docker build -t l3vpn-lab - < Dockerfile
 ./lab.sh down && ./lab.sh check-clean
 ```
 
-`LAB_SLOT=0..7` runs labs side by side. Containers stop by themselves after `LAB_TTL` seconds (30 minutes).
+`LAB_SLOT=0..7` runs labs side by side. All logins on a host share the eight slots. `rung.sh` and `run-capture.sh`
+replace the lab in their slot, and refuse to start while another run is using it. Containers stop by themselves after `LAB_TTL` seconds (30 minutes).
 
 ## Files
 

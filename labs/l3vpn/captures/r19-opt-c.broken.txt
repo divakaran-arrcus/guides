@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r19-opt-c.sh 10666fccd33fb70a49815fbd4f14539eeed6f70b6e2c9959e027979f54cbe04a
 # src variants/optc/r2.conf f8783e6b608c59a4fa5b4a65d68951542297ac611d8e718d97ca09c17aa8e69b
 # src variants/optc/r4.conf 24d30fc231f09c61c3a7a566a59a36f336799505ea91ce5be567fcd9baff91a8
@@ -28,15 +28,15 @@ r2# show ip route 203.0.113.10/32
 
 r6# show bgp ipv4 vpn summary
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.10    4      65001         6         7        0    0    0 00:00:07       Active        0 N/A
+203.0.113.10    4      65001         7         8        0    0    0 00:00:07       Active        0 N/A
 
 r4# show bgp summary
 IPv4 Unicast Summary:
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.13      4      65001        11        16        5    0    0 00:00:14            0        3 N/A
+192.0.2.13      4      65001        11        17        5    0    0 00:00:14            0        3 N/A
 IPv4 Labeled Unicast Summary:
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-203.0.113.6     4      65000         8         5        5    0    0 00:00:28            3        0 N/A
+203.0.113.6     4      65000         8         5        5    0    0 00:00:27            3        0 N/A
 
 r4# show bgp ipv4 labeled-unicast 203.0.113.10/32
 % Network not in table

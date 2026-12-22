@@ -8,7 +8,8 @@
 #   <combined stdout+stderr of the command>
 # ANSI escape sequences, then control bytes other than \t \n \r, are removed. The command's exit status
 # is ignored: check.sh decides whether a capture is good.
-# JOBS (1-6, default 1) runs that many labs side by side, in slots 0..n-1. One lab is about 15 containers.
+# It replaces any lab that is up in its slot.
+# JOBS (1-6, default 1) runs that many labs side by side, in slots LAB_SLOT (default 0) and up. One lab is about 15 containers.
 set -u
 cd "$(dirname "$0")" || exit 2
 
@@ -25,21 +26,36 @@ done
 [ $# -gt 0 ] || set -- $(rows | cut -f1)
 
 if [ "$JOBS" -gt 1 ]; then
+  base=${LAB_SLOT:-0}
+  [ $((base + JOBS)) -le 8 ] || { echo "run-capture: slots $base to $((base + JOBS - 1)) needed, and 7 is the last" >&2; exit 2; }
   pids=(); rc=0
-  trap 'kill ${pids[@]+"${pids[@]}"} 2>/dev/null; wait; exit 130' INT TERM
+  trap 'trap "" INT TERM HUP; kill ${pids[@]+"${pids[@]}"} 2>/dev/null; wait; exit 130' INT TERM HUP
   for ((j = 0; j < JOBS; j++)); do
     ids=(); k=0
     for id in "$@"; do [ $((k % JOBS)) -eq $j ] && ids+=("$id"); k=$((k + 1)); done
     [ ${#ids[@]} -gt 0 ] || continue
-    LAB_SLOT=$j JOBS=1 ./run-capture.sh "${ids[@]}" & pids+=($!)
+    LAB_SLOT=$((base + j)) JOBS=1 ./run-capture.sh "${ids[@]}" & pids+=($!)
   done
   for p in "${pids[@]}"; do wait "$p" || rc=1; done
   exit $rc
 fi
 
-cleanup() { ./lab.sh down; ./lab.sh check-clean || exit 1; }
+# One run per slot at a time. A run called by another (run-capture.sh runs rung.sh) uses the caller's lock.
+if [ -z "${LAB_LOCKED:-}" ]; then
+  exec 9> "${TMPDIR:-/tmp}/l3vpn-lab-u$(id -u)s${LAB_SLOT:-0}.lock"
+  flock -n 9 || { echo "run-capture: slot ${LAB_SLOT:-0} is busy with another run; wait for it, or set another LAB_SLOT" >&2; exit 2; }
+  export LAB_LOCKED=1
+fi
+
+raw=$(mktemp); job=
+stop() {  # end the running command and everything it started, before cleanup removes the lab
+  trap '' INT TERM HUP
+  [ -z "$job" ] || { kill "$job" 2>/dev/null; wait "$job"; ./lab.sh down; sleep 2; }   # Docker may still finish a container
+  exit 130
+}
+cleanup() { rm -f "$raw"; ./lab.sh down; ./lab.sh check-clean || exit 1; }
 trap cleanup EXIT
-trap 'exit 130' INT TERM
+trap stop INT TERM HUP
 
 mkdir -p captures
 for want in "$@"; do
@@ -50,10 +66,13 @@ for want in "$@"; do
   for f in "${files[@]}"; do
     [ -f "$f" ] || { echo "run-capture: $id: source not found: $f" >&2; exit 2; }
   done
+  # In the background, so that a signal is handled at once. timeout passes it on to the whole command.
+  timeout -k 5 "$TIMEOUT" bash -c "$cmd" < /dev/null > "$raw" 2>&1 & job=$!
+  wait "$job"; job=
   {
     for f in "${files[@]}"; do echo "# src $f $(sha256sum "$f" | cut -d' ' -f1)"; done
     echo "# cmd $cmd"
-    timeout -k 5 "$TIMEOUT" bash -c "$cmd" < /dev/null 2>&1 | sed "s/$ESC\[[0-9;?]*[A-Za-z]//g" | tr -d '\000-\010\013\014\016-\037'
+    sed "s/$ESC\[[0-9;?]*[A-Za-z]//g" "$raw" | tr -d '\000-\010\013\014\016-\037'
   } > "$out.tmp" && mv "$out.tmp" "$out" || exit 2
   echo "captured $id"
 done

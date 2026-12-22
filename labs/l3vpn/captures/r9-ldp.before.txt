@@ -1,6 +1,6 @@
-# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
-# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
 # src faults/r9-ldp.sh 95a7dba0ecb8f6ad634c91debcff3d5f435961b627a96bb1116262f4bc466953
 # src variants/ldp/r2.conf fb52bb1b8f9b201012cc1adbb4bdd08ab938be1c776be8d84441d760ede804c5
 # src variants/ldp/r4.conf 80d7bfba3aff3194aaa6e32284995f84fae6361b34641af65e09035da6d18e56
@@ -29,11 +29,11 @@ Routing entry for 203.0.113.5/32
 
 r2# show mpls ldp neighbor
 AF   ID              State       Remote Address  Uptime  
-ipv4 203.0.113.7     OPERATIONAL 203.0.113.7     00:00:05
+ipv4 203.0.113.7     OPERATIONAL 203.0.113.7     00:00:10
 
 r2# show mpls ldp interface
 AF   Interface   State  Uptime   Hello Timers  ac
-ipv4 r2-e0       ACTIVE 00:00:10 5/15           1
+ipv4 r2-e0       ACTIVE 00:00:15 5/15           1
 ipv4 r2-e1       DOWN   00:00:00 5/15           0
 
 
@@ -42,5 +42,5 @@ PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 56 data bytes
 
 --- 10.2.2.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.257/0.291/0.320 ms
+round-trip min/avg/max = 0.263/0.496/0.627 ms
 
