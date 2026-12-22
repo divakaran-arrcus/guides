@@ -13,7 +13,7 @@ import time
 from scapy.all import ATMT, Automaton, Dot3, conf, raw
 from scapy.contrib.isis import ISIS_IsNeighbourTlv, ISIS_L1_CSNP, ISIS_L1_LAN_Hello, ISIS_L1_LSP, ISIS_L1_PSNP
 
-from speaker.isis_pdus import (NO_LAN_ID, OWN_LSP, REFRESH_EVERY, SPEAKER, SeqExhausted, csnp_entries, csnp_lacks,
+from speaker.isis_pdus import (NO_LAN_ID, OWN_LSP, REFRESH_EVERY, SPEAKER, SeqExhausted, csnp_behind, csnp_entries,
                                iih, lsp, next_seq, own_seq_seen, psnp, requested_lsps, should_bump)
 
 HELLO_EVERY = 3
@@ -95,7 +95,7 @@ class IsisSpeaker(Automaton):
 
     def check_own(self, pkt):
         seen = own_seq_seen(pkt, OWN_LSP)
-        if seen is None or not self.flood:
+        if seen is None or not self.flood or self.exhausted:   # exhausted: frozen
             return
         if self.status["lsp_seq"] == 0:
             self.seen_seq = max(self.seen_seq, seen[0])
@@ -135,7 +135,7 @@ class IsisSpeaker(Automaton):
                     say("psnp req", len(want))
                 self.asked = True
             self.check_own(pkt)
-            if flooding and csnp_lacks(pkt, OWN_LSP):
+            if flooding and csnp_behind(pkt, OWN_LSP, st["lsp_seq"]):
                 self.resend()
         elif pkt.haslayer(ISIS_L1_PSNP):
             if flooding and OWN_LSP in requested_lsps(pkt):

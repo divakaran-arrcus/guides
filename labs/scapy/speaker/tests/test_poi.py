@@ -54,3 +54,14 @@ def test_poi_lying_count_stays_inside_its_tlv(table):
     assert first.count == 2
     assert isinstance(first.payload, isis.conf.padding_layer)
     assert bytes(first.payload) == area
+
+
+@pytest.mark.parametrize("body", ["0d00", "0d04" "01" "000000", "0d08" "01" "000000000001" "ab"])
+def test_poi_malformed_len_keeps_next_tlv(table, body):
+    """len 0, or len that isn't 1 + 6n: the TLV keeps only its own bytes."""
+    poi_tlv.register()
+    area = bytes(isis.ISIS_AreaTlv(areas=[isis.ISIS_AreaEntry(areaid="49.0001")]))
+    first = isis._ISIS_GuessTlvClass(bytes.fromhex(body) + area)
+    assert type(first) is poi_tlv.ISIS_PurgeOriginatorTlv
+    assert bytes(first.payload) == area
+    assert raw(first) == bytes.fromhex(body) + area

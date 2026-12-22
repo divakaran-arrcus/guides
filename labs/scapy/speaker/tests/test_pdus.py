@@ -6,7 +6,7 @@ from scapy.contrib.isis import (ISIS_CommonHdr, ISIS_L1_LAN_Hello, ISIS_L1_LSP, 
                                 ISIS_ExtendedIpReachabilityTlv, ISIS_ExtendedIsReachabilityTlv,
                                 ISIS_DynamicHostnameTlv)
 
-from speaker.isis_pdus import (ALL_L1_IS, SPEAKER, SeqExhausted, csnp_lacks, iih, lan_id_of, lsp,
+from speaker.isis_pdus import (ALL_L1_IS, SPEAKER, SeqExhausted, csnp_behind, csnp_lacks, iih, lan_id_of, lsp,
                                next_seq, own_seq_seen, psnp, requested_lsps, should_bump)
 
 R1_MAC = "02:00:00:00:01:00"
@@ -118,3 +118,10 @@ def test_next_seq_guard():
     assert next_seq(1) == 2
     with pytest.raises(SeqExhausted):
         next_seq(0xFFFFFFFF)
+
+
+def test_csnp_behind():
+    c = redissect(csnp([("0000.0000.0001.00-00", 9, 0x1111), (OWN, 1, 0x2222)]))
+    assert csnp_behind(c, OWN, 2) is True          # DIS holds seq 1, we have 2
+    assert csnp_behind(c, OWN, 1) is False         # in sync
+    assert csnp_behind(redissect(csnp([("0000.0000.0001.00-00", 9, 0x1111)])), OWN, 1) is True

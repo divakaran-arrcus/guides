@@ -115,8 +115,33 @@ def test_seq_exhausted_matches_loop(flooding, capsys):
     IsisSpeaker.UP.atmt_origfunc(flooding)
     ours = sent_lsps(flooding)[0]
     next_state(IsisSpeaker.rx_up, flooding, csnp([(ours.lspid, 0xFFFFFFFF, 0x0001, 1100)]))
+    next_state(IsisSpeaker.rx_up, flooding, csnp([(ours.lspid, 0xFFFFFFFF, 0x0001, 1100)]))   # r1 keeps listing it
+    next_state(IsisSpeaker.rx_up, flooding, csnp([(ours.lspid, 0xFFFFFFFF, 0x0002, 1100)]))
     out = capsys.readouterr().out
-    assert "seq exhausted\nstate SeqExhausted\n" in out
+    assert out.count("seq exhausted\n") == 1 and out.count("state SeqExhausted\n") == 1
     assert flooding.status["state"] == "SeqExhausted"
+    assert flooding.status["lsp_seq"] == 1                                  # frozen: never originates again
     assert next_state(IsisSpeaker.rx_up, flooding, r1_hello(False)) is None    # frozen: no Init
     assert flooding.status["state"] == "SeqExhausted"
+
+
+def test_flood_resends_when_dis_holds_older_copy(flooding):
+    next_state(IsisSpeaker.rx_down, flooding, r1_hello(True))
+    IsisSpeaker.UP.atmt_origfunc(flooding)
+    ours = sent_lsps(flooding)[0]
+    next_state(IsisSpeaker.rx_up, flooding, csnp([(ours.lspid, 1, ours.checksum, 0)]))   # purge -> we go to 2
+    n = len(sent_lsps(flooding))
+    next_state(IsisSpeaker.rx_up, flooding, csnp([(ours.lspid, 1, 0x7777, 1100)]))      # DIS still on 1
+    assert [l.seqnum for l in sent_lsps(flooding)][n:] == [2]                           # resend ours, no bump
+
+
+def test_refresh_after_refresh_every(flooding):
+    from speaker.isis_pdus import REFRESH_EVERY
+    next_state(IsisSpeaker.rx_down, flooding, r1_hello(True))
+    IsisSpeaker.UP.atmt_origfunc(flooding)
+    flooding.hold_until = float("inf")
+    flooding.tick()
+    assert [l.seqnum for l in sent_lsps(flooding)] == [1]           # not due yet
+    flooding.own_at -= REFRESH_EVERY + 1
+    flooding.tick()
+    assert [l.seqnum for l in sent_lsps(flooding)] == [1, 2]        # refreshed with the next seq

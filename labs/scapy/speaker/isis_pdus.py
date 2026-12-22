@@ -106,6 +106,14 @@ def csnp_lacks(csnp_pkt, lsp_id):
     return all(e.lspid != lsp_id for e in _entries(c))
 
 
+def csnp_behind(csnp_pkt, lsp_id, seq):
+    """True if the DIS is behind on lsp_id: the CSNP's range covers it but lists it
+    with an older seq than ours, or not at all. Either way we send ours (ISO 10589 7.3.15.2)."""
+    if csnp_lacks(csnp_pkt, lsp_id):
+        return True
+    return any(e.lspid == lsp_id and e.seqnum < seq for e in _entries(csnp_pkt[ISIS_L1_CSNP]))
+
+
 def own_seq_seen(pkt, lsp_id):
     """(seq, checksum, lifetime) of lsp_id in an LSP or CSNP, or None if it isn't there."""
     if pkt.haslayer(ISIS_L1_LSP):

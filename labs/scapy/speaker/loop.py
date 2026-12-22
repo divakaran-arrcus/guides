@@ -23,7 +23,7 @@ import time
 from scapy.all import AsyncSniffer, raw, sendp, Dot3
 from scapy.contrib.isis import ISIS_IsNeighbourTlv, ISIS_L1_CSNP, ISIS_L1_LAN_Hello, ISIS_L1_LSP, ISIS_L1_PSNP
 
-from speaker.isis_pdus import (NO_LAN_ID, OWN_LSP, REFRESH_EVERY, SPEAKER, SeqExhausted, csnp_entries, csnp_lacks,
+from speaker.isis_pdus import (NO_LAN_ID, OWN_LSP, REFRESH_EVERY, SPEAKER, SeqExhausted, csnp_behind, csnp_entries,
                                iih, lsp, next_seq, own_seq_seen, psnp, requested_lsps, should_bump)
 
 HELLO_EVERY = 3     # seconds
@@ -87,7 +87,7 @@ def run(iface, duration, flood=True, stop=None, status=None):
 
     def check_own(pkt):
         seen = own_seq_seen(pkt, OWN_LSP)
-        if seen is None or not flood:
+        if seen is None or not flood or exhausted:   # exhausted: frozen, nothing more to say
             return
         if st["lsp_seq"] == 0:              # not originated yet: start above any stale copy
             own["seen"] = max(own["seen"], seen[0])
@@ -145,7 +145,7 @@ def run(iface, duration, flood=True, stop=None, status=None):
                         say("psnp req", len(want))
                     asked = True
                 check_own(pkt)
-                if flood and not exhausted and st["lsp_seq"] and csnp_lacks(pkt, OWN_LSP):
+                if flood and not exhausted and st["lsp_seq"] and csnp_behind(pkt, OWN_LSP, st["lsp_seq"]):
                     resend()
             elif pkt.haslayer(ISIS_L1_PSNP):
                 if flood and not exhausted and st["lsp_seq"] and OWN_LSP in requested_lsps(pkt):

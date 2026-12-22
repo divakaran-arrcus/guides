@@ -6,7 +6,7 @@ ISIS_GenericTlv (type, len, raw val). register() teaches the dissector:
     from speaker import poi_tlv; poi_tlv.register()
 """
 import scapy.contrib.isis as isis
-from scapy.fields import ByteEnumField, FieldLenField, FieldListField
+from scapy.fields import ByteEnumField, ConditionalField, FieldLenField, FieldListField, StrLenField
 
 
 class ISIS_PurgeOriginatorTlv(isis.ISIS_GenericTlv):
@@ -14,13 +14,21 @@ class ISIS_PurgeOriginatorTlv(isis.ISIS_GenericTlv):
     fields_desc = [
         ByteEnumField("type", 13, isis._isis_tlv_names),
         # len covers the count byte plus 6 bytes per system ID.
-        FieldLenField("len", None, length_of="sysids", fmt="B", adjust=lambda pkt, x: x + 1),
-        FieldLenField("count", None, count_of="sysids", fmt="B"),
-        # Bound the list by len, not count: if a sender's count disagrees with its
-        # len, the list must still stop at the TLV's end instead of eating the next TLV.
+        FieldLenField("len", None, length_of="sysids", fmt="B", adjust=lambda pkt, x: x + 1 + len(pkt.rest)),
+        # Everything below is bounded by len, never by count, so a malformed TLV 13
+        # (count that lies, len 0, len not 1 + 6n) stays inside its own bytes and
+        # the TLVs after it still dissect.
+        ConditionalField(FieldLenField("count", None, count_of="sysids", fmt="B"),
+                         lambda pkt: pkt.len is None or pkt.len >= 1),
         FieldListField("sysids", [], isis.ISIS_SystemIdField("", "0000.0000.0000"),
-                       length_from=lambda pkt: pkt.len - 1),
+                       length_from=lambda pkt: _body(pkt) // 6 * 6),
+        StrLenField("rest", b"", length_from=lambda pkt: _body(pkt) % 6),   # leftover bytes, if any
     ]
+
+
+def _body(pkt):
+    """Bytes after the count byte."""
+    return max(0, (pkt.len or 0) - 1)
 
 
 def register():
