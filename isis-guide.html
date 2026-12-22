@@ -5037,8 +5037,8 @@ exit $run_rc
     box.setAttribute('aria-label', data.title + ' tree');
     const top = el('div', 'tree-top');
     const ctl = el('div', 'tree-ctl');
-    const back = button('Back', () => { if (!trail.length) return; cur = trail.pop().id; render(); });
-    const restart = button('Restart', () => { trail = []; cur = data.start; render(); });
+    const back = button('Back', () => { if (!trail.length) return; cur = trail.pop().id; render(true); });
+    const restart = button('Restart', () => { trail = []; cur = data.start; render(true); });
     ctl.append(back, restart);
     const crumbs = el('ol', 'tree-trail');
     crumbs.setAttribute('aria-label', 'Answers so far');

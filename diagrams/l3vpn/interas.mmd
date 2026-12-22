@@ -1,0 +1,14 @@
+flowchart TB
+  ce1["ce1 · red"] --- r2["r2 · PE"]
+  subgraph A["AS 65000"]
+    r2 --- r7["r7 · P"]
+    r7 --- r4["r4 · ASBR"]
+    r4 --- r6["r6 · RR"]
+  end
+  subgraph B["AS 65001"]
+    r8["r8 · ASBR"] --- r9["r9 · P"]
+    r9 --- r10["r10 · PE"]
+  end
+  r4 -- "options A, B, C" --- r8
+  r10 --- ce7["ce7 · red"]
+  r10 --- ce10["ce10 · blue"]

@@ -1,0 +1,68 @@
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
+# src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
+# src configs/r6.conf d8c703d1639568bf066d834c7cf494b195cf5675a08c4891f94f7363c62092e0
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src configs/ce1.conf 657c097f0fda5d1c696017da7897ee09d2c6d78296e2b7ce37eb1181850f6b8c
+# src configs/ce2.conf 0e44926156614de950b06e5345744ec1bdceaa7820401855c63c119ec4837abb
+# cmd ./lab.sh up r2 r4 r5 r6 r7 ce1 ce2 && ./lab.sh wait-converged && { (sleep 2; ./lab.sh vtysh r5 'clear bgp *') & ./lab.sh decode r5 r5-e0 12 'tcp port 179' 'bgp.type == 2' | awk '/^Border Gateway Protocol|^$/{if (f) {printf "%s", b; exit} p=/^B/; b=""} p{b=b $0 "\n"} /IPv4 prefix: 10\.1\.1\.0/{f=1}' | grep -vE '^    Marker|[.01 ]{9,} = |Flags: '; }
+Border Gateway Protocol - UPDATE Message
+    Length: 112
+    Type: UPDATE Message (2)
+    Withdrawn Routes Length: 0
+    Total Path Attribute Length: 89
+    Path attributes
+        Path Attribute - MP_REACH_NLRI
+            Type Code: MP_REACH_NLRI (14)
+            Length: 32
+            Address family identifier (AFI): IPv4 (1)
+            Subsequent address family identifier (SAFI): Labeled VPN Unicast (128)
+            Next hop:  RD=0:0 IPv4=203.0.113.2
+                Route Distinguisher: 0:0
+                IPv4 Address: 203.0.113.2
+            Number of Subnetwork points of attachment (SNPA): 0
+            Network Layer Reachability Information (NLRI)
+                BGP Prefix
+                    Prefix Length: 112
+                    Label Stack: 16 (bottom)
+                    Route Distinguisher: 65000:21
+                    MP Reach NLRI IPv4 prefix: 10.1.1.0
+        Path Attribute - ORIGIN: IGP
+            Type Code: ORIGIN (1)
+            Length: 1
+            Origin: IGP (0)
+        Path Attribute - AS_PATH: 65100 
+            Type Code: AS_PATH (2)
+            Length: 6
+            AS Path segment: 65100
+                Segment type: AS_SEQUENCE (2)
+                Segment length (number of ASN): 1
+                AS4: 65100
+        Path Attribute - MULTI_EXIT_DISC: 0
+            Type Code: MULTI_EXIT_DISC (4)
+            Length: 4
+            Multiple exit discriminator: 0
+        Path Attribute - LOCAL_PREF: 100
+            Type Code: LOCAL_PREF (5)
+            Length: 4
+            Local preference: 100
+        Path Attribute - ORIGINATOR_ID: 203.0.113.2 
+            Type Code: ORIGINATOR_ID (9)
+            Length: 4
+            Originator identifier: 203.0.113.2
+        Path Attribute - CLUSTER_LIST: 203.0.113.6
+            Type Code: CLUSTER_LIST (10)
+            Length: 4
+            Cluster List: 203.0.113.6
+                Cluster ID: 203.0.113.6
+        Path Attribute - EXTENDED_COMMUNITIES
+            Type Code: EXTENDED_COMMUNITIES (16)
+            Length: 8
+            Carried extended communities: (1 community)
+                Route Target: 65000:100 [Transitive 2-Octet AS-Specific]
+                    Type: Transitive 2-Octet AS-Specific (0x00)
+                    Subtype (AS2): Route Target (0x02)
+                    2-Octet AS: 65000
+                    4-Octet AN: 100

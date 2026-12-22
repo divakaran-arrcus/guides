@@ -1,0 +1,45 @@
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src hops.sh 51f3c21e16f96be52a1ef38e81ed1cd93c3bafedff84d5946cab638f6e2d6cbb
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src variants/optb/r4.conf c095e0b7da72193b11274c927a3f75069c5e7b3c62c3342a48180b07a004ad2a
+# src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
+# src variants/optb/r6.conf 5db4f21cb3c36450c3ed528ce07d88740d3888e3bcdba588186b055ca8d5127e
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src variants/optb/r8.conf dbdc96ec00cc0c5205eac330ec6eb63d3bb97be154080a8970a41655d789852a
+# src configs/r9.conf e04aee92c3a293e72c6266df215e9ab0f632c1a9c204f9616195d29c6927ebab
+# src variants/optb/r10.conf 381ef225030ba70dd41009ff99f6556bc7e2e1ef333e223d749ada454888c13c
+# src configs/ce1.conf 657c097f0fda5d1c696017da7897ee09d2c6d78296e2b7ce37eb1181850f6b8c
+# src variants/optb/ce7.conf 7089010ec0a5f26c4d37562cb705704617f5bffede19dbd7906720162097c28e
+# cmd ./lab.sh up -v optb r2 r4 r5 r6 r7 r8 r9 r10 ce1 ce7 && ./lab.sh wait-converged && { ./hops.sh 'ce1 ping -c 6 -i 0.3 -W 1 -I 10.1.1.1 10.7.7.1' r2:r2-e0 r4:r4-e3 r8:r8-e2 r10:r10-c7; echo; for n in r4 r8; do ./lab.sh show $n 'show mpls table' | grep -E '^r[0-9]+#|Inbound|^ ---| BGP '; done; ./lab.sh show r2 'show bgp ipv4 vpn 10.7.7.0/24' | grep -v 'Last update'; }
+--- r2-e0
+MPLS (label 16004, tc 0, ttl 63) (label 17, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 276, seq 0, length 64
+--- r4-e3
+MPLS (label 16, tc 0, [S], ttl 62) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 276, seq 0, length 64
+--- r8-e2
+MPLS (label 16010, tc 0, ttl 61) (label 16, tc 0, [S], ttl 61) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 276, seq 0, length 64
+--- r10-c7
+IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 276, seq 0, length 64
+
+r4# show mpls table
+ Inbound Label  Type        Nexthop            Outbound Label  
+ --------------------------------------------------------------
+ 16             BGP         192.0.2.8          16002/17        
+ 17             BGP         192.0.2.13         16              
+r8# show mpls table
+ Inbound Label  Type        Nexthop            Outbound Label  
+ --------------------------------------------------------------
+ 16             BGP         192.0.2.17         16010/16        
+ 17             BGP         192.0.2.12         16              
+r2# show bgp ipv4 vpn 10.7.7.0/24
+BGP routing table entry for 65001:101:10.7.7.0/24, version 2
+not allocated
+Paths: (1 available, best #1)
+  Not advertised to any peer
+  65001 65100
+    203.0.113.4 (metric 30) from 203.0.113.6 (203.0.113.4)
+      Origin IGP, localpref 100, valid, internal, best (First path received)
+      Extended Community: RT:65000:100
+      Originator: 203.0.113.4, Cluster list: 203.0.113.6 
+      Remote labels: 17
+

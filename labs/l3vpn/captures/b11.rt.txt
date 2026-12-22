@@ -1,0 +1,23 @@
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src variants/extranet/r1.conf 216ecefff476b0eaf4c4e0c2e0a5b223334d2d4e83720afedc355b203269e5af
+# src variants/extranet/r2.conf 77cb8770a6d8a4efe5d5aab28e7376cf7aa4d7fe34f8cbce2b3a351e3337ac68
+# src configs/r3.conf 847584e1077f5d4e6e09fe9b454f6667e6916bfef580eb456a24acb54f6fcff6
+# src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
+# src variants/extranet/r5.conf 362b311bdd99385d0de1922d727847a69094626770fb6943457fd881eaea23ec
+# src configs/r6.conf d8c703d1639568bf066d834c7cf494b195cf5675a08c4891f94f7363c62092e0
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src variants/extranet/ce1.conf fc89019195c63170cc430218084c973fd83dbbf04d2fb0e9aa46af4afa44cc97
+# src variants/extranet/ce4.conf 7c67056346feb2bb6f59e40217aa8aeaae7312a78b3c9e2fdb14cd488ad51b06
+# src configs/ce5.conf eb2794505e04ce1e7a9fa515cd34426e7202cfd7f05af40458e074ef40189b00
+# src configs/ce2.conf 0e44926156614de950b06e5345744ec1bdceaa7820401855c63c119ec4837abb
+# src configs/ce6.conf 2d9add7bec748dd4575d0674fed092e34fb4b72e830ddb28edfc5e01b6e653b0
+# cmd ./lab.sh up -v extranet r1 r2 r3 r4 r5 r6 r7 ce1 ce4 ce5 ce2 ce6 && ./lab.sh wait-converged && { ./lab.sh show r5 'show bgp ipv4 vpn 10.1.1.0/24' 'show bgp ipv4 vpn 10.100.1.0/24' | grep -E '#|table entry|Extended'; }
+r5# show bgp ipv4 vpn 10.1.1.0/24
+BGP routing table entry for 65000:21:10.1.1.0/24, version 1
+Paths: (1 available, best #1)
+      Extended Community: RT:65000:100
+r5# show bgp ipv4 vpn 10.100.1.0/24
+BGP routing table entry for 65000:21:10.100.1.0/24, version 2
+Paths: (1 available, best #1)
+      Extended Community: RT:65000:100 RT:65000:310

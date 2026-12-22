@@ -1,0 +1,6 @@
+flowchart TB
+  a["CE sends it"] --> b["local VRF"]
+  b -- "export: R1" --> c["local VPN table"]
+  c -- "session, address family: R4, R8<br/>border: R17, R18" --> d["remote VPN table"]
+  d -- "RT: R2, R3<br/>labeled next hop: R6, R9, R19" --> e["remote VRF"]
+  e -- "AS path: R7" --> f["remote CE"]

@@ -1,0 +1,45 @@
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src configs/r1.conf 70cdc1fb1ec0de8f25d2bc0ef94646b6065597a65796326c85c1be1cac5d20d3
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src configs/r3.conf 847584e1077f5d4e6e09fe9b454f6667e6916bfef580eb456a24acb54f6fcff6
+# src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
+# src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
+# src configs/r6.conf d8c703d1639568bf066d834c7cf494b195cf5675a08c4891f94f7363c62092e0
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src configs/ce4.conf ddaa8a87cb216c80c162c363140053fb2f16df34c5f8b03518f8e67934d92aa6
+# src configs/ce5.conf eb2794505e04ce1e7a9fa515cd34426e7202cfd7f05af40458e074ef40189b00
+# cmd ./lab.sh up r1 r2 r3 r4 r5 r6 r7 ce4 ce5 && ./lab.sh wait-converged && { ./lab.sh show ce4 'show ip ospf database external 10.2.2.1' | grep -E '#|LS age|Options|Link State ID|Advertising|Metric|Tag'; echo; ./lab.sh show r1 'show ip route vrf blue 10.2.2.1/32' | grep -v 'Last update'; }
+ce4# show ip ospf database external 10.2.2.1
+  LS age: 15
+  Options: 0x2  : *|-|-|-|-|-|E|-
+  Link State ID: 10.2.2.1 (External Network Number)
+  Advertising Router: 203.0.113.1
+        Metric Type: 2 (Larger than any link state path)
+        Metric: 20
+        External Route Tag: 65000
+  LS age: 15
+  Options: 0x2  : *|-|-|-|-|-|E|-
+  Link State ID: 10.2.2.1 (External Network Number)
+  Advertising Router: 203.0.113.2
+        Metric Type: 2 (Larger than any link state path)
+        Metric: 20
+        External Route Tag: 65000
+
+r1# show ip route vrf blue 10.2.2.1/32
+Routing entry for 10.2.2.1/32
+  Known via "ospf", distance 110, metric 20, tag 65000, vrf blue
+  Flags: None 
+  Status: Changed 
+    172.16.4.2, via r1-c4 inactive, weight 1
+
+Routing entry for 10.2.2.1/32
+  Known via "bgp", distance 200, metric 10, vrf blue, best
+  Flags: Recursion iBGP Selected 
+  Status: Installed 
+    203.0.113.5(vrf default) (recursive), label 16, weight 1
+  *   192.0.2.1, via r1-e0(vrf default), label 16005/16, weight 1
+  *   198.51.100.2, via r1-e1(vrf default), label 16005/16, weight 1
+  *   198.51.100.3, via r1-e1(vrf default), label 16005/16, weight 1
+
+

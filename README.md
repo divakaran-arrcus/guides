@@ -8,16 +8,17 @@ Each guide is a self-contained HTML file with sidebar navigation, dark/light mod
 
 ### SR-MPLS & SRv6 Core
 
-Start here: the IS-IS control plane the rest builds on, then Segment Routing fundamentals and the SRv6 data plane.
+Start here: the IS-IS control plane the rest builds on, then Segment Routing fundamentals, the VPNs that run over them, and the SRv6 data plane.
 
 | Guide | File | Description |
 |-------|------|-------------|
 | IS-IS from First Principles | [isis-guide.html](isis-guide.html) | The IGP under every SR and SRv6 guide — adjacency FSM (point-to-point and LAN, DIS), LSP flooding with CSNP/PSNP and purging, SPF step-through, levels and the ATT bit, multi-topology, SR-MPLS and SRv6 uSID TLVs; a break-it ladder of eight faults plus a boss level, triage trees and a reference. Every terminal block and packet decode is a real capture from an FRR container lab kit |
 | SR-MPLS Complete Guide | [sr-mpls-guide.html](sr-mpls-guide.html) | From LDP/RSVP-TE to Segment Routing — SRGB/SRLB, Prefix-SID, Adj-SID, ISIS/OSPF extensions, TI-LFA, SR-Policy, Flex-Algo, BGP-LS, L3VPN, and LDP migration |
+| L3VPN from First Principles | [l3vpn-guide.html](l3vpn-guide.html) | RFC 4364 VPNs from one VRF to two providers — RD and RT, VPNv4/VPNv6, the label stack hop by hop, SR and LDP transport, label allocation, route reflectors, hub-and-spoke, extranet, BGP and OSPF loop prevention, inter-AS options A/B/C, carrier's carrier; twenty faults plus a boss level, triage trees, and a lab with a real MPLS data plane |
 | SRv6 Complete Guide | [srv6-complete-guide.html](srv6-complete-guide.html) | SRv6 for SR-MPLS engineers — covers SID structure, micro-SIDs, behaviors, flavors, TI-LFA, SR-Policy, VPN, and full packet walks |
 | SR-TE Policy Guide | [sr-te-policy-guide.html](sr-te-policy-guide.html) | Segment Routing Traffic Engineering — SR Policies, ODN, PCE/PCEP, constraints, flex-algo integration, BSID chaining, VPN steering, and full packet walks |
 
-The IS-IS guide's lab kit lives in [labs/isis/](labs/isis/) — see its README for building, capturing and re-checking the labs.
+The IS-IS guide's lab kit lives in [labs/isis/](labs/isis/) and the L3VPN guide's in [labs/l3vpn/](labs/l3vpn/) — see their READMEs for building, capturing and re-checking the labs.
 
 ### SRv6 Advanced & Migration
 

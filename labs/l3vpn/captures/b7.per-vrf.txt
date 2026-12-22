@@ -1,0 +1,23 @@
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
+# src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
+# src configs/r6.conf d8c703d1639568bf066d834c7cf494b195cf5675a08c4891f94f7363c62092e0
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src configs/ce1.conf 657c097f0fda5d1c696017da7897ee09d2c6d78296e2b7ce37eb1181850f6b8c
+# src configs/ce2.conf 0e44926156614de950b06e5345744ec1bdceaa7820401855c63c119ec4837abb
+# src configs/r1.conf 70cdc1fb1ec0de8f25d2bc0ef94646b6065597a65796326c85c1be1cac5d20d3
+# src configs/r3.conf 847584e1077f5d4e6e09fe9b454f6667e6916bfef580eb456a24acb54f6fcff6
+# src configs/ce3.conf cafcf160665fc9550da959dd5bd9c5bc10e9772d7203d493304c234e112d8743
+# src configs/ce11.conf 8db6070650dadcadea4e5e3b1e4a50ee86b3e6df1db461f3019f65d2831bc707
+# cmd ./lab.sh up r2 r4 r5 r6 r7 ce1 ce2 r1 r3 ce3 ce11 && ./lab.sh wait-converged && { ./lab.sh show r2 'show mpls table' | grep -E '^r[0-9]+#|Inbound|^ ---| BGP '; ./lab.sh run r2 sh -c 'ip -M route show | grep -vE "^1[56][0-9]{3} "'; }
+r2# show mpls table
+ Inbound Label  Type        Nexthop            Outbound Label  
+ --------------------------------------------------------------
+ 16             BGP         red                -               
+ 17             BGP         red                -               
+r2$ sh -c ip -M route show | grep -vE "^1[56][0-9]{3} "
+16 dev red proto bgp 
+17 dev red proto bgp 
+

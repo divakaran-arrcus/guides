@@ -1,0 +1,41 @@
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src rung.sh e40a6fc68e2345f618dc2820705592daa374d21496a795f11c162ac5b0ab3ec8
+# src hops.sh 51f3c21e16f96be52a1ef38e81ed1cd93c3bafedff84d5946cab638f6e2d6cbb
+# src faults/r20-csc.sh c023f751b8a3b83f9994f46d9dc650687bc1577d5702e25d652fff503885c958
+# src csc-labels.sh 19c7ada70ecc8a81b734f0502a693b801169a59167667b7159342aee404bae65
+# src variants/csc/r2.conf 62517522d391e7371cdc9a190af7d83d60a6a836c7b46bcbc1f4b9bb92fd3bde
+# src configs/r3.conf 847584e1077f5d4e6e09fe9b454f6667e6916bfef580eb456a24acb54f6fcff6
+# src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
+# src variants/csc/r5.conf 9edee2a71cfe4428c3ccaeb46f0fd70fb63f1826a5aca75987cbcdc0b4a4191e
+# src variants/csc/r6.conf 4c30a2df929c2a5c5aa8f851ee832ae238b2831024c69db70a567ccc97b9120f
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src variants/csc/cc1.conf 2fc6a7fc5cd0470ce78a682d337c8a943b19c31684f9cfd2616815f5eedbe603
+# src variants/csc/cp1.conf 6e3695f58a3b39506ae6ee724691e59e76dfcc67b0b3a61fce73422bee5c592d
+# src variants/csc/cc2.conf 9c4fb442f3f6b904874144c7eee52e5baa8ca3411ca44a0449d8cc001b11d545
+# src variants/csc/ce8.conf b50cddbbbd61107fe3df0cf60046dda28dcab36425822c936614bcd95e125122
+# src variants/csc/ce9.conf 36e3c16279bb3628f4a9c4efc8f47ede122aec1f2f0d09d3c32e571834cc74fb
+# cmd ./rung.sh r20-csc broken
+ce8$ ping -q -c 3 -W 1 -I 10.8.8.1 10.9.9.1
+PING 10.9.9.1 (10.9.9.1) from 10.8.8.1: 56 data bytes
+
+--- 10.9.9.1 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+
+cp1# show ip route vrf cust 10.9.9.0/24
+Routing entry for 10.9.9.0/24
+  Known via "bgp", distance 200, metric 0, vrf cust, best
+  Flags: Recursion iBGP Selected 
+  Status: Installed 
+    203.0.113.63(vrf default) (recursive), label 16, weight 1
+  *   172.16.23.1, via cp1-e0(vrf default), label 30063/16, weight 1
+
+
+r2$ sh -c ip -M route show | grep -vE "^1[56][0-9]{3} "
+16 dev carrier proto bgp 
+17 as to 16 via inet 172.16.21.2 dev r2-c21 
+
+--- cc1-e0
+MPLS (label 30063, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.8.8.1 > 10.9.9.1: ICMP echo request, id 433, seq 0, length 64
+--- r2-e0
+(no echo request seen)

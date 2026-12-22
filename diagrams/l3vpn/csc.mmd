@@ -1,0 +1,17 @@
+flowchart TB
+  ce8["ce8 · end customer"] --- cp1
+  subgraph S1["Carrier B, site 1 · AS 65002"]
+    cp1["cp1 · PE"] --- cc1["cc1 · border"]
+  end
+  subgraph BB["Backbone · AS 65000"]
+    r2["r2 · PE<br/>VRF carrier"] --- r7["r7 · P"]
+    r7 --- r4["r4 · P"]
+    r4 --- r5["r5 · PE<br/>VRF carrier"]
+  end
+  subgraph S2["Carrier B, site 2 · AS 65002"]
+    cc2["cc2 · PE"]
+  end
+  cc1 -- "labeled packets" --- r2
+  r5 -- "labeled packets" --- cc2
+  cc2 --- ce9["ce9 · end customer"]
+  cp1 -. "VPNv4 session, carrier B's own" .- cc2

@@ -1,0 +1,42 @@
+# L3VPN lab topology. Tab-separated. A row is built only if every node on it is booted and the
+# variant is listed ("*" = every variant, "base" = no variant). "@vrf" binds an interface to a VRF.
+#   link <name> <node:if[@vrf]> <node:if[@vrf]> <mtu> <variants>
+#   lan  <name> <node:if,node:if,...>            <mtu> <variants>
+#   vrf  <name> <kernel table>
+vrf	red	10
+vrf	blue	20
+vrf	services	30
+vrf	carrier	40
+vrf	hub-in	50
+vrf	hub-out	60
+vrf	cust	70
+lan	lan1	r1:r1-e1,r2:r2-e1,r3:r3-e1	9000	*
+link	l1	r1:r1-e0	r7:r7-e0	9000	*
+link	l2	r2:r2-e0	r7:r7-e1	9000	*
+link	l3	r3:r3-e0	r6:r6-e0	9000	*
+link	l4	r6:r6-e1	r4:r4-e0	9000	*
+link	l5	r7:r7-e2	r4:r4-e1	9000	*
+link	l6	r4:r4-e2	r5:r5-e0	9000	*
+link	a1	r4:r4-e3@red	r8:r8-e0@red	9000	opta
+link	a2	r4:r4-e4@blue	r8:r8-e1@blue	9000	opta
+link	a1	r4:r4-e3	r8:r8-e0	9000	optb,optc
+link	l9	r8:r8-e2	r9:r9-e0	9000	opta,optb,optc
+link	l10	r9:r9-e1	r10:r10-e0	9000	opta,optb,optc
+link	c1	r2:r2-c1@red	ce1:ce1-e0	1500	base,ldp,percea,hub,extranet,opta,optb,optc
+link	c2	r5:r5-c2@red	ce2:ce2-e0	1500	base,ldp,percea,hub,extranet,opta,optb,optc
+link	c3	r1:r1-c3@red	ce3:ce3-e0	1500	base,ldp,percea,extranet,opta,optb,optc
+link	c11	r2:r2-c11@red	ce11:ce11-e0	1500	base,ldp,percea,extranet,opta,optb,optc
+link	c33	ce3:ce3-e1	ce11:ce11-e1	1500	base,ldp,percea,extranet,opta,optb,optc
+link	c31	r1:r1-c31@hub-in	ce3:ce3-e2	1500	hub
+link	c32	r1:r1-c32@hub-out	ce3:ce3-e3	1500	hub
+link	c4	r1:r1-c4@blue	ce4:ce4-e0	1500	base,ldp,percea,hub,extranet,opta,optb,optc
+link	c14	r2:r2-c14@blue	ce4:ce4-e1	1500	base,ldp,percea,hub,extranet,opta,optb,optc
+link	c5	r5:r5-c5@blue	ce5:ce5-e0	1500	base,ldp,percea,hub,extranet,opta,optb,optc
+link	c6	r1:r1-c6@services	ce6:ce6-e0	1500	base,ldp,percea,hub,extranet,opta,optb,optc
+link	c7	r10:r10-c7@red	ce7:ce7-e0	1500	opta,optb,optc
+link	c10	r10:r10-c10@blue	ce10:ce10-e0	1500	opta,optb,optc
+link	c21	r2:r2-c21@carrier	cc1:cc1-e0	9000	csc
+link	c22	r5:r5-c22@carrier	cc2:cc2-e0	9000	csc
+link	c23	cc1:cc1-e1	cp1:cp1-e0	9000	csc
+link	c8	cp1:cp1-c8@cust	ce8:ce8-e0	1500	csc
+link	c9	cc2:cc2-c9@cust	ce9:ce9-e0	1500	csc

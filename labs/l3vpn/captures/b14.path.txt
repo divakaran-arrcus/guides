@@ -1,0 +1,30 @@
+# src lab.sh ed9e029a3b9c448362421706fac3abe5d3ec6e9bfe5949e29c98526685049cdf
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src hops.sh 51f3c21e16f96be52a1ef38e81ed1cd93c3bafedff84d5946cab638f6e2d6cbb
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src variants/opta/r4.conf 94c405595b55518bb0212e8faee593fa059088444de6ca7fa0ef43087c705f47
+# src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
+# src variants/opta/r6.conf 5db4f21cb3c36450c3ed528ce07d88740d3888e3bcdba588186b055ca8d5127e
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src variants/opta/r8.conf 064f5e9cd319d4c5be3da9f254c577e40c675adfbfc07c7232998b4a29af7132
+# src configs/r9.conf e04aee92c3a293e72c6266df215e9ab0f632c1a9c204f9616195d29c6927ebab
+# src variants/opta/r10.conf 315d7b81c5087bccea3790dd5adc1b667eb44bd5b9ee69a8aa14d7c33efff939
+# src configs/ce1.conf 657c097f0fda5d1c696017da7897ee09d2c6d78296e2b7ce37eb1181850f6b8c
+# src variants/opta/ce7.conf 7089010ec0a5f26c4d37562cb705704617f5bffede19dbd7906720162097c28e
+# cmd ./lab.sh up -v opta r2 r4 r5 r6 r7 r8 r9 r10 ce1 ce7 && ./lab.sh wait-converged && { ./hops.sh 'ce1 ping -c 6 -i 0.3 -W 1 -I 10.1.1.1 10.7.7.1' r2:r2-e0 r4:r4-e3 r8:r8-e2 r10:r10-c7; echo; ./lab.sh show r4 'show ip route vrf red' | grep -E '#| 10\.' ; echo; ./lab.sh show r4 'show bgp vrf red ipv4 unicast summary' | grep -E '#|Neighbor|^192'; }
+--- r2-e0
+MPLS (label 16004, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 225, seq 0, length 64
+--- r4-e3
+IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 225, seq 0, length 64
+--- r8-e2
+MPLS (label 16010, tc 0, ttl 61) (label 16, tc 0, [S], ttl 61) IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 225, seq 0, length 64
+--- r10-c7
+IP 10.1.1.1 > 10.7.7.1: ICMP echo request, id 225, seq 0, length 64
+
+r4# show ip route vrf red
+B>  10.1.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:17
+B>* 10.7.7.0/24 [20/0] via 192.0.2.13, r4-e3, weight 1, 00:00:19
+
+r4# show bgp vrf red ipv4 unicast summary
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+192.0.2.13      4      65001         7         7        4    0    0 00:00:24            2        4 N/A

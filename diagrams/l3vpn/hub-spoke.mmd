@@ -1,0 +1,9 @@
+flowchart TB
+  ce1["ce1 · spoke"] --> r2["r2 · VRF red<br/>export 102, import 101"]
+  ce2["ce2 · spoke"] --> r5["r5 · VRF red<br/>export 102, import 101"]
+  r2 -- "RT 102" --> hin["r1 · VRF hub-in<br/>import 102"]
+  r5 -- "RT 102" --> hin
+  hin --> ce3["ce3 · hub<br/>firewall"]
+  ce3 --> hout["r1 · VRF hub-out<br/>export 101"]
+  hout -- "RT 101" --> r2
+  hout -- "RT 101" --> r5
