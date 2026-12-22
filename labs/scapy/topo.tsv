@@ -1,0 +1,12 @@
+# Scapy lab topology. Tab-separated.
+#   host   <name> <if> <address/len> <default gateway>   a plain Linux host (no FRR): only Scapy runs here
+#   router <name>                                      an FRR node; its config is configs/<name>.conf
+#   link   <name> <node>:<if> <node>:<if>               a veth pair; built only if both nodes are booted
+#   http   <router> <address> <port>                    python3 -m http.server in that router namespace
+# MACs: <node>-e<I> gets 02:00:00:00:<N>:0<I>, where N is the router number, and 99 for s1.
+host	s1	s1-e0	198.51.100.100/24	198.51.100.1
+router	r1
+router	r2
+link	lan	s1:s1-e0	r1:r1-e0
+link	l1	r1:r1-e1	r2:r2-e0
+http	r2	203.0.113.2	8080

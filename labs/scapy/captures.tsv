@@ -1,0 +1,4 @@
+# id<TAB>sources (comma-separated, "-" = none)<TAB>shell command, run in /lab by run-capture.sh
+00-env	Dockerfile,lab.sh,topo.tsv	./lab.sh up >/dev/null && ./lab.sh vtysh r1 'show version' | head -1 | sed -E 's/Linux\(([0-9]+\.[0-9]+)[^)]*\)/Linux(\1)/'; tshark --version | head -1; ./lab.sh sh s1 /opt/venv/bin/python -c 'import scapy; print("scapy", scapy.VERSION)'; /opt/venv/bin/pytest --version; echo '--- s1 links and routes ---'; ./lab.sh sh s1 ip -br link; ./lab.sh sh s1 ip route; ./lab.sh sh s1 ip -o link show type veth | wc -l
+00.up	lab.sh,topo.tsv,configs/r1.conf,configs/r2.conf	./lab.sh up && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis neighbor' && ./lab.sh vtysh r2 'show ip route isis'
+t.fresh	lab.sh	./lab.sh up >/dev/null && ./lab.sh up; echo rc=$?

@@ -1,0 +1,17 @@
+# id<TAB>POSIX ERE, matched against the capture body (the # src / # cmd header is skipped).
+# One or more lines per id; every regex must match somewhere in captures/<id>.txt.
+# Timestamps, IP IDs, ports, TCP sequence numbers, LSP checksums and sequence numbers, holdtimes and
+# packet counts vary between runs, so these check shape, never volatile numbers.
+# A capture containing a Python traceback fails check.sh unless one of its rows starts with ^Traceback.
+00-env	^FRRouting 10\.7\.1
+00-env	^TShark
+00-env	^scapy 2\.8\.0$
+00-env	^pytest 9\.2\.0
+00-env	^s1-e0@
+00-env	^default via 198\.51\.100\.1 dev s1-e0
+00-env	^198\.51\.100\.0/24 dev s1-e0
+00-env	^1$
+00.up	^ *r2 +r1-e1 +1 +Up
+00.up	203\.0\.113\.1/32
+t.fresh	already up
+t.fresh	^rc=2$
