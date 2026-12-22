@@ -138,3 +138,19 @@ a3.psnp	^02:00:00:00:01:00[[:space:]]L1 CSNP, Source-ID: 0000\.0000\.0001\.00
 a3.psnp	^02:00:00:00:99:00[[:space:]]L1 PSNP, Source-ID: 0000\.0000\.0099\.00
 a3.psnp	^02:00:00:00:01:00[[:space:]]L1 LSP, LSP-ID: 0000\.0000\.0002\.00-00
 a3.psnp	^psnp req [1-9]
+a4.automaton	^ *scapy +r1-e0 +1 +Up
+a4.automaton	^Routing entry for 203\.0\.113\.99/32$
+a4.automaton	^state Down$
+a4.automaton	^state Up$
+a4.automaton	^lsp seq 1$
+a4.automaton	^psnp req [1-9]$
+a4.automaton	^summary \{.*"state": "Up"
+a5.before	^'0000\.0000\.0001\.[0-9A-F]{2}-00'$
+a5.before	^\['ISIS_GenericTlv', 'ISIS_DynamicHostnameTlv'\]$
+a5.before	^  type      = 13$
+a5.before	^  val       = b'\\x01\\x00\\x00\\x00\\x00\\x00\\x01'$
+a5.after	^\['ISIS_PurgeOriginatorTlv', 'ISIS_DynamicHostnameTlv'\]$
+a5.after	^  type      = Purge Originator Identification TLV$
+a5.after	^  count     = 1$
+a5.after	^  sysids    = \['0000\.0000\.0001'\]$
+a5.after	^'0d0701000000000001'$

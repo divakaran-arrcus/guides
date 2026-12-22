@@ -1,0 +1,31 @@
+"""TLV 13, Purge Originator Identification (RFC 6232), as a Scapy layer.
+
+contrib.isis names TLV 13 but has no class for it, so it dissects as
+ISIS_GenericTlv (type, len, raw val). register() teaches the dissector:
+
+    from speaker import poi_tlv; poi_tlv.register()
+"""
+import scapy.contrib.isis as isis
+from scapy.fields import ByteEnumField, FieldLenField, FieldListField
+
+
+class ISIS_PurgeOriginatorTlv(isis.ISIS_GenericTlv):
+    name = "ISIS Purge Originator Identification TLV"
+    fields_desc = [
+        ByteEnumField("type", 13, isis._isis_tlv_names),
+        # len covers the count byte plus 6 bytes per system ID.
+        FieldLenField("len", None, length_of="sysids", fmt="B", adjust=lambda pkt, x: x + 1),
+        FieldLenField("count", None, count_of="sysids", fmt="B"),
+        FieldListField("sysids", [], isis.ISIS_SystemIdField("", "0000.0000.0000"),
+                       count_from=lambda pkt: pkt.count),
+    ]
+
+
+def register():
+    """Bind TLV 13 to ISIS_PurgeOriginatorTlv in contrib.isis's TLV dispatch.
+
+    The dispatcher maps a TLV number to a class *name* and looks the name up in
+    contrib.isis's own module globals, so the class has to live there too.
+    """
+    isis.ISIS_PurgeOriginatorTlv = ISIS_PurgeOriginatorTlv
+    isis._isis_tlv_classes[13] = "ISIS_PurgeOriginatorTlv"
