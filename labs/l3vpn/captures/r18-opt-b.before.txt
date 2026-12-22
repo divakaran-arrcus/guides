@@ -1,7 +1,7 @@
 # src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
 # src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
 # src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
-# src faults/r18-opt-b.sh 3e1bd21bc31febe5a3607d7e346d885bd9cf8a7a2236cdc8eb070110ef4919f7
+# src faults/r18-opt-b.sh d7f1654397fd708a230ae403541466e7d783775336d3ef58433e45574ad56c04
 # src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
 # src variants/optb/r4.conf c095e0b7da72193b11274c927a3f75069c5e7b3c62c3342a48180b07a004ad2a
 # src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
@@ -29,8 +29,8 @@ RIB entries 2, using 320 bytes of memory
 Peers 2, using 46 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.13      4      65001         7         7        2    0    0 00:00:10            2        4 N/A
-203.0.113.6     4      65000         7         5        2    0    0 00:00:09            2        2 N/A
+192.0.2.13      4      65001         7         7        2    0    0 00:00:12            2        4 N/A
+203.0.113.6     4      65000         7         5        2    0    0 00:00:11            2        2 N/A
 
 Total number of neighbors 2
 
@@ -43,14 +43,22 @@ Route Distinguisher: 65000:21
     UN=203.0.113.2 EC{65000:100} label=16 type=bgp, subtype=0
 Route Distinguisher: 65001:101
  *>  10.7.7.0/24      192.0.2.13                             0 65001 65100 i
-    UN=192.0.2.13 EC{65000:100} label=16 type=bgp, subtype=0
+    UN=192.0.2.13 EC{65000:100} label=17 type=bgp, subtype=0
  *>  172.16.7.0/30    192.0.2.13                             0 65001 ?
-    UN=192.0.2.13 EC{65000:100} label=16 type=bgp, subtype=0
+    UN=192.0.2.13 EC{65000:100} label=17 type=bgp, subtype=0
 
 Displayed 4 routes and 4 total paths
+
+r6# show bgp ipv4 vpn summary
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.4     4      65000         5         7        2    0    0 00:00:12            2        4 N/A
+
+r8# show bgp ipv4 vpn summary
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+192.0.2.12      4      65000         7         8        2    0    0 00:00:14            2        4 N/A
 
 r4# show mpls table
  Inbound Label  Type        Nexthop            Outbound Label  
  --------------------------------------------------------------
  16             BGP         192.0.2.8          16002/16        
- 17             BGP         192.0.2.13         16              
+ 17             BGP         192.0.2.13         17              

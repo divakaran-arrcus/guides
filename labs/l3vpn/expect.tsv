@@ -181,12 +181,16 @@ r17-opt-a.fixed	Known via "bgp"
 r18-opt-b.before	Known via "bgp"
 r18-opt-b.before	BGP +192\.0\.2\.13
 r18-opt-b.broken	No BGP prefixes displayed
+r18-opt-b.broken	^203\.0\.113\.4 .* 0 +2 N/A
+r18-opt-b.broken	^192\.0\.2\.12 .* 0 +2 N/A
 r18-opt-b.broken	% Network not in table
 r18-opt-b.fixed	Known via "bgp"
 r18-opt-b.fixed	BGP +192\.0\.2\.13
 r19-opt-c.before	3 packets received, 0% packet loss
 r19-opt-c.before	203\.0\.113\.10/32
 r19-opt-c.broken	Network unreachable
+r19-opt-c.broken	^203\.0\.113\.10 .* Active
+r19-opt-c.broken	IPv4 Unicast Summary
 r19-opt-c.fixed	3 packets received, 0% packet loss
 r19-opt-c.fixed	203\.0\.113\.10/32
 r20-csc.before	3 packets received, 0% packet loss
@@ -197,5 +201,7 @@ r20-csc.fixed	3 packets received, 0% packet loss
 r20-csc.fixed	^30063 as to
 r21-boss.before	3 packets received, 0% packet loss
 r21-boss.broken	0 packets received, 100% packet loss
+r21-boss.broken	no echo request seen
+r21-boss.broken	Originator: 203\.0\.113\.2
 r21-boss.broken	r2-c14 \(vrf blue\)
 r21-boss.fixed	3 packets received, 0% packet loss

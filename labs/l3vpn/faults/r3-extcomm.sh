@@ -15,5 +15,5 @@ fix_it() {
 look() {
   $L show r5 'show ip route vrf red 10.1.1.0/24' 'show bgp ipv4 vpn 10.1.1.0/24'
   $L show r6 'show bgp ipv4 vpn 10.1.1.0/24'
-  $L show r2 'show bgp neighbors 203.0.113.6' | grep -E '^r2#|ommunity attribute'
+  $L show r2 'show bgp neighbors 203.0.113.6' | grep -E '^r2#|^ For address family|ommunity attribute'
 }

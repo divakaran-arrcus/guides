@@ -41,11 +41,11 @@ docker build -t l3vpn-lab - < Dockerfile
 | `csc-labels.sh` | carrier's carrier: installs by hand the PE–CE labels that FRR can't signal in a VRF |
 | `captures.tsv`, `captures/` | the command behind each capture, and its output |
 | `run-capture.sh` | records captures (`JOBS=5` runs five labs at once; all 94 take about ten minutes) |
-| `expect.tsv`, `check.sh` | what each capture must show; also reports captures older than their configuration |
+| `expect.tsv`, `check.sh` | what each capture must show, and the script that checks it |
 
 ## Change something
 
-1. Edit a config or a fault, then `./run-capture.sh <id>` and `./check.sh`.
+1. Edit a config or a fault, then `./run-capture.sh <id>` and `./check.sh`. `node scripts/sync-labs.mjs l3vpn --check`, from the repository root, lists captures older than their configuration.
 2. From the repository root: `node scripts/sync-labs.mjs l3vpn --write`, then `node --test scripts/test/l3vpn-*.test.mjs`.
 
 The captures in this directory come from an arm64 Linux VM (kernel 6.12) on 2026-12-22. VPN labels, interface indexes

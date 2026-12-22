@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <!--
-  cspell:words Hsie Ijoz sequencenumber nhid encap allmulti allowas asbr ASBR ASBRs asloop Distinguisher distinguisher ebgp extcomm extcommunity
+  cspell:words Hsie Ijoy Ijoz keepalives sequencenumber nhid encap allmulti allowas asbr ASBR ASBRs asloop Distinguisher distinguisher ebgp extcomm extcommunity
   cspell:words hopbar ifindex interas iptunnel localpref maxmtu mdev minmtu multihomed multihop Multiprotocol multiprotocol
   cspell:words netnsid NLRI NOARP noqueue numrxqueues numtxqueues opta optb optc percea qdisc qlen Rcvd Rqst segs sendto
   cspell:words subinterface vpnv vrfs
@@ -2583,14 +2583,14 @@ Routing entry for 203.0.113.63/32
       <tr><td>Is there a labeled host route to its next hop?</td><td><code>show ip route &lt;next hop&gt;</code></td><td><a onclick="go('r6-no-host-route')">R6</a>, <a onclick="go('r9-ldp')">R9</a>, <a onclick="go('r19-opt-c')">R19</a></td></tr>
       <tr><td>Did the CE accept it?</td><td><code>show ip bgp</code> on the CE</td><td><a onclick="go('r7-asloop')">R7</a></td></tr>
     </table>
-    <div class="info green"><strong>Ask the far end's question first.</strong> <code>show bgp ipv4 vpn P</code> on the PE that <em>lacks</em> the route splits the problem in half. If it's there, the fault is on this PE. If not, it's somewhere before it.</div>
+    <div class="info green"><strong>Ask the far end's question first.</strong> <code>show bgp ipv4 vpn P</code> on the PE that <em>lacks</em> the route splits the problem in half. If it's there, the sessions work: look next at its route target and its next hop, and remember that either end can be at fault. If it isn't, the route was lost before it reached this PE.</div>
   </div>
 
   <div class="card">
     <h2>How to use the rungs</h2>
     <p>Read <em>Symptom</em> and <em>Run</em>, look at the output under <em>Read</em>, and stop. Say what is wrong before you go on to <em>Reason</em>. To do it live:</p>
     <pre class="term"><code>./rung.sh r2-rt broken      # boots the lab, breaks it, and prints what you see here
-./lab.sh vtysh r5           # then dig for yourself
+./lab.sh vtysh r5 'show bgp ipv4 vpn'   # then dig for yourself
 ./rung.sh r2-rt fixed       # the repaired network
 ./lab.sh down</code></pre>
     <p>The <a onclick="go('ref-triage')">triage trees</a> ask the same questions one at a time, and every leaf leads to a rung.</p>
@@ -2812,8 +2812,8 @@ Paths: (1 available, best #1)
     203.0.113.2 (metric 40) from 203.0.113.6 (203.0.113.2)
       Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
       Originator: 203.0.113.2, Cluster list: 203.0.113.6 
-      Remote labels: 17
-      Last update: Tue Dec 22 10:57:40 2026
+      Remote labels: 16
+      Last update: Tue Dec 22 14:13:42 2026
 
 r6# show bgp ipv4 vpn 10.1.1.0/24
 BGP routing table entry for 65000:21:10.1.1.0/24, version 5
@@ -2824,17 +2824,19 @@ Paths: (1 available, best #1)
   65100, (Received from a RR-client)
     203.0.113.2 (metric 40) from 203.0.113.2 (203.0.113.2)
       Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
-      Remote labels: 17
-      Last update: Tue Dec 22 10:57:40 2026
+      Remote labels: 16
+      Last update: Tue Dec 22 14:13:42 2026
 
 r2# show bgp neighbors 203.0.113.6
+ For address family: IPv4 VPN
   Community attribute sent to this neighbor(large)
+ For address family: IPv6 VPN
   Community attribute sent to this neighbor(all)
 <!--/CAP:r3-extcomm.broken--></code></pre>
     <ul>
       <li>r5 has the VPN route. Compare it with <a onclick="go('r2-rt')">R2</a>: the whole <code>Extended Community</code> line is missing.</li>
       <li>r6 doesn't have it either, so r6 didn't strip it. r2 sent the route without one.</li>
-      <li>On r2 one address family sends <code>(all)</code> communities and the other only <code>(large)</code>. The one missing the extended communities is VPNv4.</li>
+      <li>On r2, IPv6 VPN sends <code>(all)</code> communities to r6 and IPv4 VPN sends only <code>(large)</code>.</li>
     </ul>
   </div>
 
@@ -2856,11 +2858,11 @@ r2# show bgp neighbors 203.0.113.6
     <pre class="term" data-hl="RT:65000:100|label 16002/\d+"><code><!--CAP:r3-extcomm.fixed lines=1-8,11-19-->r5# show ip route vrf red 10.1.1.0/24
 Routing entry for 10.1.1.0/24
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
-  Last update 00:00:04 ago
+  Last update 00:00:05 ago
   Flags: Recursion iBGP Selected 
   Status: Installed 
-    203.0.113.2(vrf default) (recursive), label 17, weight 1
-  *   192.0.2.10, via r5-e0(vrf default), label 16002/17, weight 1
+    203.0.113.2(vrf default) (recursive), label 16, weight 1
+  *   192.0.2.10, via r5-e0(vrf default), label 16002/16, weight 1
 ⋯
 r5# show bgp ipv4 vpn 10.1.1.0/24
 BGP routing table entry for 65000:21:10.1.1.0/24, version 7
@@ -2940,7 +2942,7 @@ r5# show bgp neighbors 203.0.113.6
     <pre class="term"><code><!--SRC:faults/r4-af.sh lines=7-9-->fix_it() {
   v r5 &#39;router bgp 65000&#39; &#39;address-family ipv4 vpn&#39; &#39;neighbor 203.0.113.6 activate&#39;
 }<!--/SRC:faults/r4-af.sh--></code></pre>
-    <p>Changing address families restarts the session, on every platform. Do it in a maintenance window.</p>
+    <p>Changing address families normally restarts the session. Do it in a maintenance window.</p>
   </div>
 
   <div class="card">
@@ -3046,12 +3048,12 @@ Paths: (1 available, best #1)
       Extended Community: RT:65000:200
       Originator: 203.0.113.1, Cluster list: 203.0.113.6 
       Remote labels: 16<!--/CAP:r5-rd.fixed--></code></pre>
-    <p>r5 has a separate entry for each PE. It can switch to r2 as soon as the IGP tells it that r1 is gone.</p>
+    <p>r5 has an entry for each PE and chooses for itself: r2 is nearer (metric 40 against 50). If either PE fails, it already has the other path.</p>
   </div>
 
   <div class="card">
     <h2>On the wire</h2>
-    <p>Nothing differs, until r1 fails.</p>
+    <p>The fix moves the traffic. With the shared RD, r5 sends to r1 (transport label <code>16001</code>), because r6 chose for it. With its own choice it sends to r2 (<code>16002</code>), the nearer PE.</p>
   </div>
 
 </section>
@@ -3117,13 +3119,13 @@ PING 10.1.1.1 (10.1.1.1) from 10.2.2.1: 56 data bytes
     <ul>
       <li>The route is in the VPN table and the RT matches, so <a onclick="go('r2-rt')">R2</a> and <a onclick="go('r3-extcomm')">R3</a> are out.</li>
       <li>BGP says next hop <code>valid</code>. Look at how it resolved: through <strong><code>203.0.113.0/24</code></strong>, a summary, with no label.</li>
-      <li>The IS-IS host route with label <code>16002</code> is listed, but it isn't selected. A policy keeps it out of the routing table.</li>
+      <li>The IS-IS host route with label <code>16002</code> is listed, but it isn't selected (<code>Flags: None</code>). The output shows that, not why: a route filter in r5's configuration (<code>ip protocol isis route-map</code>) keeps it out.</li>
     </ul>
   </div>
 
   <div class="card">
     <h2>Reason</h2>
-    <p>Tree: route missing → RT matches → the next hop has no labeled host route: <code>route.no-host-route</code>. A label belongs to one exact prefix. The summary has none, so r5 has nothing to push to get to r2, and FRR doesn't import a VPN route it couldn't forward.</p>
+    <p>Tree: route missing → RT matches → the next hop has no labeled host route: <code>route.no-host-route</code>. A label belongs to one exact prefix. The summary has none here, so r5 has nothing to push to get to r2. FRR copies the route into BGP's VRF red but marks it invalid, so it is never installed. With LDP, a border router can give its summary a label of its own. Then the route is installed, and the traffic dies at that border router.</p>
   </div>
 
   <div class="card">
@@ -3209,7 +3211,7 @@ ping: sendto: Network unreachable
 
 <!--/CAP:r7-asloop.broken--></code></pre>
     <ul>
-      <li>r5 has the route, and sends it to ce2 with AS path <code>65100</code>.</li>
+      <li>r5 has the route, and sends it to ce2 with AS path <code>65100</code>. (On the wire r5 adds its own AS in front: <code>65000 65100</code>.)</li>
       <li>ce2 has no <code>10.1.1.0/24</code>. It has the other two prefixes from r5, so the session works. ce2's own AS is 65100.</li>
     </ul>
   </div>
@@ -3313,6 +3315,7 @@ r5: BGP&#39;s log, one of each message
       <li>Both address families are down. They share one TCP session.</li>
       <li><code>Notifications</code> counts sent and then received. r5 has <em>sent</em> them; r6 has <em>received</em> them. So <strong>r5 closes the session</strong>, again and again.</li>
       <li>r6 logs <code>Cease</code>, which says that the peer hung up on purpose and not why. The reason is in r5's own log: <strong><code>No local IPv6 address</code></strong>.</li>
+      <li>Ignore <code>User reset</code> on r5. It comes from clearing the session in the lab, not from the fault.</li>
     </ul>
   </div>
 
@@ -3355,7 +3358,7 @@ Routing entry for 2001:db8:101::/64
 
   <div class="card">
     <h2>On the wire</h2>
-    <p>A NOTIFICATION from r5 right after the session opens. The side that <em>sends</em> it is the side with the problem.</p>
+    <p>A NOTIFICATION from r5 right after the session opens. The side that <em>sends</em> it knows the reason, so read its log first. Here that is also the side with the fault. It isn't always: a router that stops hearing keepalives sends one too.</p>
   </div>
 
 </section>
@@ -3421,7 +3424,7 @@ ping: sendto: Network unreachable
     <pre class="term"><code><!--SRC:faults/r9-ldp.sh lines=7-9-->fix_it() {
   v r2 &#39;mpls ldp&#39; &#39;address-family ipv4&#39; &#39;interface r2-e0&#39;
 }<!--/SRC:faults/r9-ldp.sh--></code></pre>
-    <p>To keep it from happening again, turn on LDP–IGP synchronization, which makes the IGP avoid a link until LDP is up on it. Segment routing removes the fault altogether, because the IGP itself carries the labels.</p>
+    <p>To keep it from happening again, enable LDP on every IGP interface automatically where the platform can, and turn on LDP–IGP synchronization. We tried it with this fault: IS-IS raised the link to its maximum metric, so traffic takes another path if there is one. Segment routing removes the fault altogether, because the IGP itself carries the labels.</p>
   </div>
 
   <div class="card">
@@ -3683,8 +3686,8 @@ r7$ ip link show r7-e2
 
 <!--/CAP:r12-mtu.broken--></code></pre>
     <ul>
-      <li>56 bytes: fine. 1472 bytes: all lost. 1464 bytes: fine. The limit is exactly <strong>8 bytes</strong> below full size, and 8 bytes is two labels.</li>
-      <li>r7's link to r4 has MTU 1500; the rest of the core has 9000.</li>
+      <li>56 bytes: fine. 1472 bytes: all lost. 1464 bytes: fine. The difference is <strong>8 bytes</strong>, which is two labels.</li>
+      <li>r7's link to r4 has MTU 1500, the same as the customer's links. It leaves no room for labels.</li>
       <li>IS-IS is up on that link. Its hellos are padded to the link's MTU, which catches two ends that <em>differ</em>. Here both ends are 1500, so there's nothing to catch.</li>
     </ul>
   </div>
@@ -3808,7 +3811,7 @@ ce11# show ip bgp
 
   <div class="card">
     <h2>On the wire</h2>
-    <p>The customer's internal traffic crosses the provider with two labels on it. If the PE–CE links are slower than the site's own LAN, this is a performance complaint, not an outage.</p>
+    <p>The customer's internal traffic crosses the provider with a VPN label on it. There is no transport label here, because r1 and r2 are neighbors. If the PE–CE links are slower than the site's own LAN, this is a performance complaint, not an outage.</p>
   </div>
 
 </section>
@@ -4153,7 +4156,7 @@ round-trip min/avg/max = 0.363/0.673/1.158 ms
 
   <div class="card">
     <h2>Reason</h2>
-    <p>Tree: a route that shouldn't be there → another customer's prefix: <code>route.leak</code>. One extra number in an import list joined two customers. Whoever added it probably meant to "give red the services", and copied both of the services RTs.</p>
+    <p>Tree: a route that shouldn't be there → another customer's prefix: <code>route.leak</code>. One extra number gave red a route into blue. It is one-way: blue has no route back, so a ping gets no answer. Don't take that as proof that there is no leak. Whoever added it probably meant to "give red the services", and copied both of the services RTs.</p>
   </div>
 
   <div class="card">
@@ -4302,12 +4305,13 @@ r8-e0           up      red             192.0.2.13/31<!--/CAP:r17-opt-a.fixed-->
       <li>On r2: is the prefix in VRF red?</li>
       <li>On r4: how many VPN routes has it received, from each side?</li>
       <li>On r4: the VPN table and the label table.</li>
+      <li>On r6 and r8, r4's neighbors: how many routes do they <em>send</em> to r4?</li>
     </ol>
   </div>
 
   <div class="card">
     <h2>Read</h2>
-    <pre class="term" data-hl="Network not in table|00:00:\d\d +0 +0 N/A|No BGP prefixes displayed[^\n]*"><code><!--CAP:r18-opt-b.broken-->r2# show ip route vrf red 10.7.7.0/24
+    <pre class="term" data-hl="Network not in table|00:00:\d\d +0 +\d N/A|No BGP prefixes displayed[^\n]*"><code><!--CAP:r18-opt-b.broken-->r2# show ip route vrf red 10.7.7.0/24
 % Network not in table
 
 r4# show bgp ipv4 vpn summary
@@ -4317,13 +4321,21 @@ RIB entries 2, using 320 bytes of memory
 Peers 2, using 46 KiB of memory
 
 Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
-192.0.2.13      4      65001        13        12        4    0    0 00:00:04            0        0 N/A
-203.0.113.6     4      65000        13        10        4    0    0 00:00:04            0        0 N/A
+192.0.2.13      4      65001        18        16        4    0    0 00:00:05            0        0 N/A
+203.0.113.6     4      65000        13        12        4    0    0 00:00:05            0        0 N/A
 
 Total number of neighbors 2
 
 r4# show bgp ipv4 vpn
 No BGP prefixes displayed, 0 exist
+
+r6# show bgp ipv4 vpn summary
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.4     4      65000        13        13        4    0    0 00:00:06            0        2 N/A
+
+r8# show bgp ipv4 vpn summary
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+192.0.2.12      4      65000        17        19        4    0    0 00:00:07            0        2 N/A
 
 r4# show mpls table
  Inbound Label  Type        Nexthop            Outbound Label  
@@ -4332,7 +4344,7 @@ r4# show mpls table
     <ul>
       <li>r4's sessions are up, with <strong>0 prefixes</strong> received on both.</li>
       <li>Its VPN table is empty and it has no labels to swap.</li>
-      <li>Both neighbors do have routes. An empty table on a router <em>between</em> two full ones means that it is refusing them.</li>
+      <li>r6 and r8 each <em>send</em> r4 2 routes (<code>PfxSnt</code>). r4 counts 0 received from both, so r4 is refusing them.</li>
     </ul>
   </div>
 
@@ -4351,7 +4363,7 @@ r4# show mpls table
 
   <div class="card">
     <h2>Re-check</h2>
-    <pre class="term" data-hl="label 16004/\d+|BGP +192\.0\.2\.13 +\d+"><code><!--CAP:r18-opt-b.fixed lines=1-7,37-41-->r2# show ip route vrf red 10.7.7.0/24
+    <pre class="term" data-hl="label 16004/\d+|BGP +192\.0\.2\.13 +\d+"><code><!--CAP:r18-opt-b.fixed lines=1-7,45-49-->r2# show ip route vrf red 10.7.7.0/24
 Routing entry for 10.7.7.0/24
   Known via &quot;bgp&quot;, distance 200, metric 0, vrf red, best
   Flags: Recursion iBGP Selected 
@@ -4362,8 +4374,8 @@ Routing entry for 10.7.7.0/24
 r4# show mpls table
  Inbound Label  Type        Nexthop            Outbound Label  
  --------------------------------------------------------------
- 16             BGP         192.0.2.8          16002/17        
- 17             BGP         192.0.2.13         16              <!--/CAP:r18-opt-b.fixed--></code></pre>
+ 16             BGP         192.0.2.8          16002/16        
+ 17             BGP         192.0.2.13         17              <!--/CAP:r18-opt-b.fixed--></code></pre>
     <p>r4 has VPN routes again, and a label to swap for each.</p>
   </div>
 
@@ -4380,29 +4392,44 @@ r4# show mpls table
 
   <div class="card">
     <h2>Symptom</h2>
-    <div class="info orange">No red site can reach the second provider. The sessions between the providers are Established.</div>
+    <div class="info orange">No red site can reach the second provider. The link between the ASBRs is up, and so is the BGP session on it.</div>
   </div>
 
   <div class="card">
     <h2>Run</h2>
     <ol>
-      <li>On r2: is the prefix in the VRF?</li>
-      <li>What does r2 know about the VPN route's next hop, r10's loopback <code>203.0.113.10</code>?</li>
-      <li>On r4, the ASBR: does it have that loopback in labeled unicast?</li>
+      <li>On r2: is the prefix in the VRF? In the VPN table?</li>
+      <li>On r6, the reflector: the state of the VPNv4 session to r10, <code>203.0.113.10</code>.</li>
+      <li>On r4, the ASBR: which address family does it run with r8, and does it have r10's loopback in labeled unicast?</li>
     </ol>
   </div>
 
   <div class="card">
     <h2>Read</h2>
-    <pre class="term" data-hl="Network (not in table|unreachable)|show bgp ipv4 labeled-unicast \S+|show ip route 203\S+"><code><!--CAP:r19-opt-c.broken-->ce1$ ping -q -c 3 -W 1 -I 10.1.1.1 10.7.7.1
+    <pre class="term" data-hl="Network (not in table|unreachable)|Active|IPv4 Unicast Summary:|show bgp ipv4 labeled-unicast \S+"><code><!--CAP:r19-opt-c.broken-->ce1$ ping -q -c 3 -W 1 -I 10.1.1.1 10.7.7.1
 PING 10.7.7.1 (10.7.7.1) from 10.1.1.1: 56 data bytes
 ping: sendto: Network unreachable
 
 r2# show ip route vrf red 10.7.7.0/24
 % Network not in table
 
+r2# show bgp ipv4 vpn 10.7.7.0/24
+% Network not in table
+
 r2# show ip route 203.0.113.10/32
 % Network not in table
+
+r6# show bgp ipv4 vpn summary
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.10    4      65001         6         7        0    0    0 00:00:07       Active        0 N/A
+
+r4# show bgp summary
+IPv4 Unicast Summary:
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+192.0.2.13      4      65001        11        16        5    0    0 00:00:14            0        3 N/A
+IPv4 Labeled Unicast Summary:
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.6     4      65000         8         5        5    0    0 00:00:28            3        0 N/A
 
 r4# show bgp ipv4 labeled-unicast 203.0.113.10/32
 % Network not in table
@@ -4412,23 +4439,25 @@ r4# show mpls table
  --------------------------------------------------------------
 <!--/CAP:r19-opt-c.broken--></code></pre>
     <ul>
-      <li>r2 has no VPN route in the VRF, and no route to r10's loopback either.</li>
-      <li>r4 has nothing for it in labeled unicast, and an empty label table. The label chain from r2 to r10 is broken at the border.</li>
+      <li>r2 has the prefix in neither table, and no route to r10's loopback.</li>
+      <li>r6's VPNv4 session to r10 is down (<code>Active</code>). It runs between loopbacks, so it needs a route to r10's.</li>
+      <li>On r4, the neighbor <code>192.0.2.13</code> is listed under <strong>IPv4 Unicast</strong> and not under labeled unicast. r4 has no entry for r10's loopback, and its label table is empty.</li>
     </ul>
   </div>
 
   <div class="card">
     <h2>Reason</h2>
-    <p>Tree: route missing → no labeled host route to the next hop, which is in another AS: <code>route.no-labeled-unicast</code>. The ASBRs exchange the loopbacks as plain IPv4 unicast. The session is up and routes flow, in the wrong address family and with no labels.</p>
+    <p>Tree: route missing → not in the VPN table → sessions up → the site is in another provider → option C, and the VPNv4 session between the providers is down: <code>route.no-labeled-unicast</code>. The ASBRs have labeled unicast switched off between them, so r10's loopback doesn't cross the border.</p>
+    <div class="info orange"><strong>The first minutes look different.</strong> The VPNv4 session lives until its hold timer ends, three minutes by default. Until then r2 still has the VPN route, with a next hop it can't reach. The lab's script ends the session at once.</div>
   </div>
 
   <div class="card">
     <h2>Fix</h2>
-    <pre class="term"><code><!--SRC:faults/r19-opt-c.sh lines=8-11-->fix_it() {
+    <pre class="term"><code><!--SRC:faults/r19-opt-c.sh lines=10-13-->fix_it() {
   v r4 &#39;router bgp 65000&#39; &#39;address-family ipv4 unicast&#39; &#39;no neighbor 192.0.2.13 activate&#39; &#39;exit-address-family&#39; &#39;address-family ipv4 labeled-unicast&#39; &#39;neighbor 192.0.2.13 activate&#39;
   v r8 &#39;router bgp 65001&#39; &#39;address-family ipv4 unicast&#39; &#39;no neighbor 192.0.2.12 activate&#39; &#39;exit-address-family&#39; &#39;address-family ipv4 labeled-unicast&#39; &#39;neighbor 192.0.2.12 activate&#39;
 }<!--/SRC:faults/r19-opt-c.sh--></code></pre>
-    <p><code>show bgp summary</code> alone won't show this. Ask for the address family by name, on both ASBRs.</p>
+    <p>An Established session on the border isn't enough. Check which address family the neighbor is listed under, on both ASBRs.</p>
   </div>
 
   <div class="card">
@@ -4438,7 +4467,7 @@ PING 10.7.7.1 (10.7.7.1) from 10.1.1.1: 56 data bytes
 
 --- 10.7.7.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.414/0.466/0.521 ms
+round-trip min/avg/max = 0.839/4.966/12.927 ms
 
 r2# show ip route vrf red 10.7.7.0/24
 Routing entry for 10.7.7.0/24
@@ -4449,6 +4478,17 @@ Routing entry for 10.7.7.0/24
   *   192.0.2.3, via r2-e0(vrf default), label 16004/19/16, weight 1
 
 
+r2# show bgp ipv4 vpn 10.7.7.0/24
+BGP routing table entry for 65001:101:10.7.7.0/24, version 5
+not allocated
+Paths: (1 available, best #1)
+  Not advertised to any peer
+  65001 65100
+    203.0.113.10 from 203.0.113.6 (203.0.113.6)
+      Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
+      Extended Community: RT:65000:100
+      Remote labels: 16
+
 r2# show ip route 203.0.113.10/32
 Routing entry for 203.0.113.10/32
   Known via &quot;bgp&quot;, distance 200, metric 0, best
@@ -4457,6 +4497,16 @@ Routing entry for 203.0.113.10/32
     203.0.113.4 (recursive), label 19, weight 1
   *   192.0.2.3, via r2-e0, label 16004/19, weight 1
 
+
+r6# show bgp ipv4 vpn summary
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.10    4      65001        17        17        6    0    0 00:00:08            2        4 N/A
+
+r4# show bgp summary
+IPv4 Labeled Unicast Summary:
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+192.0.2.13      4      65001        22        26        6    0    0 00:00:15            1        4 N/A
+203.0.113.6     4      65000         9         6        6    0    0 00:00:46            3        1 N/A
 
 r4# show bgp ipv4 labeled-unicast 203.0.113.10/32
 BGP routing table entry for 203.0.113.10/32, version 6
@@ -4467,14 +4517,14 @@ Paths: (1 available, best #1, table default)
   65001
     192.0.2.13 from 192.0.2.13 (203.0.113.8)
       Origin IGP, valid, external, best (First path received)
-      Remote labels: 16
+      Remote labels: 18
 
 r4# show mpls table
  Inbound Label  Type        Nexthop            Outbound Label  
  --------------------------------------------------------------
- 19             BGP         192.0.2.13         16              
+ 19             BGP         192.0.2.13         18              
 <!--/CAP:r19-opt-c.fixed--></code></pre>
-    <p>r4 has a label for r10's loopback again, and r2 builds its three-label stack.</p>
+    <p>r4 has a label for r10's loopback again, the VPNv4 session is back, and r2 builds its three-label stack.</p>
   </div>
 
   <div class="card">
@@ -4582,13 +4632,14 @@ MPLS (label 16005, tc 0, ttl 61) (label 17, tc 0, ttl 61) (label 16, tc 0, [S], 
     <ol>
       <li>Ping <strong>both ways</strong>. Do the two directions fail in the same way?</li>
       <li>On r5 and on r2: list the whole of VRF red, not just the one prefix.</li>
+      <li>For the prefix that is missing on r5: is it in the VPN table? For the pings that vanish: where do they stop?</li>
       <li>Take each oddity to the <a onclick="go('ref-triage')">triage trees</a>, one at a time.</li>
     </ol>
   </div>
 
   <div class="card">
     <h2>Read</h2>
-    <pre class="term" data-hl="100% packet loss|Network unreachable|10\.200\.1\.1/32 \[[^\n]*vrf blue\)|10\.2\.2\.0/24 \[200[^\n]*|label 16005/\d+"><code><!--CAP:r21-boss.broken-->ce1$ ping -q -c 3 -W 1 -I 10.1.1.1 10.2.2.1
+    <pre class="term" data-hl="100% packet loss|Network unreachable|10\.200\.1\.1/32 \[[^\n]*vrf blue\)|10\.2\.2\.0/24 \[200[^\n]*|label 16005/\d+|no echo request seen|Originator: \S+"><code><!--CAP:r21-boss.broken-->ce1$ ping -q -c 3 -W 1 -I 10.1.1.1 10.2.2.1
 PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 56 data bytes
 
 --- 10.2.2.1 ping statistics ---
@@ -4599,33 +4650,53 @@ PING 10.1.1.1 (10.1.1.1) from 10.2.2.1: 56 data bytes
 ping: sendto: Network unreachable
 
 r5# show ip route vrf red
-B&gt;* 10.2.2.0/24 [20/0] via 172.16.2.2, r5-c2, weight 1, 00:00:26
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:26
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:26
-C&gt;* 172.16.2.0/30 is directly connected, r5-c2, weight 1, 00:00:31
-L&gt;* 172.16.2.1/32 is directly connected, r5-c2, weight 1, 00:00:31
-B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:26
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:26
+B&gt;* 10.2.2.0/24 [20/0] via 172.16.2.2, r5-c2, weight 1, 00:00:41
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:40
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:40
+C&gt;* 172.16.2.0/30 is directly connected, r5-c2, weight 1, 00:00:46
+L&gt;* 172.16.2.1/32 is directly connected, r5-c2, weight 1, 00:00:46
+B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:40
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:40
+
+r5# show bgp ipv4 vpn 10.1.1.0/24
+BGP routing table entry for 65000:21:10.1.1.0/24, version 7
+not allocated
+Paths: (1 available, best #1)
+  Not advertised to any peer
+  65100
+    203.0.113.2 (metric 40) from 203.0.113.6 (203.0.113.2)
+      Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
+      Originator: 203.0.113.2, Cluster list: 203.0.113.6 
+      Remote labels: 16
+
 
 r2# show ip route vrf red
-B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:26
-B&gt;  10.2.2.0/24 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:08
-  *                       via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:08
-B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:26
-B&gt;* 10.200.1.1/32 [110/10] via 172.16.14.2, r2-c14 (vrf blue), weight 1, 00:00:08
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:08
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:08
-C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:31
-L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:31
-B&gt;  172.16.2.0/30 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:08
-  *                         via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:08
-B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:08
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:08
+B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:42
+B&gt;  10.2.2.0/24 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:12
+  *                       via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:12
+B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:42
+B&gt;* 10.200.1.1/32 [110/10] via 172.16.14.2, r2-c14 (vrf blue), weight 1, 00:00:12
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:12
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:12
+C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:47
+L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:47
+B&gt;  172.16.2.0/30 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:12
+  *                         via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:12
+B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:12
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:12
+
+--- r2-e0
+MPLS (label 16005, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 361, seq 0, length 64
+--- r7-e2
+(no echo request seen)
+r7$ ip -M route show 16005
+
 <!--/CAP:r21-boss.broken--></code></pre>
     <ul>
       <li>The two directions fail <strong>differently</strong>. ce2 gets <code>Network unreachable</code>: it has no route. ce1's packets leave and vanish: it has one.</li>
-      <li>r5 has no <code>10.1.1.0/24</code> and no <code>10.100.1.0/24</code>: nothing at all from r2. It does have the services routes from r1. So r5 and the reflector are fine, and the problem is with what r2 sends.</li>
-      <li>r2 has <code>10.2.2.0/24</code> with the right labels.</li>
+      <li>r5 has no <code>10.1.1.0/24</code> and no <code>10.100.1.0/24</code>: nothing at all from r2. It does have the services routes from r1, so the session to the reflector works.</li>
+      <li>r5's VPN table does have <code>10.1.1.0/24</code>, with no <code>Extended Community</code> line.</li>
+      <li>r2 has <code>10.2.2.0/24</code> with the right labels. The packet reaches r7 and doesn't leave it, and r7's kernel has nothing for <code>16005</code>.</li>
       <li>r2's VRF red has <code>10.200.1.1/32</code>, through an interface in VRF blue.</li>
     </ul>
   </div>
@@ -4633,7 +4704,7 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
   <div class="card">
     <h2>Reason</h2>
     <ol>
-      <li><strong>ce2 → ce1, no route.</strong> Tree: <code>show bgp ipv4 vpn 10.1.1.0/24</code> on r5 finds the route, without an RT. r2 sends no extended communities: <a onclick="go('r3-extcomm')">R3</a>.</li>
+      <li><strong>ce2 → ce1, no route.</strong> Tree: <code>show bgp ipv4 vpn 10.1.1.0/24</code> on r5 finds the route, without an RT. As in <a onclick="go('r3-extcomm')">R3</a>, one step back at a time leads to r2, which sends no extended communities.</li>
       <li><strong>ce1 → ce2, lost packets.</strong> Tree: route present → capture hop by hop → r7 receives label <code>16005</code> and drops it: <a onclick="go('r10-transport')">R10</a>.</li>
       <li><strong>Blue's prefix in red.</strong> Nobody complained. Reading the <em>whole</em> VRF shows it: <a onclick="go('r16-extranet')">R16</a>.</li>
     </ol>
@@ -4654,50 +4725,71 @@ PING 10.2.2.1 (10.2.2.1) from 10.1.1.1: 56 data bytes
 
 --- 10.2.2.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.380/0.567/0.739 ms
+round-trip min/avg/max = 1.286/2.031/3.448 ms
 
 ce2$ ping -q -c 3 -W 1 -I 10.2.2.1 10.1.1.1
 PING 10.1.1.1 (10.1.1.1) from 10.2.2.1: 56 data bytes
 
 --- 10.1.1.1 ping statistics ---
 3 packets transmitted, 3 packets received, 0% packet loss
-round-trip min/avg/max = 0.275/6.531/18.956 ms
+round-trip min/avg/max = 0.536/0.822/1.101 ms
 
 r5# show ip route vrf red
-B&gt;  10.1.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:07
-  *                       via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:07
-B&gt;* 10.2.2.0/24 [20/0] via 172.16.2.2, r5-c2, weight 1, 00:00:28
-B&gt;  10.100.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:07
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:07
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:29
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:29
-B&gt;  172.16.1.0/30 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:07
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:07
-C&gt;* 172.16.2.0/30 is directly connected, r5-c2, weight 1, 00:00:33
-L&gt;* 172.16.2.1/32 is directly connected, r5-c2, weight 1, 00:00:33
-B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:29
-  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:29
+B&gt;  10.1.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:09
+  *                       via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:09
+B&gt;* 10.2.2.0/24 [20/0] via 172.16.2.2, r5-c2, weight 1, 00:00:44
+B&gt;  10.100.1.0/24 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:09
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:09
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:40
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:40
+B&gt;  172.16.1.0/30 [200/0] via 203.0.113.2 (vrf default) (recursive), label 16, weight 1, 00:00:09
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16002/16, weight 1, 00:00:09
+C&gt;* 172.16.2.0/30 is directly connected, r5-c2, weight 1, 00:00:49
+L&gt;* 172.16.2.1/32 is directly connected, r5-c2, weight 1, 00:00:49
+B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:40
+  *                         via 192.0.2.10, r5-e0 (vrf default), label 16001/16, weight 1, 00:00:40
+
+r5# show bgp ipv4 vpn 10.1.1.0/24
+BGP routing table entry for 65000:21:10.1.1.0/24, version 10
+not allocated
+Paths: (1 available, best #1)
+  Not advertised to any peer
+  65100
+    203.0.113.2 (metric 40) from 203.0.113.6 (203.0.113.2)
+      Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
+      Extended Community: RT:65000:100
+      Originator: 203.0.113.2, Cluster list: 203.0.113.6 
+      Remote labels: 16
+
 
 r2# show ip route vrf red
-B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:28
-B&gt;  10.2.2.0/24 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:07
-  *                       via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:07
-B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:28
-B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:07
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:07
-C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:33
-L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:33
-B&gt;  172.16.2.0/30 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:07
-  *                         via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:07
-B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:07
-  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:07
+B&gt;* 10.1.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:41
+B&gt;  10.2.2.0/24 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:10
+  *                       via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:10
+B&gt;* 10.100.1.0/24 [20/0] via 172.16.1.2, r2-c1, weight 1, 00:00:41
+B&gt;  10.250.6.0/24 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:10
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:10
+C&gt;* 172.16.1.0/30 is directly connected, r2-c1, weight 1, 00:00:46
+L&gt;* 172.16.1.1/32 is directly connected, r2-c1, weight 1, 00:00:46
+B&gt;  172.16.2.0/30 [200/0] via 203.0.113.5 (vrf default) (recursive), label 16, weight 1, 00:00:10
+  *                         via 192.0.2.3, r2-e0 (vrf default), label 16005/16, weight 1, 00:00:10
+B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16, weight 1, 00:00:10
+  *                         via 198.51.100.1, r2-e1 (vrf default), label implicit-null/16, weight 1, 00:00:10
+
+--- r2-e0
+MPLS (label 16005, tc 0, ttl 63) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 500, seq 0, length 64
+--- r7-e2
+MPLS (label 16005, tc 0, ttl 62) (label 16, tc 0, [S], ttl 63) IP 10.1.1.1 &gt; 10.2.2.1: ICMP echo request, id 500, seq 0, length 64
+r7$ ip -M route show 16005
+16005 as to 16005 via inet 192.0.2.9 dev r7-e2 
+
 <!--/CAP:r21-boss.fixed--></code></pre>
     <p>Both directions work, r5 has r2's routes, and blue's prefix is gone from red.</p>
   </div>
 
   <div class="card">
     <h2>On the wire</h2>
-    <p>One capture on each side of r7 finds the second fault in a minute. Nothing on the wire shows the third: a leak is a <em>working</em> path.</p>
+    <p>One capture on each side of r7 finds the second fault in a minute. Nothing on the wire looks broken in the third: packets really do reach blue's link.</p>
   </div>
 
 </section>
@@ -4723,11 +4815,11 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
   {
    "id": "route.start",
    "q": "What is wrong with the route?",
-   "cmd": "`show ip route vrf <vrf> <prefix>` on the remote PE",
+   "cmd": "`show ip bgp` or `show ip route` on the CE, then `show ip route vrf <vrf> <prefix>` on its PE",
    "field": "is it there, and where does it point?",
    "answers": [
     {
-     "a": "It is missing",
+     "a": "It is missing, on the PE or on the CE",
      "next": "route.vrf"
     },
     {
@@ -4765,6 +4857,14 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
     {
      "a": "No, though the PE sends it",
      "next": "route.as-loop"
+    },
+    {
+     "a": "No, and the PE does not send it",
+     "end": "Check the PE’s session to the CE, its outbound policy (many routers send nothing over eBGP without one, RFC 8212), and whether SoO blocks the route.",
+     "see": [
+      "b2-pe-ce",
+      "b12-loops-bgp"
+     ]
     },
     {
      "a": "Yes. Traffic still fails",
@@ -4820,7 +4920,7 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
    "id": "route.nh",
    "q": "How does this PE reach the route’s next hop?",
    "cmd": "`show ip route <next hop>` and `show bgp nexthop <next hop>`",
-   "field": "`Resolved prefix`, and `label …` on the next-hop line",
+   "field": "`Resolved prefix`, and `label …` on a next-hop line marked `*`. An entry without `best` is not in use.",
    "answers": [
     {
      "a": "Only through a summary or default route",
@@ -4835,8 +4935,15 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
      "next": "route.no-labeled-unicast"
     },
     {
+     "a": "No route, and the next hop is in this AS",
+     "end": "The other PE’s loopback is not in the IGP. Check that it is advertised, and follow it from router to router.",
+     "see": [
+      "b5-label-stack"
+     ]
+    },
+    {
      "a": "A /32 with a label",
-     "end": "The route is imported and can be installed. Check for an import policy on the VRF, or a better route for the same prefix.",
+     "end": "The next hop is usable. Check that the VRF has `import vpn` (FRR), then look for an import policy, or a better route for the same prefix.",
      "see": [
       "b4-vpnv4"
      ]
@@ -4854,7 +4961,7 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
      "next": "route.session-down"
     },
     {
-     "a": "Established, but the neighbor is not listed under IPv4 VPN",
+     "a": "Established, but the neighbor is not listed under IPv4 VPN, or shows `NoNeg`",
      "next": "route.af-off"
     },
     {
@@ -4872,6 +4979,13 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
     {
      "a": "No, though it is in the VRF",
      "next": "route.no-export"
+    },
+    {
+     "a": "No, and it is not in its VRF either",
+     "end": "The PE never learned it. Check the PE–CE session, `redistribute`, and an eBGP policy (RFC 8212).",
+     "see": [
+      "b2-pe-ce"
+     ]
     },
     {
      "a": "Yes",
@@ -4898,10 +5012,23 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
      "next": "route.asbr-retain"
     },
     {
-     "a": "The remote PE itself: the reflector has it",
-     "end": "The reflector does not send it. Look for an outbound policy, a missing `route-reflector-client`, or RT-Constrain without this PE’s route target.",
+     "a": "Option C: the reflector or PE has lost its VPNv4 session to the other provider",
+     "next": "route.no-labeled-unicast"
+    },
+    {
+     "a": "The reflector: the originating PE has it",
+     "end": "Check the session between the two: is it Established, and is VPNv4 negotiated on both ends? Then look for an outbound policy on the PE.",
      "see": [
-      "b8-rr-rtc"
+      "r4-af",
+      "r8-6vpe"
+     ]
+    },
+    {
+     "a": "The remote PE itself: the reflector has it",
+     "end": "Either the reflector does not send it (an outbound policy, a missing `route-reflector-client`, RT-Constrain), or this PE dropped it on arrival because no VRF imports its RT. Many platforms do that: compare the RT on the reflector with this PE’s import list.",
+     "see": [
+      "b8-rr-rtc",
+      "r2-rt"
      ]
     }
    ]
@@ -4997,8 +5124,8 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
    "id": "route.session-down",
    "fault": "The BGP session is down, and every address family with it",
    "why": "One family’s problem can close the session for all.",
-   "cmd": "`show bgp neighbors <peer>` on both ends, and the log",
-   "field": "who *sent* the notification",
+   "cmd": "`show ip route <peer>` and a ping from loopback to loopback, then `show bgp neighbors <peer>` on both ends, and the log",
+   "field": "is the peer reachable? If so, who sent the notification: that side knows the reason",
    "rung": "r8-6vpe",
    "see": "b9-6vpe"
   },
@@ -5129,8 +5256,23 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
    "field": "the last interface where the packet appears",
    "answers": [
     {
+     "a": "The first PE. The packet arrived as plain IP",
+     "end": "Compare `show ip route vrf <vrf>` with the kernel’s or the hardware’s table (`ip route show vrf <vrf>`), and check for a filter.",
+     "see": [
+      "b5-label-stack"
+     ]
+    },
+    {
      "a": "A core router. It arrives with two labels or more",
      "next": "fwd.p-drop"
+    },
+    {
+     "a": "A core router. It arrives with only the VPN label",
+     "end": "The transport label was removed too early. Check LDP or segment routing on the router before it.",
+     "see": [
+      "b5-label-stack",
+      "b6-ldp"
+     ]
     },
     {
      "a": "The remote PE. It arrives with the VPN label",
@@ -5161,9 +5303,9 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
   {
    "id": "fwd.p-drop",
    "fault": "A core router has no forwarding entry for the transport label",
-   "why": "The control plane shows the entry. The kernel or the hardware does not have it.",
+   "why": "Either no label was ever installed (check `show mpls table`, and that MPLS is enabled on the incoming interface), or the control plane shows it and the kernel or the hardware does not have it.",
    "cmd": "`show mpls table` and `ip -M route show`",
-   "field": "an entry in the first and not in the second",
+   "field": "the incoming label, in both",
    "rung": "r10-transport",
    "see": "b5-label-stack"
   },
@@ -5233,6 +5375,7 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
       <tr><td>Full-size test</td><td><code>ping -s 1472 -I 10.1.1.1 10.2.2.1</code></td></tr>
     </table>
     <div class="info orange"><strong>Always set the source</strong> (<code>-I</code>) when you ping from a CE. Otherwise the packet comes from the PE–CE link address, and tests a different route back.</div>
+    <div class="info orange"><strong>The full-size test needs the don't-fragment bit.</strong> <code>ping</code> on Linux sets it by default. Many routers' own <code>ping</code> doesn't, and then fragmentation hides an MTU problem.</div>
   </div>
 
   <div class="card">
@@ -5252,7 +5395,7 @@ B&gt;  172.16.6.0/30 [200/0] via 203.0.113.1 (vrf default) (recursive), label 16
 
 <section id="ref-config" class="section">
   <h1>Configuration by Role</h1>
-  <p class="lede">The smallest working configuration for each role, taken from the lab.</p>
+  <p class="lede">The parts that matter for each role, taken from the lab.</p>
 
   <div class="card">
     <h2>PE: the VRF and its RTs</h2>
@@ -5381,6 +5524,7 @@ exit<!--/SRC:configs/r6.conf--></code></pre>
  segment-routing prefix 2001:db8::7/128 index 107
 exit<!--/SRC:configs/r7.conf--></code></pre>
     <p>No BGP and no VRF. Adding a customer changes nothing here.</p>
+    <div class="info orange"><strong>On Linux, MPLS must also be enabled in the kernel</strong>, for the machine and on each core interface. FRR doesn't do it. The kit uses the sysctls <code>net.mpls.platform_labels</code> and <code>net.mpls.conf.&lt;interface&gt;.input</code>; see <code>lab.sh</code>.</div>
   </div>
 
   <div class="card">
@@ -5391,7 +5535,7 @@ exit<!--/SRC:configs/r7.conf--></code></pre>
       <tr><td>Extended communities to a neighbor</td><td>sent by default</td><td><code>send-community extended</code></td></tr>
       <tr><td>Routes that no VRF imports</td><td>kept</td><td>dropped, unless <code>retain route-target all</code></td></tr>
       <tr><td>Label allocation</td><td>per VRF, or per next hop</td><td>per prefix, per CE or per VRF; defaults differ</td></tr>
-      <tr><td>OSPF down bit, domain ID, sham link</td><td>absent</td><td>present</td></tr>
+      <tr><td>OSPFv2 down bit, domain ID, sham link</td><td>absent</td><td>present</td></tr>
       <tr><td>eBGP without a policy</td><td>no routes (RFC 8212)</td><td>varies</td></tr>
     </table>
   </div>
@@ -5427,8 +5571,9 @@ exit<!--/SRC:configs/r7.conf--></code></pre>
       <li><strong>Docker 28 or newer on Linux</strong>, x86-64 or arm64.</li>
       <li><strong>A kernel with the <code>mpls_router</code>, <code>mpls_iptunnel</code> and <code>vrf</code> modules loaded.</strong> The kit checks for them and stops if they're missing. It never loads modules or changes the host.</li>
       <li>About 100 MB of memory per router. The full network is 14 containers.</li>
+      <li><strong>The image</strong>, built once: <code>docker build -t l3vpn-lab - &lt; Dockerfile</code>.</li>
     </ul>
-    <p>On a Mac, Docker Desktop's kernel has no VRF support, so the lab can't run there. <code>mac.sh</code> creates a small Podman virtual machine whose kernel does, loads the modules inside it, and deletes it when you are done.</p>
+    <p>On a Mac, Docker Desktop's kernel has no VRF support, so the lab can't run there. <code>mac.sh</code> creates a small Podman virtual machine whose kernel does, loads the modules inside it, and deletes it when you are done: <code>./mac.sh up</code>, which also builds the image, then <code>./mac.sh run ./rung.sh r2-rt broken</code>, and <code>./mac.sh down</code>.</p>
     <div class="info orange">The containers run with <code>NET_ADMIN</code> and <code>SYS_ADMIN</code>, and set sysctls in <em>their own</em> network namespace. Links between routers are Docker networks, which the kit creates and removes. Run it on a machine where that is acceptable.</div>
   </div>
 
@@ -5439,12 +5584,13 @@ exit<!--/SRC:configs/r7.conf--></code></pre>
       <tr><td><code>./lab.sh up r1 r2 …</code></td><td>boots those nodes and every link between them</td></tr>
       <tr><td><code>./lab.sh up -v optb …</code></td><td>the same, with a variant's configuration</td></tr>
       <tr><td><code>./lab.sh wait-converged</code></td><td>waits for IS-IS, LDP and BGP to settle, or says what is still down</td></tr>
-      <tr><td><code>./lab.sh vtysh r2 'show …'</code></td><td>FRR's shell on a node; interactive without a command</td></tr>
+      <tr><td><code>./lab.sh vtysh r2 'show …'</code></td><td>runs one or more FRR commands on a node</td></tr>
       <tr><td><code>./lab.sh sh r2 ip rule</code></td><td>runs a program on a node</td></tr>
       <tr><td><code>./hops.sh 'ce1 ping …' r2:r2-e0 r7:r7-e2</code></td><td>the labels one ping carries on each interface</td></tr>
       <tr><td><code>./rung.sh r5-rd broken</code></td><td>sets up a rung; also <code>before</code> and <code>fixed</code></td></tr>
       <tr><td><code>./lab.sh down</code>, <code>./lab.sh check-clean</code></td><td>removes everything; proves that nothing is left</td></tr>
     </table>
+    <p>Containers stop by themselves after 30 minutes. For a longer session, set <code>LAB_TTL</code> (in seconds) when you boot.</p>
   </div>
 
   <div class="card">
@@ -5462,7 +5608,7 @@ exit<!--/SRC:configs/r7.conf--></code></pre>
 
   <div class="card">
     <h2>How the captures are made</h2>
-    <p>Each row of <code>captures.tsv</code> is a command. <code>run-capture.sh</code> boots a fresh lab for it and stores the output, with a checksum of every configuration it used. <code>check.sh</code> compares each one with <code>expect.tsv</code> and reports captures whose configuration has changed since.</p>
+    <p>Each row of <code>captures.tsv</code> is a command. <code>run-capture.sh</code> boots a fresh lab for it and stores the output, with a checksum of every configuration it used. <code>check.sh</code> compares each one with <code>expect.tsv</code>. From the repository root, <code>node scripts/sync-labs.mjs l3vpn --check</code> reports captures whose configuration has changed since.</p>
     <div class="info orange"><strong>Where these ran:</strong> an arm64 Linux VM, kernel 6.12, FRR 10.7.1. Labels, timers and interface indexes will differ on yours.</div>
   </div>
 
@@ -5484,7 +5630,7 @@ exit<!--/SRC:configs/r7.conf--></code></pre>
       <tr><td><strong>Extranet</strong></td><td>selected routes shared between VPNs (<a onclick="go('b11-extranet')">11</a>)</td></tr>
       <tr><td><strong>Labeled unicast</strong></td><td>ordinary prefixes carried in BGP with a label, RFC 8277 (<a onclick="go('b16-option-c')">16</a>)</td></tr>
       <tr><td><strong>LDP</strong></td><td>a protocol that hands out labels for IGP routes (<a onclick="go('b6-ldp')">6</a>)</td></tr>
-      <tr><td><strong>NLRI</strong></td><td>the key of a BGP route. For VPNv4: label, RD and prefix (<a onclick="go('b4-vpnv4')">4</a>)</td></tr>
+      <tr><td><strong>NLRI</strong></td><td>the part of an UPDATE that names the route. For VPNv4 it holds label, RD and prefix; the key is RD plus prefix (<a onclick="go('b4-vpnv4')">4</a>)</td></tr>
       <tr><td><strong>PHP</strong></td><td>the second-to-last router pops the transport label (<a onclick="go('b5-label-stack')">5</a>)</td></tr>
       <tr><td><strong>Prefix-SID</strong></td><td>a segment-routing index for a prefix, the same on every router</td></tr>
       <tr><td><strong>RD</strong></td><td>route distinguisher: makes a prefix unique (<a onclick="go('b3-rd-rt')">3</a>)</td></tr>
@@ -5506,7 +5652,7 @@ exit<!--/SRC:configs/r7.conf--></code></pre>
     <h2>Standards</h2>
     <table class="tbl">
       <tr><th>RFC</th><th>Subject</th><th>Chapter</th></tr>
-      <tr><td><a href="https://www.rfc-editor.org/rfc/rfc4364">4364</a></td><td>BGP/MPLS IP VPNs: the base document, with inter-AS and carrier's carrier in section 9 and 10</td><td>all</td></tr>
+      <tr><td><a href="https://www.rfc-editor.org/rfc/rfc4364">4364</a></td><td>BGP/MPLS IP VPNs: the base document, with carriers' carriers in section 9 and inter-AS in section 10</td><td>all</td></tr>
       <tr><td><a href="https://www.rfc-editor.org/rfc/rfc4360">4360</a></td><td>BGP extended communities: route target and route origin</td><td>3, 12</td></tr>
       <tr><td><a href="https://www.rfc-editor.org/rfc/rfc3032">3032</a></td><td>MPLS label stack encoding</td><td>5</td></tr>
       <tr><td><a href="https://www.rfc-editor.org/rfc/rfc5036">5036</a></td><td>LDP</td><td>6</td></tr>

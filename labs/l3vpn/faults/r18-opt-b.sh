@@ -9,6 +9,7 @@ fix_it() {
 }
 look() {
   $L show r2 'show ip route vrf red 10.7.7.0/24' | grep -v 'Last update'
-  $L show r4 'show bgp ipv4 vpn summary' 'show bgp ipv4 vpn' 
+  $L show r4 'show bgp ipv4 vpn summary' 'show bgp ipv4 vpn'
+  for n in r6 r8; do $L show $n 'show bgp ipv4 vpn summary' | grep -E '^r|^Neighbor|^(203.0.113.4|192.0.2.12) '; echo; done
   $L show r4 'show mpls table' | grep -E '^r4#|Inbound|^ ---| BGP '
 }
