@@ -1,0 +1,37 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src faults/r13-soo.sh d37101c3d234ada0ca7d96f8bfa5aa3e39df4b87a1c2b07879302ddf1d39b8c7
+# src configs/r1.conf 70cdc1fb1ec0de8f25d2bc0ef94646b6065597a65796326c85c1be1cac5d20d3
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src configs/r3.conf 847584e1077f5d4e6e09fe9b454f6667e6916bfef580eb456a24acb54f6fcff6
+# src configs/r6.conf d8c703d1639568bf066d834c7cf494b195cf5675a08c4891f94f7363c62092e0
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src configs/ce3.conf cafcf160665fc9550da959dd5bd9c5bc10e9772d7203d493304c234e112d8743
+# src configs/ce11.conf 8db6070650dadcadea4e5e3b1e4a50ee86b3e6df1db461f3019f65d2831bc707
+# cmd ./rung.sh r13-soo before
+ce11$ traceroute -n -w 1 -q 1 -s 10.3.11.1 10.3.3.1
+traceroute to 10.3.3.1 (10.3.3.1) from 10.3.11.1, 30 hops max, 46 byte packets
+ 1  10.3.3.1  0.008 ms
+
+ce11# show ip bgp
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>i 10.3.3.0/24      172.16.33.1              0    100      0 i
+ *>  10.3.11.0/24     0.0.0.0                  0         32768 i
+ *>  172.16.3.0/30    172.16.11.1              0    200      0 65000 ?
+ *>  172.16.11.0/30   172.16.11.1              0    200      0 65000 ?
+
+Displayed 4 routes and 4 total paths
+
+r2# show bgp ipv4 vpn 10.3.3.0/24
+BGP routing table entry for 65000:11:10.3.3.0/24, version 1
+not allocated
+Paths: (1 available, best #1)
+  Not advertised to any peer
+  65100
+    203.0.113.1 (metric 20) from 203.0.113.6 (203.0.113.1)
+      Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
+      Extended Community: RT:65000:100 SoO:65000:3
+      Originator: 203.0.113.1, Cluster list: 203.0.113.6 
+      Remote labels: 16
+

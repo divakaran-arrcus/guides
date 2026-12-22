@@ -1,0 +1,41 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src variants/ldp/r2.conf fb52bb1b8f9b201012cc1adbb4bdd08ab938be1c776be8d84441d760ede804c5
+# src variants/ldp/r4.conf 80d7bfba3aff3194aaa6e32284995f84fae6361b34641af65e09035da6d18e56
+# src variants/ldp/r5.conf db3b5183240d8246e0e7204408fdc367d9c53c2e2edbb90a29373aab1b6f8dd2
+# src variants/ldp/r6.conf 2421be12a1685da2a3c28074288668d7d5c3c2d71f4ad4c440e11996bff94d12
+# src variants/ldp/r7.conf 2bbee8250934305a9b990e022bb71f6a76d90ce3a73dde23255276cef7471ae3
+# src configs/ce1.conf 657c097f0fda5d1c696017da7897ee09d2c6d78296e2b7ce37eb1181850f6b8c
+# src configs/ce2.conf 0e44926156614de950b06e5345744ec1bdceaa7820401855c63c119ec4837abb
+# cmd ./lab.sh up -v ldp r2 r4 r5 r6 r7 ce1 ce2 && ./lab.sh wait-converged && { ./lab.sh show r2 'show mpls ldp neighbor' 'show mpls ldp binding 203.0.113.5/32' 'show ip route vrf red 10.2.2.0/24' | grep -v 'Last update'; for n in r7 r4; do ./lab.sh show $n 'show mpls ldp binding 203.0.113.5/32'; done; }
+r2# show mpls ldp neighbor
+AF   ID              State       Remote Address  Uptime  
+ipv4 203.0.113.7     OPERATIONAL 203.0.113.7     00:00:05
+
+r2# show mpls ldp binding 203.0.113.5/32
+AF   Destination          Nexthop         Local Label Remote Label  In Use
+ipv4 203.0.113.5/32       203.0.113.7     22          20               yes
+
+
+r2# show ip route vrf red 10.2.2.0/24
+Routing entry for 10.2.2.0/24
+  Known via "bgp", distance 200, metric 0, vrf red, best
+  Flags: Recursion iBGP Selected 
+  Status: Installed 
+    203.0.113.5(vrf default) (recursive), label 80, weight 1
+  *   192.0.2.3, via r2-e0(vrf default), label 20/80, weight 1
+
+
+r7# show mpls ldp binding 203.0.113.5/32
+AF   Destination          Nexthop         Local Label Remote Label  In Use
+ipv4 203.0.113.5/32       203.0.113.2     20          22                no
+ipv4 203.0.113.5/32       203.0.113.4     20          18               yes
+
+
+r4# show mpls ldp binding 203.0.113.5/32
+AF   Destination          Nexthop         Local Label Remote Label  In Use
+ipv4 203.0.113.5/32       203.0.113.5     18          imp-null         yes
+ipv4 203.0.113.5/32       203.0.113.6     18          21                no
+ipv4 203.0.113.5/32       203.0.113.7     18          20                no
+
+

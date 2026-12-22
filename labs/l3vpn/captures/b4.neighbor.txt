@@ -1,0 +1,38 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
+# src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
+# src configs/r6.conf d8c703d1639568bf066d834c7cf494b195cf5675a08c4891f94f7363c62092e0
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src configs/ce1.conf 657c097f0fda5d1c696017da7897ee09d2c6d78296e2b7ce37eb1181850f6b8c
+# src configs/ce2.conf 0e44926156614de950b06e5345744ec1bdceaa7820401855c63c119ec4837abb
+# cmd ./lab.sh up r2 r4 r5 r6 r7 ce1 ce2 && ./lab.sh wait-converged && { ./lab.sh show r5 'show bgp neighbors 203.0.113.6' | grep -E '^r5#|BGP state|4 Byte AS|Address Family|Community attribute|End-of-RIB'; echo; ./lab.sh show r5 'show bgp ipv4 vpn 10.1.1.0/24' | grep -v 'Last update'; }
+r5# show bgp neighbors 203.0.113.6
+  BGP state = Established, up for 00:00:07
+    4 Byte AS: advertised and received
+    Address Family IPv4 VPN: advertised and received
+    Address Family IPv6 VPN: advertised and received
+    End-of-RIB send: IPv4 VPN, IPv6 VPN
+    End-of-RIB received: IPv4 VPN, IPv6 VPN
+      End-of-RIB sent: Yes
+      End-of-RIB sent after update: Yes
+      End-of-RIB received: Yes
+      End-of-RIB sent: Yes
+      End-of-RIB sent after update: Yes
+      End-of-RIB received: Yes
+  Community attribute sent to this neighbor(all)
+  Community attribute sent to this neighbor(all)
+
+r5# show bgp ipv4 vpn 10.1.1.0/24
+BGP routing table entry for 65000:21:10.1.1.0/24, version 1
+not allocated
+Paths: (1 available, best #1)
+  Not advertised to any peer
+  65100
+    203.0.113.2 (metric 40) from 203.0.113.6 (203.0.113.2)
+      Origin IGP, metric 0, localpref 100, valid, internal, best (First path received)
+      Extended Community: RT:65000:100
+      Originator: 203.0.113.2, Cluster list: 203.0.113.6 
+      Remote labels: 16
+

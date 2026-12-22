@@ -1,0 +1,46 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src variants/hub/r1.conf e0cb473cd2bb77783e6e86b3f1ebadca3befa975bc5e259f070e390b9950911a
+# src variants/hub/r2.conf 6e004d8876575d413c4247750b87f4eeeed613f11a4353ba82372b31621627a7
+# src configs/r3.conf 847584e1077f5d4e6e09fe9b454f6667e6916bfef580eb456a24acb54f6fcff6
+# src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
+# src variants/hub/r5.conf 1eb3528bc8b5364010493f8827d362301288e46b175580c3bcf1dac570cbe86d
+# src variants/hub/r6.conf cd1ef87098a4b07bfdc09822d0201fcf0414017db9d40b9a9a09c4a29acf230b
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src variants/hub/ce1.conf 3148fbd8a65aeaf993dfc5949edcbf3ef57df982c2ab29f3e7d9926228a55809
+# src variants/hub/ce2.conf 79a0bad56e5f6946e1f90ac3a9d6f99962b98285cb61df5bb3262d75f3a3b0c8
+# src variants/hub/ce3.conf 5bc548a17514d4b777bc1ab13f2c9d3125511a34423f611f6740a3a51bd30708
+# cmd ./lab.sh up -v hub r1 r2 r3 r4 r5 r6 r7 ce1 ce2 ce3 && ./lab.sh wait-converged && { ./lab.sh show r1 'show bgp vrf hub-in ipv4 unicast' 'show bgp vrf hub-out ipv4 unicast'; ./lab.sh show ce3 'show ip bgp'; }
+r1# show bgp vrf hub-in ipv4 unicast
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>  10.1.1.0/24      203.0.113.2@0<           0    100      0 65100 i
+ *                    172.16.32.2@7<                         0 65100 65000 65000 i
+ *>  10.2.2.0/24      203.0.113.5@0<           0    100      0 65100 i
+ *                    172.16.32.2@7<                         0 65100 65000 65000 i
+ *>  172.16.1.0/30    203.0.113.2@0<           0    100      0 ?
+ *                    172.16.32.2@7<                         0 65100 65000 ?
+ *>  172.16.2.0/30    203.0.113.5@0<           0    100      0 ?
+ *                    172.16.32.2@7<                         0 65100 65000 ?
+
+Displayed 4 routes and 8 total paths
+
+r1# show bgp vrf hub-out ipv4 unicast
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>  10.1.1.0/24      172.16.32.2                            0 65100 65000 65000 i
+ *>  10.2.2.0/24      172.16.32.2                            0 65100 65000 65000 i
+ *>  10.3.3.0/24      172.16.32.2              0             0 65100 i
+ *>  172.16.1.0/30    172.16.32.2                            0 65100 65000 ?
+ *>  172.16.2.0/30    172.16.32.2                            0 65100 65000 ?
+
+Displayed 5 routes and 5 total paths
+
+ce3# show ip bgp
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>  10.1.1.0/24      172.16.31.1              0             0 65000 65000 i
+ *>  10.2.2.0/24      172.16.31.1              0             0 65000 65000 i
+ *>  10.3.3.0/24      0.0.0.0                  0         32768 i
+ *>  172.16.1.0/30    172.16.31.1              0             0 65000 ?
+ *>  172.16.2.0/30    172.16.31.1              0             0 65000 ?
+
+Displayed 5 routes and 5 total paths
+

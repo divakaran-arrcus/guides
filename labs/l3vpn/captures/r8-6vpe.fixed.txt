@@ -1,0 +1,66 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src faults/r8-6vpe.sh 640f3052ea284b21913ceaaa7b7942d6fa8638e9d91b4748235095c05b0f76a5
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
+# src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
+# src configs/r6.conf d8c703d1639568bf066d834c7cf494b195cf5675a08c4891f94f7363c62092e0
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src configs/ce1.conf 657c097f0fda5d1c696017da7897ee09d2c6d78296e2b7ce37eb1181850f6b8c
+# src configs/ce2.conf 0e44926156614de950b06e5345744ec1bdceaa7820401855c63c119ec4837abb
+# cmd ./rung.sh r8-6vpe fixed
+r5# show bgp vrf default summary
+IPv4 VPN Summary:
+BGP router identifier 203.0.113.5, local AS number 65000 VRF default vrf-id 0
+BGP table version 0
+RIB entries 2, using 320 bytes of memory
+Peers 1, using 23 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.6     4      65000        25        22        6    0    0 00:00:10            2        2 N/A
+
+Total number of neighbors 1
+
+IPv6 VPN Summary:
+BGP router identifier 203.0.113.5, local AS number 65000 VRF default vrf-id 0
+BGP table version 0
+RIB entries 2, using 320 bytes of memory
+Peers 1, using 23 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.6     4      65000        25        22        6    0    0 00:00:10            2        2 N/A
+
+Total number of neighbors 1
+
+r5# show ip route vrf red 10.1.1.0/24
+Routing entry for 10.1.1.0/24
+  Known via "bgp", distance 200, metric 0, vrf red, best
+  Last update 00:00:09 ago
+  Flags: Recursion iBGP Selected 
+  Status: Installed 
+    203.0.113.2(vrf default) (recursive), label 16, weight 1
+  *   192.0.2.10, via r5-e0(vrf default), label 16002/16, weight 1
+
+
+r5# show ipv6 route vrf red 2001:db8:101::/64
+Routing entry for 2001:db8:101::/64
+  Known via "bgp", distance 200, metric 0, vrf red, best
+  Last update 00:00:09 ago
+  Flags: Recursion iBGP Selected 
+  Status: Installed 
+    2001:db8::2(vrf default) (recursive), label 17, weight 1
+  *   fe80::ff:fe00:402, via r5-e0(vrf default), label 16102/17, weight 1
+
+
+r5# show bgp neighbors 203.0.113.6
+  BGP state = Established, up for 00:00:10
+    Extended Message: advertised and received
+    Notifications:          4          0
+  Last reset 00:00:15,  User reset (n/a)
+r6# show bgp neighbors 203.0.113.5
+  BGP state = Established, up for 00:00:11
+    Extended Message: advertised and received
+    Notifications:          0          4
+  Last reset 00:00:16,  Notification received (Cease/Unspecific)
+r5: BGP's log, one of each message

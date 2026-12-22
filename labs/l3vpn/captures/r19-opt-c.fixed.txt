@@ -1,0 +1,55 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src faults/r19-opt-c.sh 3a3f0f060cbe517fd984f09f85719e8c6b029c6f1fbc819794378705ff48a4f2
+# src variants/optc/r2.conf f8783e6b608c59a4fa5b4a65d68951542297ac611d8e718d97ca09c17aa8e69b
+# src variants/optc/r4.conf 24d30fc231f09c61c3a7a566a59a36f336799505ea91ce5be567fcd9baff91a8
+# src variants/optc/r5.conf f7c63dc56b2456acaacc3761ce36433c63c842fe03e9cf8cfefea31f2541cc0c
+# src variants/optc/r6.conf 21ad08eac68c9d8abe707509d6dca1e21fabd3f0faba369980efe639c1c160ed
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src variants/optc/r8.conf f95e6db6eb1464c2c614143563c8b80e5c373b80c0acd90ba0c0bcf88d125f5a
+# src configs/r9.conf e04aee92c3a293e72c6266df215e9ab0f632c1a9c204f9616195d29c6927ebab
+# src variants/optc/r10.conf c29c44bc09642536b2af110cf8f4546f6c963b69ac6aea1c16a891b34728fd2b
+# src configs/ce1.conf 657c097f0fda5d1c696017da7897ee09d2c6d78296e2b7ce37eb1181850f6b8c
+# src variants/optc/ce7.conf 7089010ec0a5f26c4d37562cb705704617f5bffede19dbd7906720162097c28e
+# cmd ./rung.sh r19-opt-c fixed
+ce1$ ping -q -c 3 -W 1 -I 10.1.1.1 10.7.7.1
+PING 10.7.7.1 (10.7.7.1) from 10.1.1.1: 56 data bytes
+
+--- 10.7.7.1 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.414/0.466/0.521 ms
+
+r2# show ip route vrf red 10.7.7.0/24
+Routing entry for 10.7.7.0/24
+  Known via "bgp", distance 200, metric 0, vrf red, best
+  Flags: Recursion iBGP Selected 
+  Status: Installed 
+    203.0.113.10(vrf default) (recursive), label 16, weight 1
+  *   192.0.2.3, via r2-e0(vrf default), label 16004/19/16, weight 1
+
+
+r2# show ip route 203.0.113.10/32
+Routing entry for 203.0.113.10/32
+  Known via "bgp", distance 200, metric 0, best
+  Flags: Recursion iBGP Selected 
+  Status: Installed 
+    203.0.113.4 (recursive), label 19, weight 1
+  *   192.0.2.3, via r2-e0, label 16004/19, weight 1
+
+
+r4# show bgp ipv4 labeled-unicast 203.0.113.10/32
+BGP routing table entry for 203.0.113.10/32, version 6
+Local label: 19
+Paths: (1 available, best #1, table default)
+  Advertised to peers:
+  192.0.2.13 203.0.113.6
+  65001
+    192.0.2.13 from 192.0.2.13 (203.0.113.8)
+      Origin IGP, valid, external, best (First path received)
+      Remote labels: 16
+
+r4# show mpls table
+ Inbound Label  Type        Nexthop            Outbound Label  
+ --------------------------------------------------------------
+ 19             BGP         192.0.2.13         16              

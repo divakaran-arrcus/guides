@@ -1,0 +1,49 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src faults/r15-hub.sh 3d8f45d4af29f9a802f210dac688cd92fa6be6c73bb6bac05fef0da13c5f8fd5
+# src variants/hub/r1.conf e0cb473cd2bb77783e6e86b3f1ebadca3befa975bc5e259f070e390b9950911a
+# src variants/hub/r2.conf 6e004d8876575d413c4247750b87f4eeeed613f11a4353ba82372b31621627a7
+# src configs/r3.conf 847584e1077f5d4e6e09fe9b454f6667e6916bfef580eb456a24acb54f6fcff6
+# src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
+# src variants/hub/r5.conf 1eb3528bc8b5364010493f8827d362301288e46b175580c3bcf1dac570cbe86d
+# src variants/hub/r6.conf cd1ef87098a4b07bfdc09822d0201fcf0414017db9d40b9a9a09c4a29acf230b
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src variants/hub/ce1.conf 3148fbd8a65aeaf993dfc5949edcbf3ef57df982c2ab29f3e7d9926228a55809
+# src variants/hub/ce2.conf 79a0bad56e5f6946e1f90ac3a9d6f99962b98285cb61df5bb3262d75f3a3b0c8
+# src variants/hub/ce3.conf 5bc548a17514d4b777bc1ab13f2c9d3125511a34423f611f6740a3a51bd30708
+# cmd ./rung.sh r15-hub broken
+ce1$ traceroute -n -w 1 -q 1 -s 10.1.1.1 10.2.2.1
+traceroute to 10.2.2.1 (10.2.2.1) from 10.1.1.1, 30 hops max, 46 byte packets
+ 1  172.16.1.1  0.008 ms
+ 2  *
+ 3  *
+ 4  10.2.2.1  0.168 ms
+
+r2# show bgp vrf red ipv4 unicast 10.2.2.0/24
+BGP routing table entry for 10.2.2.0/24, version 6
+Paths: (2 available, best #1, vrf red)
+  Advertised to peers:
+  172.16.1.2
+  Imported from 65000:51:10.2.2.0/24
+  65100
+    203.0.113.5 (metric 40) from 0.0.0.0 (203.0.113.2) vrf default(0) announce-nh-self
+      Origin IGP, metric 0, localpref 100, valid, sourced, local, best (AS Path)
+      Extended Community: RT:65000:102
+      Originator: 203.0.113.5, Cluster list: 203.0.113.6 
+      Remote labels: 16
+  Imported from 65000:16:10.2.2.0/24
+  65100 65000 65000
+    203.0.113.1 (metric 20) from 0.0.0.0 (203.0.113.2) vrf default(0) announce-nh-self
+      Origin IGP, localpref 100, valid, sourced, local
+      Extended Community: RT:65000:101 RT:65000:102
+      Originator: 203.0.113.1, Cluster list: 203.0.113.6 
+      Remote labels: 16
+
+r2# show running-config        (router bgp ... vrf red, ipv4 unicast)
+  rd vpn export 65000:21
+  rt vpn import 65000:101 65000:102
+  rt vpn export 65000:102
+  export vpn
+  import vpn
+

@@ -8,6 +8,9 @@
 #   ./lab.sh wait-converged [secs]           wait for all neighbors and stable routes (default 60 s)
 #   ./lab.sh until node 'show ...' ERE [secs]  wait until a show command matches (default 40 s)
 #   ./lab.sh vtysh node 'cmd' ['cmd' ...]    run vtysh commands; prints the output only
+#   ./lab.sh settle [secs]                  wait for stable routes only; use it after breaking something
+#   ./lab.sh show node 'cmd' ['cmd' ...]     like vtysh, with a prompt line, without the BGP legend
+#   ./lab.sh run node cmd [args ...]         like sh, with a prompt line
 #   ./lab.sh sh node cmd [args ...]          run a command in a node
 #   ./lab.sh pcap node ifname secs [filter]  capture, then print one line per packet
 #   ./lab.sh decode node ifname secs 'capture filter' 'display filter'   capture, then print tshark -V
@@ -173,7 +176,8 @@ if grep -q "^mpls ldp" $c; then
 fi
 { ip route show table all; ip -6 route show table all; ip -M route; } | grep -v -e "^fe80" -e "^multicast" | sed "s/nhid [0-9]*//; s/ expires .*//" | sort | cksum'
 
-cmd_wait() {
+cmd_wait() {  # <1 = also require neighbors> [secs]
+  local strict=$1; shift
   local limit=${1:-60} start now addrs="" n out last="" since bad
   case $limit in '' | *[!0-9]*) die "wait-converged: bad timeout: $limit" ;; esac
   [ -s "$STATE/nodes" ] || die "wait-converged: lab is not up"
@@ -181,7 +185,7 @@ cmd_wait() {
   start=$(date +%s); since=$start
   while :; do
     out=$(for n in $(booted); do dx "$n" sh -c "$PROBE" probe "$addrs" 2>&1 | sed "s/^/$n /" & done; wait)
-    now=$(date +%s); bad=$(echo "$out" | grep 'wait:' | sort); out=$(echo "$out" | sort)
+    now=$(date +%s); bad=$([ "$strict" = 0 ] || echo "$out" | grep 'wait:' | sort); out=$(echo "$out" | sort)
     if [ -n "$bad" ] || [ "$out" != "$last" ]; then since=$now; last=$out; fi
     [ -z "$bad" ] && [ $((now - since)) -ge 3 ] && return 0
     if [ $((now - start)) -ge "$limit" ]; then
@@ -209,9 +213,18 @@ case $sub in
   up) cmd_up "$@" ;;
   down) cmd_down ;;
   check-clean) cmd_check_clean ;;
-  wait-converged) cmd_wait "$@" ;;
+  wait-converged) cmd_wait 1 "$@" ;;
+  settle) cmd_wait 0 "$@" ;;
   until) [ $# -ge 3 ] || die "usage: lab.sh until node 'show ...' ERE [secs]"; cmd_until "$@" ;;
   vtysh) [ $# -ge 2 ] || die "usage: lab.sh vtysh node 'cmd' ..."; cmd_vtysh "$@" ;;
+  show) [ $# -ge 2 ] || die "usage: lab.sh show node 'cmd' ..."
+    n=$1; shift
+    for c in "$@"; do
+      echo "$n# $c"
+      cmd_vtysh "$n" "$c" | sed -e '/^BGP table version is/,/^RPKI validation/d' -e '/^Codes: K - kernel/,/^ *t - trapped/d' | cat -s | sed -e '1{/^$/d;}'
+      echo
+    done ;;
+  run) [ $# -ge 2 ] || die "usage: lab.sh run node cmd ..."; is_up "$1"; n=$1; shift; echo "$n\$ $*"; dx "$n" "$@" 2>&1; echo ;;
   sh) [ $# -ge 2 ] || die "usage: lab.sh sh node cmd ..."; is_up "$1"; dx "$@" ;;
   pcap) [ $# -ge 3 ] || die "usage: lab.sh pcap node ifname secs [filter]"; is_up "$1"; cap "$@"; dx "$1" tcpdump -nn -t -r "/tmp/cap-$2.pcap" 2>/dev/null ;;
   decode) [ $# -eq 5 ] || die "usage: lab.sh decode node ifname secs 'capture filter' 'display filter'"; is_up "$1"; cap "$1" "$2" "$3" "$4"; dx "$1" tshark -r "/tmp/cap-$2.pcap" -Y "$5" -V 2>/dev/null ;;

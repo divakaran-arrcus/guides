@@ -85,3 +85,33 @@ test('only mac.sh uses sudo, modprobe or --privileged, and the kit creates no de
     for (const m of code.matchAll(/ip link add .*?type (\w+)/g)) assert.equal(m[1], 'vrf', f);
   }
 });
+
+const RUNGS = ['r1-export', 'r2-rt', 'r3-extcomm', 'r4-af', 'r5-rd', 'r6-no-host-route', 'r7-asloop', 'r8-6vpe', 'r9-ldp',
+  'r10-transport', 'r11-php-label', 'r12-mtu', 'r13-soo', 'r14-ospf-loop', 'r15-hub', 'r16-extranet', 'r17-opt-a',
+  'r18-opt-b', 'r19-opt-c', 'r20-csc', 'r21-boss'];
+const tsv = (f) => read(f).split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t'));
+const body = (id) => read('captures', `${id}.txt`).split('\n').filter((l) => !/^# (src|cmd) /.test(l));
+const expects = (id) => tsv('expect.tsv').filter((r) => r[0] === id).map((r) => new RegExp(r[1]));
+const passes = (id, regs) => regs.every((re) => body(id).some((l) => re.test(l)));
+
+test('every capture row has expectations and a capture, and none are left over', () => {
+  const ids = tsv('captures.tsv').map((r) => r[0]);
+  assert.deepEqual([...new Set(tsv('expect.tsv').map((r) => r[0]))].sort(), [...ids].sort());
+  assert.deepEqual(readdirSync(join(LAB, 'captures')).filter((f) => f.endsWith('.txt')).map((f) => f.slice(0, -4)).sort(), [...ids].sort());
+  for (const id of ids) assert.ok(passes(id, expects(id)), `${id} does not meet its expectations`);
+});
+
+for (const r of RUNGS) {
+  test(`${r}: has a fault file, and broken and fixed captures can be told apart`, () => {
+    assert.match(read('faults', `${r}.sh`), /break_it\(\)[\s\S]*fix_it\(\)[\s\S]*look\(\)/);
+    assert.ok(!passes(`${r}.fixed`, expects(`${r}.broken`)), 'the fixed capture still looks broken');
+    assert.ok(!passes(`${r}.broken`, expects(`${r}.fixed`)), 'the broken capture looks fixed');
+    assert.ok(!passes(`${r}.before`, expects(`${r}.broken`)), 'the healthy capture looks broken');
+  });
+}
+
+test('no capture contains a kit error', () => {
+  for (const f of readdirSync(join(LAB, 'captures'))) {
+    assert.doesNotMatch(body(f.replace(/\.txt$/, '')).join('\n'), /lab\.sh:|fork:|wait-converged:|until:|settle:|% Unknown|Unknown command/, f);
+  }
+});

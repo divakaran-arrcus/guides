@@ -1,0 +1,53 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src faults/r17-opt-a.sh 210948768ca64f44bc0519838d5b81fdb67f61f08237a4d2274f9f4785479a0f
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src variants/opta/r4.conf 94c405595b55518bb0212e8faee593fa059088444de6ca7fa0ef43087c705f47
+# src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
+# src variants/opta/r6.conf 5db4f21cb3c36450c3ed528ce07d88740d3888e3bcdba588186b055ca8d5127e
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src variants/opta/r8.conf 064f5e9cd319d4c5be3da9f254c577e40c675adfbfc07c7232998b4a29af7132
+# src configs/r9.conf e04aee92c3a293e72c6266df215e9ab0f632c1a9c204f9616195d29c6927ebab
+# src variants/opta/r10.conf 315d7b81c5087bccea3790dd5adc1b667eb44bd5b9ee69a8aa14d7c33efff939
+# src configs/ce1.conf 657c097f0fda5d1c696017da7897ee09d2c6d78296e2b7ce37eb1181850f6b8c
+# src variants/opta/ce7.conf 7089010ec0a5f26c4d37562cb705704617f5bffede19dbd7906720162097c28e
+# src configs/ce5.conf eb2794505e04ce1e7a9fa515cd34426e7202cfd7f05af40458e074ef40189b00
+# src variants/opta/ce10.conf 0aff31e09f8ac52c0359eab5ac77c029dc293942e9131a7c0cc8765fa5a44533
+# cmd ./rung.sh r17-opt-a before
+r2# show ip route vrf red 10.7.7.0/24
+Routing entry for 10.7.7.0/24
+  Known via "bgp", distance 200, metric 0, vrf red, best
+  Flags: Recursion iBGP Selected 
+  Status: Installed 
+    203.0.113.4(vrf default) (recursive), label 17, weight 1
+  *   192.0.2.3, via r2-e0(vrf default), label 16004/17, weight 1
+
+
+r4# show bgp vrf red ipv4 unicast summary
+BGP router identifier 203.0.113.4, local AS number 65000 VRF red vrf-id 7
+BGP table version 4
+RIB entries 4, using 640 bytes of memory
+Peers 1, using 23 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+192.0.2.13      4      65001         7         8        4    0    0 00:00:20            2        4 N/A
+
+Total number of neighbors 1
+
+r4# show bgp vrf blue ipv4 unicast summary
+BGP router identifier 203.0.113.4, local AS number 65000 VRF blue vrf-id 8
+BGP table version 4
+RIB entries 4, using 640 bytes of memory
+Peers 1, using 23 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+192.0.2.15      4      65001         7         8        4    0    0 00:00:20            2        4 N/A
+
+Total number of neighbors 1
+
+r8# show interface vrf all brief
+Interface       Status  VRF             Addresses
+---------       ------  ---             ---------
+r8-e1           up      blue            192.0.2.15/31
+r8-e0           up      red             192.0.2.13/31

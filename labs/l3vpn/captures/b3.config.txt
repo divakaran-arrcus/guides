@@ -1,0 +1,12 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# cmd ./lab.sh up r2 && ./lab.sh wait-converged && { ./lab.sh show r2 'show running-config' | sed -n '1p;/^router bgp 65000 vrf red/,/exit-address-family/p' | grep -E '^r2#|^router|address-family ipv4|rd vpn|rt vpn|label vpn|export vpn|import vpn'; }
+r2# show running-config
+router bgp 65000 vrf red
+ address-family ipv4 unicast
+  label vpn export auto
+  rd vpn export 65000:21
+  rt vpn both 65000:100
+  export vpn
+  import vpn

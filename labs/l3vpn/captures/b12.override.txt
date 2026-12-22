@@ -1,0 +1,33 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
+# src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
+# src configs/r6.conf d8c703d1639568bf066d834c7cf494b195cf5675a08c4891f94f7363c62092e0
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src configs/ce1.conf 657c097f0fda5d1c696017da7897ee09d2c6d78296e2b7ce37eb1181850f6b8c
+# src configs/ce2.conf 0e44926156614de950b06e5345744ec1bdceaa7820401855c63c119ec4837abb
+# cmd ./lab.sh up r2 r4 r5 r6 r7 ce1 ce2 && ./lab.sh wait-converged && { ./lab.sh show r5 'show bgp vrf red ipv4 unicast 10.1.1.0/24' | grep -v 'Last update'; ./lab.sh show ce2 'show ip bgp'; }
+r5# show bgp vrf red ipv4 unicast 10.1.1.0/24
+BGP routing table entry for 10.1.1.0/24, version 3
+Paths: (1 available, best #1, vrf red)
+  Advertised to peers:
+  172.16.2.2
+  Imported from 65000:21:10.1.1.0/24
+  65100
+    203.0.113.2 (metric 40) from 0.0.0.0 (203.0.113.5) vrf default(0) announce-nh-self
+      Origin IGP, metric 0, localpref 100, valid, sourced, local, best (First path received)
+      Extended Community: RT:65000:100
+      Originator: 203.0.113.2, Cluster list: 203.0.113.6 
+      Remote labels: 16
+
+ce2# show ip bgp
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>  10.1.1.0/24      172.16.2.1               0             0 65000 65000 i
+ *>  10.2.2.0/24      0.0.0.0                  0         32768 i
+ *                    172.16.2.1                             0 65000 65000 i
+ *>  172.16.1.0/30    172.16.2.1               0             0 65000 ?
+ *>  172.16.2.0/30    172.16.2.1               0             0 65000 ?
+
+Displayed 4 routes and 5 total paths
+

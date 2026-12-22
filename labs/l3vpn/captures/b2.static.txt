@@ -1,0 +1,30 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src configs/r1.conf 70cdc1fb1ec0de8f25d2bc0ef94646b6065597a65796326c85c1be1cac5d20d3
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src configs/r3.conf 847584e1077f5d4e6e09fe9b454f6667e6916bfef580eb456a24acb54f6fcff6
+# src configs/r4.conf 8746135ae5b50f56713451ef078d6c7bd8910caad390754a04c1a10ff3ba36bd
+# src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
+# src configs/r6.conf d8c703d1639568bf066d834c7cf494b195cf5675a08c4891f94f7363c62092e0
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src configs/ce6.conf 2d9add7bec748dd4575d0674fed092e34fb4b72e830ddb28edfc5e01b6e653b0
+# cmd ./lab.sh up r1 r2 r3 r4 r5 r6 r7 ce6 && ./lab.sh wait-converged && { ./lab.sh show r1 'show ip route vrf services' 'show bgp ipv4 vpn 10.250.6.0/24' | grep -v 'Last update'; }
+r1# show ip route vrf services
+IPv4 unicast VRF services:
+S>* 10.250.6.0/24 [1/0] via 172.16.6.2, r1-c6, weight 1, 00:00:08
+C>* 172.16.6.0/30 is directly connected, r1-c6, weight 1, 00:00:08
+L>* 172.16.6.1/32 is directly connected, r1-c6, weight 1, 00:00:08
+
+r1# show bgp ipv4 vpn 10.250.6.0/24
+BGP routing table entry for 65000:13:10.250.6.0/24, version 1
+not allocated
+Paths: (1 available, best #1)
+  Advertised to peers:
+  203.0.113.6
+  Local
+    172.16.6.2 from 0.0.0.0 (203.0.113.1) vrf services(5) announce-nh-self
+      Origin incomplete, metric 0, weight 32768, valid, sourced, local, best (First path received)
+      Extended Community: RT:65000:300
+      Originator: 203.0.113.1
+      Remote labels: 16
+

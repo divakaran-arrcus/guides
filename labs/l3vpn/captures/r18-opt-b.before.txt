@@ -1,0 +1,56 @@
+# src lab.sh f13bfcdc7b1bcaf04e6d6b3ff8ce15388f36a2b81fa44c384ffdd090b451b89e
+# src topo.tsv a7f62717170f4830742890d135a91620a5f8a026d15f8111e864d002c40d480e
+# src rung.sh 4e362878681d02ac315eb2d803c714351bcda137f2a64b8629b4457fe2594268
+# src faults/r18-opt-b.sh 3e1bd21bc31febe5a3607d7e346d885bd9cf8a7a2236cdc8eb070110ef4919f7
+# src configs/r2.conf 690a34785dcdb5b9c9f54caf39c96e4faa82f23646c11afe1029c0dc4dead74e
+# src variants/optb/r4.conf c095e0b7da72193b11274c927a3f75069c5e7b3c62c3342a48180b07a004ad2a
+# src configs/r5.conf 2e93657d0843bc990a451bbffd64156a4daeb16889912d462383157919672b50
+# src variants/optb/r6.conf 5db4f21cb3c36450c3ed528ce07d88740d3888e3bcdba588186b055ca8d5127e
+# src configs/r7.conf d76bc0cd50aea6d0700def4d286b4c591cf6cf3e533ca298f77e784140870505
+# src variants/optb/r8.conf dbdc96ec00cc0c5205eac330ec6eb63d3bb97be154080a8970a41655d789852a
+# src configs/r9.conf e04aee92c3a293e72c6266df215e9ab0f632c1a9c204f9616195d29c6927ebab
+# src variants/optb/r10.conf 381ef225030ba70dd41009ff99f6556bc7e2e1ef333e223d749ada454888c13c
+# src configs/ce1.conf 657c097f0fda5d1c696017da7897ee09d2c6d78296e2b7ce37eb1181850f6b8c
+# src variants/optb/ce7.conf 7089010ec0a5f26c4d37562cb705704617f5bffede19dbd7906720162097c28e
+# cmd ./rung.sh r18-opt-b before
+r2# show ip route vrf red 10.7.7.0/24
+Routing entry for 10.7.7.0/24
+  Known via "bgp", distance 200, metric 0, vrf red, best
+  Flags: Recursion iBGP Selected 
+  Status: Installed 
+    203.0.113.4(vrf default) (recursive), label 17, weight 1
+  *   192.0.2.3, via r2-e0(vrf default), label 16004/17, weight 1
+
+
+r4# show bgp ipv4 vpn summary
+BGP router identifier 203.0.113.4, local AS number 65000 VRF default vrf-id 0
+BGP table version 0
+RIB entries 2, using 320 bytes of memory
+Peers 2, using 46 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+192.0.2.13      4      65001         7         7        2    0    0 00:00:10            2        4 N/A
+203.0.113.6     4      65000         7         5        2    0    0 00:00:09            2        2 N/A
+
+Total number of neighbors 2
+
+r4# show bgp ipv4 vpn
+     Network          Next Hop            Metric LocPrf Weight Path
+Route Distinguisher: 65000:21
+ *>i 10.1.1.0/24      203.0.113.2              0    100      0 65100 i
+    UN=203.0.113.2 EC{65000:100} label=16 type=bgp, subtype=0
+ *>i 172.16.1.0/30    203.0.113.2              0    100      0 ?
+    UN=203.0.113.2 EC{65000:100} label=16 type=bgp, subtype=0
+Route Distinguisher: 65001:101
+ *>  10.7.7.0/24      192.0.2.13                             0 65001 65100 i
+    UN=192.0.2.13 EC{65000:100} label=16 type=bgp, subtype=0
+ *>  172.16.7.0/30    192.0.2.13                             0 65001 ?
+    UN=192.0.2.13 EC{65000:100} label=16 type=bgp, subtype=0
+
+Displayed 4 routes and 4 total paths
+
+r4# show mpls table
+ Inbound Label  Type        Nexthop            Outbound Label  
+ --------------------------------------------------------------
+ 16             BGP         192.0.2.8          16002/16        
+ 17             BGP         192.0.2.13         16              
