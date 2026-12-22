@@ -106,3 +106,35 @@ w5.handshake	^HTTP/1\.0 200 OK$
 w5.handshake	^hello from r2$
 w5.offload	^False$
 w5.offload	cksum 0x[0-9a-f]+ \(incorrect -> 0x[0-9a-f]+\)
+a1.dissect	/ ISIS_L1_LAN_Hello$
+a1.dissect	/ ISIS_L1_CSNP$
+a1.dissect	^802\.3 02:00:00:00:99:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_PSNP$
+a1.dissect	^1514$
+a1.dissect	'ISIS_PaddingTlv': [0-9]+
+a1.dissect	^  circuittype= L1$
+a1.dissect	^  priority  = 64$
+a1.dissect	areaid += '49\.0001'
+a1.dissect	lspid += '0000\.0000\.0001\.[0-9A-F]{2}-00'
+a1.dissect	neighbourid= '0000\.0000\.0099\.00'
+a1.dissect	lspid += '0000\.0000\.0099\.00-00'
+a2.nbr-init	ISIS_L1_LAN_Hello'$
+a2.nbr-init	^\['ISIS_ProtocolsSupportedTlv', 'ISIS_AreaTlv', 'ISIS_IpInterfaceAddressTlv'\]$
+a2.nbr-init	^ *0000\.0000\.0099 +r1-e0 +1 +Initializing
+a2.nbr-up	^ *scapy +r1-e0 +1 +Up
+a2.nbr-up	^state Up$
+a2.nbr-up	^lsp seq 1$
+a3.lsdb	^scapy\.00-00 
+a3.lsdb	Hostname: scapy$
+a3.lsdb	Extended Reachability: 0000\.0000\.0001\.[0-9a-f]{2} \(Metric: 10\)
+a3.lsdb	Extended IP Reachability: 203\.0\.113\.99/32 \(Metric: 10\)
+a3.route	^I>\* 203\.0\.113\.99/32 \[115/20\] via 198\.51\.100\.100, r1-e0
+a3.route	^I>\* 203\.0\.113\.99/32 \[115/30\] via 192\.0\.2\.0, r2-e0
+a3.no-pseudonode	^\['ISIS_AreaTlv', 'ISIS_ProtocolsSupportedTlv', 'ISIS_DynamicHostnameTlv', 'ISIS_IpInterfaceAddressTlv', 'ISIS_ExtendedIpReachabilityTlv'\]$
+a3.no-pseudonode	^scapy\.00-00 
+a3.no-pseudonode	^  Extended Reachability: 0000\.0000\.0099\.00 \(Metric: 0\)$
+a3.no-pseudonode	^Routing entry for 203\.0\.113\.99/32$
+a3.no-pseudonode	Known via "isis", distance 115, metric 30
+a3.psnp	^02:00:00:00:01:00[[:space:]]L1 CSNP, Source-ID: 0000\.0000\.0001\.00
+a3.psnp	^02:00:00:00:99:00[[:space:]]L1 PSNP, Source-ID: 0000\.0000\.0099\.00
+a3.psnp	^02:00:00:00:01:00[[:space:]]L1 LSP, LSP-ID: 0000\.0000\.0002\.00-00
+a3.psnp	^psnp req [1-9]
