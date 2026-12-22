@@ -35,7 +35,9 @@ def say(*words):
     print(*words, flush=True)
 
 
-def run(iface, duration, flood=True, stop=None, status=None):
+def run(iface, duration, flood=True, stop=None, status=None, prefix=None):
+    """Run the speaker for `duration` seconds (or until `stop` is set). `prefix`
+    overrides the advertised prefix (default SPEAKER["prefix"])."""
     st = status if status is not None else {}
     st.update(neighbor_mac=None, lan_id=None, state="Down", lsp_seq=0, lsps_sent=0)
     stop = stop or threading.Event()
@@ -64,7 +66,7 @@ def run(iface, duration, flood=True, stop=None, status=None):
         set_state("SeqExhausted")
 
     def originate(seq):
-        f = lsp(seq, st["lan_id"])
+        f = lsp(seq, st["lan_id"], prefix=prefix)
         own["at"] = time.monotonic()
         b = raw(f)
         own["cksum"] = Dot3(b)[ISIS_L1_LSP].checksum
@@ -75,7 +77,7 @@ def run(iface, duration, flood=True, stop=None, status=None):
         say("lsp seq", seq)
 
     def resend():
-        sendp(lsp(st["lsp_seq"], own["lan_id"]), iface=iface, verbose=False)
+        sendp(lsp(st["lsp_seq"], own["lan_id"], prefix=prefix), iface=iface, verbose=False)
         st["lsps_sent"] += 1
 
     def originate_next():
@@ -134,6 +136,8 @@ def run(iface, duration, flood=True, stop=None, status=None):
                         set_state("Up")
                     else:
                         asked = False
+                        if st["state"] != "Init":
+                            next_hello = 0.0     # list r1 at once instead of up to 3 s later
                         set_state("Init")
             elif st["state"] not in ("Up", "SeqExhausted"):
                 continue                     # no adjacency: ignore everything but hellos

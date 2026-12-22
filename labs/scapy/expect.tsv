@@ -154,3 +154,14 @@ a5.after	^  type      = Purge Originator Identification TLV$
 a5.after	^  count     = 1$
 a5.after	^  sysids    = \['0000\.0000\.0001'\]$
 a5.after	^'0d0701000000000001'$
+c1.library	^True$
+c1.library	^2$
+c1.library	^Begin emission
+c1.library	^Received [0-9]+ packets, got 1 answers
+c1.library	^'IP / ICMP 198\.51\.100\.1 > 198\.51\.100\.100 echo-reply 0'$
+c2.pytest	^harness/test_router\.py::test_adjacency_up PASSED
+c2.pytest	^harness/test_router\.py::test_prefix_on_r2 PASSED
+c2.pytest	^harness/test_router\.py::test_restart_replaces_stale_lsp PASSED
+c2.pytest	^harness/test_router\.py::test_sniffer_armed_before_send PASSED
+c2.pytest	^=+ 4 passed in
+c3.race	^naive ([0-9]|1[0-9])/20, armed 20/20$
