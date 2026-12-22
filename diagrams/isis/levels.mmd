@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant r1 as r1 (L1)
+  participant r3 as r3 (L1/L2)
+  participant r6 as r6 (L2)
+  participant r4 as r4 (L1/L2)
+  participant r5 as r5 (L1)
+  r1->>r3: L1 LSP: 203.0.113.1/32
+  r3->>r6: L2 LSP: 203.0.113.1/32, up
+  r6->>r4: flooded through Level 2
+  r3->>r1: L1 LSP, ATT = 1
+  r1->>r1: default route to nearest ATT
+  r4->>r5: leak (optional): 203.0.113.1/32, down
+  r4->>r4: down prefixes never go back into L2

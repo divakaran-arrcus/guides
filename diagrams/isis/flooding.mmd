@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant r7
+  participant r1
+  participant r3 as r3 (DIS)
+  participant r2
+  r7->>r7: metric change: new r7.00-00, sequence n+1
+  r7->>r1: LSP r7.00-00, seq n+1 (point-to-point)
+  r1->>r7: PSNP listing r7.00-00, seq n+1 (the ack)
+  r1->>r3: LSP r7.00-00, one multicast to AllL1ISs
+  r1->>r2: the same frame (no ack on a LAN)
+  r3->>r2: CSNP every 10 s: every LSP ID and sequence number
+  r2->>r3: PSNP request, only if its copy is older or missing
+  r3->>r2: LSP r7.00-00, seq n+1

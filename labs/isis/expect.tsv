@@ -1,0 +1,313 @@
+# id<TAB>POSIX ERE, matched against the capture body (the # src / # cmd header is skipped).
+# One or more lines per id; every regex must match somewhere in captures/<id>.txt.
+# Holdtimes, checksums, sequence numbers and timestamps vary between runs, so these check
+# shape (states, LSP IDs, routes present or absent), never volatile numbers.
+00-env	^FRRouting 10\.7\.1
+00-env	^TShark
+00.up	^ *r2 +r1-e1 +1 +Up
+00.up	^ *r7 .*Up
+00.up	^I>\* 0\.0\.0\.0/0 
+00.up	203\.0\.113\.2/32
+b1.tshark-llc	Destination: ISIS-all-level-1-IS's \(01:80:c2:00:00:14\)
+b1.tshark-llc	DSAP: ISO Network Layer \(0xfe\)
+b1.tshark-llc	SSAP: ISO Network Layer \(0xfe\)
+b1.tshark-llc	Frame type: Unnumbered frame
+b1.tshark-llc	Intradomain Routing Protocol Discriminator: ISIS \(0x83\)
+b1.tshark-llc	PDU Type: L1 HELLO \(15\)
+b1.tshark-llc	PDU Type: P2P HELLO \(17\)
+b2.nbr	^ *r7 +r1-e0 +1 +Up
+b2.nbr-detail	Interface: r1-e0, Level: 1, State: Up
+b2.nbr-detail	Area Address\(es\):
+b2.nbr-detail	49\.0001
+b2.nbr-detail	Adjacency-SID
+b2.iface	Interface: r1-e0, State: Up, Active
+b2.iface	Type: p2p
+b2.iface	Hello interval: 3
+b2.iface	Padding: yes
+b2.iface	PSNP interval
+b2.tshark-iih	PDU Type: P2P HELLO \(17\)
+b2.tshark-iih	Point-to-point Adjacency State \(t=240
+b2.tshark-iih	Adjacency State: Up
+b2.tshark-iih	Neighbor SystemID: 0000\.0000\.0007
+b2.tshark-iih	Area address\(es\) \(t=1
+b2.tshark-iih	Protocols Supported \(t=129
+b2.tshark-iih	Padding TLVs
+b3.nbr	^ *r2 +r1-e1 +1 +Up
+b3.nbr	^ *r3 +r1-e1 +1 +Up
+b3.iface-dis	Interface: r3-e1, State: Up
+b3.iface-dis	Type: lan
+b3.iface-dis	is DIS
+b3.iface-dis	is not DIS
+b3.iface-dis	LAN Priority: 64
+b3.iface-dis	^--- r3: show isis database \(same boot\) ---$
+b3.iface-dis	^r3\.(0[1-9a-f]|[1-9a-f][0-9a-f])-00 +\* +[0-9]+ 
+b3.iface-dis	Circuit Id: 0x[0-9a-f]+
+b3.db	^r1\.00-00 
+b3.db	^r2\.00-00 
+b3.db	^r3\.00-00 
+b3.db	^r[0-9]\.(0[1-9a-f]|[1-9a-f][0-9a-f])-00 
+b3.db	Extended Reachability: 0000\.0000\.0001\.00
+b3.db	Extended Reachability: 0000\.0000\.0002\.00
+b3.db	Extended Reachability: 0000\.0000\.0003\.00
+b3.tshark-csnp	L1 CSNP, Source-ID: 0000\.0000\.0003\.00
+b3.tshark-csnp	PDU Type: L1 CSNP \(24\)
+b3.tshark-csnp	LSP entries \(t=9
+b3.tshark-csnp	LSP-ID: 0000\.0000\.0001\.00-00
+b3.tshark-csnp	LSP-ID: 0000\.0000\.0003\.00-00
+b3.tshark-lan-iih	Length Indicator: 27
+b3.tshark-lan-iih	PDU Type: L1 HELLO \(15\)
+b3.tshark-lan-iih	Circuit type: Level 1 and 2
+b3.tshark-lan-iih	SystemID \{Sender of PDU\}: 0000\.0000\.0003
+b3.tshark-lan-iih	Holding timer: 
+b3.tshark-lan-iih	Priority: 64
+b3.tshark-lan-iih	SystemID \{Designated IS\}: 0000\.0000\.0003\.[0-9a-f]{2}
+b3.tshark-lan-iih	IS Neighbor\(s\) \(t=6
+b3.tshark-lan-iih	02:00:00:00:01:01
+b3.tshark-lan-iih	02:00:00:00:02:01
+b3.tshark-lan-iih	Padding TLVs
+b4.db	^r1\.00-00 
+b4.db	^r2\.00-00 
+b4.db	^r3\.00-00 
+b4.db	^r7\.00-00 
+b4.db	^r[0-9]\.(0[1-9a-f]|[1-9a-f][0-9a-f])-00 
+b4.db	ATT/P/OL
+b4.lsp-detail	^r1\.00-00 
+b4.lsp-detail	Hostname: r1
+b4.lsp-detail	Area Address: 49\.0001
+b4.lsp-detail	Extended Reachability: 0000\.0000\.0007\.00
+b4.lsp-detail	Extended IP Reachability: 203\.0\.113\.1/32
+b4.purge	^r[0-9]\.(0[1-9a-f]|[1-9a-f][0-9a-f])-00 +62 
+b4.purge	^r[0-9]\.(0[1-9a-f]|[1-9a-f][0-9a-f])-00 +27 .*\([0-9]+\)
+b4.purge	Lifetime: +0s
+b4.purge	LSP-ID: 0000\.0000\.0003\.[0-9a-f]{2}-00
+b4.tshark-psnp	L1 LSP, LSP-ID: 0000\.0000\.0007\.00-00
+b4.tshark-psnp	L1 PSNP, Source-ID: 0000\.0000\.0001
+b4.tshark-psnp	PDU Type: L1 PSNP \(26\)
+b4.tshark-psnp	LSP-ID: 0000\.0000\.0007\.00-00
+b5.topology	IS-IS paths to level-1 routers that speak IP$
+b5.topology	pseudo_TE-IS
+b5.topology	^ r7 +TE-IS +20 
+b5.topology	203\.0\.113\.7/32 +IP TE +30 
+b5.route	^IS-IS L1 IPv4 routing table:
+b5.route	^ 203\.0\.113\.7/32 +30 +r1-e0 +192\.0\.2\.1 +implicit-null
+b5.route	^ 203\.0\.113\.2/32 +20 +r1-e1
+b5.route	^ 203\.0\.113\.3/32 +20 +r1-e1
+b5.route	^ 0\.0\.0\.0/0 +10 +r1-e1
+b5.route	^IS-IS L1 IPv6 routing table:
+b6.db-att	^r3\.00-00 .* 1/0/0
+b6.db-att	^r7\.00-00 .* 1/0/0
+b6.db-att	^r1\.00-00 .* 0/0/0
+b6.db-att	IS-IS Level-2 link-state database:
+b6.db-att	^r6\.00-00 
+b6.route-default	Routing entry for 0\.0\.0\.0/0
+b6.route-default	Known via \"isis\"
+b6.route-default	via r1-e1
+b6.route-default	^ 0\.0\.0\.0/0 +10 +r1-e1
+b6.route-default	^ 203\.0\.113\.7/32 
+b6.route-r3-l2	^IS-IS L2 IPv4 routing table:
+b6.route-r3-l2	^ 203\.0\.113\.4/32 +30 +r3-e0 +192\.0\.2\.5 +16004
+b6.route-r3-l2	^ 203\.0\.113\.6/32 +20 
+b6.route-r3-l2	^ 198\.51\.100\.0/24 +0 
+b7.route6	^IS-IS L1 IPv6 routing table:
+b7.route6	^ 2001:db8::7/128 +30 
+b7.route6	^ fcbb:bb00:7::/48 +20 
+b7.route6	^ 2001:db8:0:2::/64 
+b7.mt-db	MT Router Info: ipv6-unicast
+b7.mt-db	MT Reachability: 0000\.0000\.0001\.00 .* ipv6-unicast
+b7.mt-db	MT IPv6 Reachability: 2001:db8::7/128 .* ipv6-unicast
+b7.mt-db	Extended IP Reachability: 203\.0\.113\.7/32
+b7.mt-db	^ 2001:db8::7/128 +30 
+b7.mt-mismatch	MT Router Info: ipv6-unicast
+b7.mt-mismatch	MT IPv6 Reachability: 2001:db8::1/128
+b7.mt-mismatch	^ 2001:db8::1/128 +0 
+b7.mt-mismatch	^ fcbb:bb00:1::/48 +0 
+b8.lsp-sr	Segment Routing: I:1 V:1, Global Block Base: 16000 Range: 8000
+b8.lsp-sr	SR Local Block Base: 15000 Range: 1000
+b8.lsp-sr	SR Algorithm:
+b8.lsp-sr	SR Prefix-SID Index: 1, Algorithm: 0, Flags: NODE PHP
+b8.lsp-sr	Lan-Adjacency-SID: 
+b8.lsp-sr	Adjacency-SID: 
+b8.lsp-sr	SR-Nodes
+b8.lsp-sr	16000 - 23999
+b8.mpls-table	Inbound Label +Type +Nexthop +Outbound Label
+b8.mpls-table	^ 16003 +SR \(IS-IS\)
+b8.mpls-table	^ 16007 +SR \(IS-IS\)
+b8.mpls-table	^ 16002 +SR \(IS-IS\)
+b8.mpls-table	^ 15000 +SR \(IS-IS\)
+b8.kernel-mpls	^--- r1: ip -M route \(kernel MPLS table\) ---$
+b8.kernel-mpls	^net\.mpls\.platform_labels = 0$
+b8.kernel-mpls	^r1_kernel_mpls_routes=0$
+b8.kernel-mpls	^r6_kernel_mpls_routes=0$
+b8.kernel-mpls	^203\.0\.113\.4 .*encap mpls +16004 
+b8.kernel-mpls	^3 packets transmitted, 3 packets received
+b8.kernel-mpls	^3 packets transmitted, 0 packets received
+b8.kernel-mpls	^--- r1: ping -c 3 203\.0\.113\.4 ---$
+b8.fad	Router Capability: 203\.0\.113\.7
+b8.fad	Flex-Algo Definition: 128
+b8.fad	Metric-Type:
+b8.fad	Priority: 128
+b9.lsp-srv6	SRv6: O:0
+b9.lsp-srv6	SRv6 End\.X SID: fcbb:bb00:1:[0-9a-f]+::
+b9.lsp-srv6	SRv6 Lan End\.X SID: 
+b9.lsp-srv6	Endpoint Behavior: uA
+b9.lsp-srv6	SRv6 Locator: fcbb:bb00:1::/48
+b9.lsp-srv6	Endpoint Behavior: uN, SID value: fcbb:bb00:1::
+b9.lsp-srv6	SRv6 SID Structure Locator Block length: 32, Locator Node length: 16
+b9.srv6-node	IS-IS L1 SRv6-Nodes:
+b9.srv6-node	^ 0000\.0000\.0001 +SPF
+b9.srv6-node	^ 0000\.0000\.0007 +SPF
+b9.srv6-node	SRH Max SL
+b9.locator	^MAIN +1 fcbb:bb00:1::/48 +Up
+b9.locator	Block-Bit-Len: 32
+b9.locator	Node-Bit-Len: 16
+b9.locator	Behavior: uSID
+# Part II. Absence is asserted through marker lines the capture command prints (name=count).
+t.fresh	already up
+t.fresh	^rc=2$
+r1.before.nbr	^r1_neighbors_on_r1-e0=0$
+r1.before.nbr	^ *r1 +r7-e0 +1 +Up 
+r1.before.nbr	^ *r1 +r7-e0 +1 +Initializing 
+r1.before.nbr	^clear_rc=0$
+r1.iface	r1-e0@[^ ]* <[^>]*> mtu 1400$
+r1.iface	r7-e0@[^ ]* <[^>]*> mtu 1500$
+r1.iface	Type: p2p, Level: L1$
+r1.iface	Padding: yes
+r1.wire	^02:00:00:00:07:00 1514 bytes$
+r1.wire	^02:00:00:00:01:00 1414 bytes$
+r1.wire	^iih_from_r7_seen_on_r1-e0=0$
+r1.after.nbr	^wait-converged rc=0$
+r1.after.nbr	^ *r7 +r1-e0 +1 +Up 
+r1.after.nbr	^ *r1 +r7-e0 +1 +Up 
+r2.before.nbr	^r2_on_r1=0$
+r2.before.nbr	^r2_up_neighbors=0$
+r2.before.nbr	^r1_routes_to_203\.0\.113\.2/32=0$
+r2.before.nbr	^ *r3 +r1-e1 +1 +Up 
+r2.summary	Net: 49\.0009\.0000\.0000\.0002\.00
+r2.summary	Net: 49\.0001\.0000\.0000\.0001\.00
+r2.log	^N ISIS-Adj \(LAB\): Area mismatch, level 1 IIH on r1-e1$
+r2.after.nbr	^wait-converged rc=0$
+r2.after.nbr	^ *r2 +r1-e1 +1 +Up 
+r2.after.nbr	^ *r1 +r2-e1 +1 +Up 
+r2.after.nbr	^ *r7 +r2-e0 +1 +Up 
+r2.after.nbr	Routing entry for 203\.0\.113\.2/32
+r3.before.nbr	^r7_on_r1=0$
+r3.before.nbr	^r1_on_r7=0$
+r3.before.nbr	Type: p2p, Level: L1
+r3.before.nbr	Net: 49\.0001\.0000\.0000\.0001\.00
+r3.before.nbr	Net: 49\.0001\.0000\.0000\.0007\.00
+r3.log	^N ISIS-Evt \(LAB\) Authentication failure IIH authentication failure from 0000\.0000\.0007$
+r3.log	isis password md5 lab-key-1
+r3.log	isis password md5 lab-key-2
+r3.after.nbr	^wait-converged rc=0$
+r3.after.nbr	^ *r7 +r1-e0 +1 +Up 
+r3.after.nbr	^ *r1 +r7-e0 +1 +Up 
+r4.before.nbr	^r7_on_r2=0$
+r4.before.nbr	^r2_on_r7=0$
+r4.iface	Interface: r2-e0, State: Up
+r4.iface	^ +Type: p2p, Level: L1$
+r4.iface	Interface: r7-e1, State: Up
+r4.iface	^ +Type: lan, Level: L1L2
+r4.iface	Active neighbors: 0
+r4.drops	^r2 drops L1 IIH: [1-9][0-9]*$
+r4.drops	^r7 drops P2P IIH: [1-9][0-9]*$
+r4.after.nbr	^wait-converged rc=0$
+r4.after.nbr	^ *r7 +r2-e0 +1 +Up 
+r4.after.nbr	^ *r2 +r7-e1 +1 +Up 
+r4.after.nbr	Interface: r7-e1, State: Up
+r4.after.nbr	^ +Type: p2p, Level: L1L2$
+r5.before.db	^seq of 0000\.0000\.0003\.00-00 rose by [0-9]+ in 10 s$
+r5.before.db	^seq_climb=yes$
+r5.log	re-originating LSP 0000\.0000\.0003\.00-00 new seq
+r5.log	^reorig_storm=yes$
+r5.hostname	^r3\.00-00 +\*
+r5.hostname	^  Hostname: r3$
+r5.hostname	^  Hostname: r7$
+r5.hostname	^  Extended IP Reachability: 203\.0\.113\.3/32
+r5.hostname	^  Extended IP Reachability: 203\.0\.113\.7/32
+r5.nbr	^--- r1: show isis hostname ---$
+r5.nbr	System Id
+r5.nbr	^ r7 +r1-e1 +1 +Up 
+r5.nbr	^ r7 +r1-e0 +1 +Up 
+r5.nbr	0000\.0000\.0003 r7
+r5.after.db	^wait-converged rc=0$
+r5.after.db	^r3\.00-00 
+r5.after.db	^r7\.00-00 
+r5.after.db	^seq_climb=no$
+r6.before.route	^ *r7 +r1-e0 +1 +Up 
+r6.before.route	^r1_ipv4_routes_to_203\.0\.113\.7/32=0$
+r6.before.route	Routing entry for 2001:db8::7/128
+r6.lsp	^  IS Reachability: 0000\.0000\.0001\.00 
+r6.lsp	^  IP Reachability: 203\.0\.113\.7/32 
+r6.lsp	^  IPv6 Reachability: 2001:db8::7/128 
+r6.lsp	^  Extended IP Reachability: 203\.0\.113\.2/32 
+r6.lsp	^ metric-style narrow$
+r6.isis-route	^--- r1: show isis route, IPv4 ---$
+r6.isis-route	IPv4 routing table
+r6.isis-route	^--- r1: show ip route isis \(zebra\) ---$
+r6.isis-route	^--- r1: show isis topology ---$
+r6.isis-route	^  IS Reachability: 0000\.0000\.0001\.00 
+r6.isis-route	^  IP Reachability: 192\.0\.2\.0/31 
+r6.isis-route	^--- r1: own LSP, 192.0.2.0 ---$
+r6.isis-route	^ 192\.0\.2\.0/31 +0 
+r6.isis-route	^ r7 +TE-IS +20 
+r6.isis-route	^  Extended IP Reachability: 192\.0\.2\.0/31 
+r6.after.route	^wait-converged rc=0$
+r6.after.route	Routing entry for 203\.0\.113\.7/32
+r6.after.route	^  Extended IP Reachability: 203\.0\.113\.7/32 
+r7.before.route	^r1_default_routes=0$
+r7.before.route	^r1_routes_to_203\.0\.113\.6=0$
+r7.before.route	Network unreachable
+r7.db	^r3\.00-00 .* 1/0/0
+r7.db	^r7\.00-00 .* 1/0/0
+r7.db	^IS-IS L1 IPv4 routing table:
+r7.db	^ attached-bit receive ignore$
+r7.db	^isis_default_rows=0$
+r7.after.route	^wait-converged rc=0$
+r7.after.route	Routing entry for 0\.0\.0\.0/0
+r7.after.route	via r1-e1
+r7.after.route	^ 1  198\.51\.100\.3 
+r7.after.route	^ 2  203\.0\.113\.6 
+r8.before.route	^ *r6 +r3-e0 +2 +Up 
+r8.before.route	^r3_routes_to_203\.0\.113\.4/32=0$
+r8.before.route	^r3_routes_to_203\.0\.113\.6/32=1$
+r8.before.route	^ 1  198\.51\.100\.3 .*!N
+r8.before.route	traceroute to 192\.0\.2\.10 
+r8.db	^IS-IS Level-2 link-state database:
+r8.db	^r6\.00-00 .* 0/0/1$
+r8.db	^r4\.00-00 .* 0/0/0$
+r8.db	^ r6 +TE-IS +10 +r6 +r3-e0 
+r8.db	^ 203\.0\.113\.6/32 +IP TE +20 
+r8.db	^r4_in_l2_topology=0$
+r8.after.route	^wait-converged rc=0$
+r8.after.route	Routing entry for 203\.0\.113\.4/32
+r8.after.route	via r3-e0
+r8.after.route	^r6\.00-00 .* 0/0/0$
+r8.after.route	^ 1  198\.51\.100\.3 
+r8.after.route	^ 3  192\.0\.2\.10 
+r9.symptoms	^ *r1 +r2-e1 +1 +Up 
+r9.symptoms	^r1_routes_to_203\.0\.113\.7/32=0$
+r9.symptoms	^ 1  198\.51\.100\.3 .*!N
+r9.symptoms	^r2_up_adjacencies=2$
+r9.symptoms	traceroute to 192\.0\.2\.10 
+r9.step1	^ *r1 +r7-e0 +1 +Up 
+r9.step1	^ *r4 +r7-e2 +2 +Up 
+r9.step1	^ *r3 +r2-e1 +1 +Up 
+r9.step2	^ +Type: p2p, Level: L1$
+r9.step2	^ +Type: lan, Level: L1L2
+r9.step2	Active neighbors: 0
+r9.step3	^ *r7 +r1-e0 +1 +Up 
+r9.step3	^  IS Reachability: 0000\.0000\.0001\.00 
+r9.step3	^  IP Reachability: 203\.0\.113\.7/32 
+r9.step4	^r3_routes_to_203\.0\.113\.4/32=0$
+r9.step4	^r6\.00-00 .* 0/0/1$
+r9.step4	^r4_in_l2_topology=0$
+r9.step4	^ r6 +TE-IS 
+r9.step4	^ r6 +r3-e0 +2 +Up 
+r9.after	^wait-converged rc=0$
+r9.after	^ *r7 +r2-e0 +1 +Up 
+r9.after	Routing entry for 203\.0\.113\.7/32
+r9.after	Routing entry for 203\.0\.113\.4/32
+r9.after	^r6\.00-00 .* 0/0/0$
+r9.after	^ 3  192\.0\.2\.10 
+r9.step1	^r7_on_r2=0$
+r9.step1	^r2_on_r7=0$

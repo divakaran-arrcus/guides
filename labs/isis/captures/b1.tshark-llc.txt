@@ -1,0 +1,66 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r2.conf 871549d5af20f5da1e6ccb67922917560ffc06a1ee6b41043347e69bc0c38381
+# src configs/r3.conf 81c737666a4ea903568e5c10bf264baa09f6968259ff3e39c15a663b20f3838f
+# src configs/r7.conf 2ab0c737a0c348e4922a0b4af0f1f0a639f1e1a5ff6d966e471f4b565071a492
+# cmd ./lab.sh up r1 r2 r3 r7 && ./lab.sh wait-converged && f=$(./lab.sh pcap r1 r1-e1 5 isis) && tshark -r $f -Y 'isis.type==15' -V | awk '/^Frame /{n++} n==1' | sed -n '/^IEEE 802.3/,/^ISIS HELLO/p' | grep -v '^ISIS HELLO'; echo '--- point-to-point link ---'; f=$(./lab.sh pcap r1 r1-e0 5 isis) && tshark -r $f -Y 'isis.type==17' -V | awk '/^Frame /{n++} n==1' | sed -n '/^IEEE 802.3/,/^ISIS HELLO/p' | grep -v '^ISIS HELLO'
+IEEE 802.3 Ethernet 
+    Destination: ISIS-all-level-1-IS's (01:80:c2:00:00:14)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...1 .... .... .... .... = IG bit: Group address (multicast/broadcast)
+    Source: 02:00:00:00:03:01 (02:00:00:00:03:01)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Length: 1500
+    [Stream index: 0]
+Logical-Link Control
+    DSAP: ISO Network Layer (0xfe)
+        1111 111. = SAP: ISO Network Layer
+        .... ...0 = IG Bit: Individual
+    SSAP: ISO Network Layer (0xfe)
+        1111 111. = SAP: ISO Network Layer
+        .... ...0 = CR Bit: Command
+    Control field: U, func=UI (0x03)
+        000. 00.. = Command: Unnumbered Information (0x00)
+        .... ..11 = Frame type: Unnumbered frame (0x3)
+ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 27
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...0 1111 = PDU Type: L1 HELLO (15)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0
+--- point-to-point link ---
+IEEE 802.3 Ethernet 
+    Destination: DEC-MAP-(or-OSI?)-Intermediate-System-Hello? (09:00:2b:00:00:05)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...1 .... .... .... .... = IG bit: Group address (multicast/broadcast)
+    Source: 02:00:00:00:07:00 (02:00:00:00:07:00)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Length: 1500
+    [Stream index: 0]
+Logical-Link Control
+    DSAP: ISO Network Layer (0xfe)
+        1111 111. = SAP: ISO Network Layer
+        .... ...0 = IG Bit: Individual
+    SSAP: ISO Network Layer (0xfe)
+        1111 111. = SAP: ISO Network Layer
+        .... ...0 = CR Bit: Command
+    Control field: U, func=UI (0x03)
+        000. 00.. = Command: Unnumbered Information (0x00)
+        .... ..11 = Frame type: Unnumbered frame (0x3)
+ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 20
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...1 0001 = PDU Type: P2P HELLO (17)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0

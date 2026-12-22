@@ -1,0 +1,56 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r2.conf 871549d5af20f5da1e6ccb67922917560ffc06a1ee6b41043347e69bc0c38381
+# src configs/r3.conf 81c737666a4ea903568e5c10bf264baa09f6968259ff3e39c15a663b20f3838f
+# cmd ./lab.sh up r1 r2 r3 && ./lab.sh wait-converged && ./lab.sh vtysh r3 'show isis interface r3-e1' && ./lab.sh vtysh r1 'show isis interface r1-e1' && echo '--- r3: show isis database (same boot) ---' && ./lab.sh vtysh r3 'show isis database'
+Area LAB:
+  Interface: r3-e1, State: Up, Active, Circuit Id: 0x8
+    Type: lan, Level: L1L2, SNPA: 0200.0000.0301
+    Level-1 Information:
+      Metric: 10, Active neighbors: 2
+      Hello interval: 3, Holddown count: 10, Padding: yes
+      CNSP interval: 10, PSNP interval: 2
+      LAN Priority: 64, is DIS
+    Level-2 Information:
+      Metric: 10, Active neighbors: 0
+      Hello interval: 3, Holddown count: 10, Padding: yes
+      CNSP interval: 10, PSNP interval: 2
+      LAN Priority: 64, is not DIS
+    IP Prefix(es):
+      198.51.100.3/24
+    IPv6 Link-Locals:
+      fe80::ff:fe00:301/64
+    IPv6 Prefixes:
+      2001:db8:0:100::3/64
+
+Area LAB:
+  Interface: r1-e1, State: Up, Active, Circuit Id: 0x4
+    Type: lan, Level: L1, SNPA: 0200.0000.0101
+    Level-1 Information:
+      Metric: 10, Active neighbors: 2
+      Hello interval: 3, Holddown count: 10, Padding: yes
+      CNSP interval: 10, PSNP interval: 2
+      LAN Priority: 64, is not DIS
+    IP Prefix(es):
+      198.51.100.1/24
+    IPv6 Link-Locals:
+      fe80::ff:fe00:101/64
+    IPv6 Prefixes:
+      2001:db8:0:100::1/64
+
+--- r3: show isis database (same boot) ---
+Area LAB:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r1.00-00                  408   0x00000006  0xf07d    1154    0/0/0
+r2.00-00                  408   0x00000004  0xdd86    1149    0/0/0
+r3.00-00             *    408   0x00000004  0x5efb    1140    0/0/0
+r3.08-00             *     62   0x00000001  0xa211    1138    0/0/0
+    4 LSPs
+
+IS-IS Level-2 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+r3.00-00             *    223   0x00000004  0x8b98    1153    0/0/0
+    1 LSPs
+

@@ -1,0 +1,14 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r2.conf 871549d5af20f5da1e6ccb67922917560ffc06a1ee6b41043347e69bc0c38381
+# src configs/r3.conf 81c737666a4ea903568e5c10bf264baa09f6968259ff3e39c15a663b20f3838f
+# src configs/r4.conf 321d54b6bbd445f494571f6565beb0850304544e5d3725394c20214d2172b46c
+# src configs/r5.conf be4c17ef6a5c5f818df20bf1b2bf11d6161ee81c87f75a02605f7cb3b38a02ee
+# src configs/r6.conf 2c4328d593b747c088351680621cf31a7fa206329e9fbdea70495e01d86d6ecb
+# src configs/r7.conf 2ab0c737a0c348e4922a0b4af0f1f0a639f1e1a5ff6d966e471f4b565071a492
+# src faults/r7-att.sh 8f11ae2d41f0b70e926f3df48fa9d13f4d9331da15839df58097b7c374424a94
+# cmd ./lab.sh up && ./lab.sh wait-converged && faults/r7-att.sh && sleep 8; echo "r1_default_routes=$(./lab.sh vtysh r1 'show ip route 0.0.0.0/0' | grep -c 'Routing entry')"; echo "r1_routes_to_203.0.113.6=$(./lab.sh vtysh r1 'show ip route 203.0.113.6' | grep -c 'Routing entry')"; ./lab.sh sh r1 traceroute -n -w 1 -q 1 -m 4 203.0.113.6
+r1_default_routes=0
+r1_routes_to_203.0.113.6=0
+traceroute: can't connect to remote host (203.0.113.6): Network unreachable

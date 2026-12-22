@@ -1,0 +1,54 @@
+# src lab.sh 1f2286b4c22d75bde2964279273aab9946b8f11df114fb227ffbf12beb1917b9
+# src topo.tsv c73be5bae6c64a8da2871c87dc087450860ed3df66dbdeda4875cf6eb921e8d2
+# src configs/r1.conf 07a4207c791530ec8c363218d7f5b03c7949ce80041a5b7d2d35e2a67ef6f176
+# src configs/r2.conf 871549d5af20f5da1e6ccb67922917560ffc06a1ee6b41043347e69bc0c38381
+# src configs/r3.conf 81c737666a4ea903568e5c10bf264baa09f6968259ff3e39c15a663b20f3838f
+# cmd ./lab.sh up r1 r2 r3 && ./lab.sh wait-converged && f=$(./lab.sh pcap r1 r1-e1 5 isis) && tshark -r $f -Y 'isis.type==15 && eth.src==02:00:00:00:03:01' -V | awk '/^Frame /{n++} n==1' | sed -n '/^ISO 10589/,$p' | awk '/^    Padding/{if(!d)print "    [Padding TLVs (type 8) omitted]"; d=1; s=1; next} s && /^        /{next} {s=0; print}'
+ISO 10589 ISIS InTRA Domain Routeing Information Exchange Protocol
+    Intradomain Routing Protocol Discriminator: ISIS (0x83)
+    Length Indicator: 27
+    Version/Protocol ID Extension: 1
+    ID Length: 0
+    000. .... = Reserved: 0x0
+    ...0 1111 = PDU Type: L1 HELLO (15)
+    Version: 1
+    Reserved: 0
+    Maximum Area Addresses: 0
+ISIS HELLO
+    .... ..11 = Circuit type: Level 1 and 2 (0x3)
+    0000 00.. = Reserved: 0x00
+    SystemID {Sender of PDU}: 0000.0000.0003
+    Holding timer: 30
+    PDU length: 1497
+    .100 0000 = Priority: 64
+    0... .... = Reserved: 0
+    SystemID {Designated IS}: 0000.0000.0003.08
+    Protocols Supported (t=129, l=2)
+        Type: 129
+        Length: 2
+        NLPIDs: IP (0xcc), IPv6 (0x8e)
+            NLPID: 0xcc
+            NLPID: 0x8e
+    Area address(es) (t=1, l=4)
+        Type: 1
+        Length: 4
+        Area address (3): 49.0001
+    IS Neighbor(s) (t=6, l=12)
+        Type: 6
+        Length: 12
+        IS Neighbor: 02:00:00:00:01:01 (02:00:00:00:01:01)
+        IS Neighbor: 02:00:00:00:02:01 (02:00:00:00:02:01)
+    IP Interface address(es) (t=132, l=4)
+        Type: 132
+        Length: 4
+        IPv4 interface address: 198.51.100.3
+    IPv6 Interface address(es) (t=232, l=16)
+        Type: 232
+        Length: 16
+        IPv6 interface address: fe80::ff:fe00:301
+    IPv6 Global Interface Address (t=233, l=16)
+        Type: 233
+        Length: 16
+        IPv6 Global interface address: 2001:db8:0:100::3
+    [Padding TLVs (type 8) omitted]
+
