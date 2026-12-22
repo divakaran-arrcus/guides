@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant r5 as r5 (PE)
+  participant r1 as r1 (PE)
+  participant ce4
+  participant r2 as r2 (PE)
+  r5->>r1: VPNv4 10.2.2.1/32
+  r1->>ce4: OSPF external LSA, down bit set, tag 65000
+  ce4->>r2: the same LSA, flooded
+  alt r2 checks the marker
+    r2->>r2: from a PE: don't use it, keep the BGP route
+  else no check
+    r2->>r2: OSPF 110 beats iBGP 200: install it through ce4
+    r2->>r5: VPNv4 10.2.2.1/32, as if ce4 owned it
+  end

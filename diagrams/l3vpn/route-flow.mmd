@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant ce1
+  participant r2 as r2 (PE)
+  participant r6 as r6 (RR)
+  participant r5 as r5 (PE)
+  participant ce2
+  ce1->>r2: eBGP: 10.1.1.0/24
+  r2->>r2: into VRF red, export with RD 65000:21, RT 65000:100, label L
+  r2->>r6: VPNv4: next hop r2, label L
+  r6->>r5: reflected, next hop still r2
+  r5->>r5: RT matches VRF red: import
+  r5->>ce2: eBGP: 10.1.1.0/24
+  ce2->>r5: a packet: IP to 10.1.1.1
+  r5->>r2: transport label to r2, then L, then IP
+  r2->>ce1: L means VRF red: send IP

@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph V["Per VRF"]
+    v1["10.1.1.0/24"] --> va["label A"]
+    v2["10.100.1.0/24"] --> va
+    v3["10.3.11.0/24"] --> va
+    va --> vl["look up in VRF red"]
+  end
+  subgraph C["Per CE"]
+    c1["10.1.1.0/24"] --> ca["label A"]
+    c2["10.100.1.0/24"] --> ca
+    c3["10.3.11.0/24"] --> cb["label B"]
+    ca --> cl["send to ce1"]
+    cb --> cm["send to ce11"]
+  end
+  subgraph X["Per prefix · not captured"]
+    x1["10.1.1.0/24"] --> xa["label A"]
+    x2["10.100.1.0/24"] --> xb["label B"]
+    x3["10.3.11.0/24"] --> xc["label C"]
+    xa --> xl["send to ce1"]
+    xb --> xl
+    xc --> xm["send to ce11"]
+  end
