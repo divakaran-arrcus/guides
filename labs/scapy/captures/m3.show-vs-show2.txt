@@ -1,0 +1,80 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src sessions/m3-show.py 9a51f292303d383b5370deea9c7021c08ac1ab8933edb92ea13cf710ee7067ad
+# cmd ./lab.sh up s1 r1 >/dev/null && ./lab.sh py s1 sessions/m3-show.py
+>>> from scapy.all import *
+>>> p = Ether(src="02:00:00:00:99:00", dst="02:00:00:00:01:00")/IP(src="198.51.100.100", dst="203.0.113.2", id=1)/TCP(sport=40000, dport=8080, seq=1000, flags="S")/Raw(b"hello")
+>>> p.show()
+###[ Ethernet ]###
+  dst       = 02:00:00:00:01:00
+  src       = 02:00:00:00:99:00
+  type      = IPv4
+###[ IP ]###
+     version   = 4
+     ihl       = None
+     tos       = 0x0
+     len       = None
+     id        = 1
+     flags     = 
+     frag      = 0
+     ttl       = 64
+     proto     = tcp
+     chksum    = None
+     src       = 198.51.100.100
+     dst       = 203.0.113.2
+     \options   \
+###[ TCP ]###
+        sport     = 40000
+        dport     = http_alt
+        seq       = 1000
+        ack       = 0
+        dataofs   = None
+        reserved  = 0
+        flags     = S
+        window    = 8192
+        chksum    = None
+        urgptr    = 0
+        options   = []
+###[ Raw ]###
+           load      = b'hello'
+
+>>> p.show2()
+###[ Ethernet ]###
+  dst       = 02:00:00:00:01:00
+  src       = 02:00:00:00:99:00
+  type      = IPv4
+###[ IP ]###
+     version   = 4
+     ihl       = 5
+     tos       = 0x0
+     len       = 45
+     id        = 1
+     flags     = 
+     frag      = 0
+     ttl       = 64
+     proto     = tcp
+     chksum    = 0x1430
+     src       = 198.51.100.100
+     dst       = 203.0.113.2
+     \options   \
+###[ TCP ]###
+        sport     = 40000
+        dport     = http_alt
+        seq       = 1000
+        ack       = 0
+        dataofs   = 5
+        reserved  = 0
+        flags     = S
+        window    = 8192
+        chksum    = 0x25b8
+        urgptr    = 0
+        options   = []
+###[ Raw ]###
+           load      = b'hello'
+
+>>> q = p.copy()
+>>> q[IP].len = 99
+>>> q[IP].chksum = 0x1234
+>>> b = Ether(raw(q))
+>>> b[IP].len, hex(b[IP].chksum)
+(99, '0x1234')

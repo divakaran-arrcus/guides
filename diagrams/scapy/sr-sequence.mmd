@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant U as your code
+  participant R as sr(): receive loop
+  participant T as sr(): send thread
+  participant N as the network
+  U->>R: sr(IP(dst=...)/ICMP(), timeout=2)
+  R->>R: open the receive socket
+  R->>T: socket open (started_callback): start the send thread
+  T->>N: send every packet of the set
+  T->>T: file each one under its hashret()
+  N-->>R: every frame the socket sees
+  R->>R: same hashret() as a request, and reply.answers(request)? then a pair
+  T->>T: last packet sent: wait timeout seconds
+  R->>R: every request answered? stop early
+  T->>R: timeout over: stop the receive loop
+  R-->>U: (answered, unanswered)

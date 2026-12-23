@@ -1,0 +1,22 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
+# src sessions/c1-library.py 8bd84c63bc835a5e3d4f769a2f45153f61b3b202210b4d4866b11d7d37853261
+# cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/c1-library.py
+>>> import time
+>>> t0 = time.monotonic()
+>>> from scapy.all import ICMP, IP, conf, sr1
+>>> time.monotonic() - t0 < 10
+True
+>>> conf.verb
+2
+>>> r = sr1(IP(dst="198.51.100.1")/ICMP(), timeout=2)
+Begin emission
+.*
+Finished sending 1 packets
+
+Received 2 packets, got 1 answers, remaining 0 packets
+>>> conf.verb = 0
+>>> r = sr1(IP(dst="198.51.100.1")/ICMP(), timeout=2)
+>>> r.summary()
+'IP / ICMP 198.51.100.1 > 198.51.100.100 echo-reply 0'

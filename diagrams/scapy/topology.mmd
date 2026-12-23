@@ -1,0 +1,6 @@
+flowchart LR
+  s1["s1 · Scapy only<br/>s1-e0 198.51.100.100<br/>speaker 0000.0000.0099"]
+  r1["r1 · FRR, L1, DIS<br/>0000.0000.0001<br/>lo 203.0.113.1"]
+  r2["r2 · FRR, L1<br/>0000.0000.0002<br/>lo 203.0.113.2, http :8080"]
+  s1 -- "LAN 198.51.100.0/24<br/>s1-e0 ↔ r1-e0 (.1)" --- r1
+  r1 -- "point-to-point 192.0.2.0/31<br/>r1-e1 ↔ r2-e0" --- r2

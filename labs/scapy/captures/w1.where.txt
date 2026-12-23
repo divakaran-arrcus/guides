@@ -1,0 +1,31 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src sessions/w1-where.py 9d4a25d418c7dd7d07789fe4a3a98f0ef2cd8683c8bacdafc345f776915ca463
+# cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w1-where.py
+>>> from scapy.all import *
+>>> conf.iface
+<NetworkInterface s1-e0 [UP+BROADCAST+RUNNING+MULTICAST+LOWER_UP]>
+>>> conf.route
+Network          Netmask          Gateway       Iface  Output IP       Metric
+0.0.0.0          0.0.0.0          198.51.100.1  s1-e0  0.0.0.0         0     
+127.0.0.0        255.0.0.0        0.0.0.0       lo     127.0.0.1       0     
+127.0.0.1        255.255.255.255  0.0.0.0       lo     127.0.0.1       0     
+127.255.255.255  255.255.255.255  0.0.0.0       lo     127.0.0.1       0     
+198.51.100.0     255.255.255.0    0.0.0.0       s1-e0  198.51.100.100  0     
+198.51.100.100   255.255.255.255  0.0.0.0       s1-e0  198.51.100.100  0     
+198.51.100.255   255.255.255.255  0.0.0.0       s1-e0  198.51.100.100  0     
+224.0.0.0        240.0.0.0        0.0.0.0       s1-e0  198.51.100.100  250   
+>>> conf.route.route("203.0.113.2")
+('s1-e0', '198.51.100.100', '198.51.100.1')
+>>> conf.route6
+Destination             Next Hop  Iface  Src candidates      Metric
+::1/128                 ::        lo     ::1                 0     
+fe80::ff:fe00:9900/128  ::        s1-e0  fe80::ff:fe00:9900  0     
+fe80::/64               ::        s1-e0  fe80::ff:fe00:9900  256   
+ff00::/8                ::        s1-e0  fe80::ff:fe00:9900  250   
+>>> get_if_hwaddr(conf.iface)
+'02:00:00:00:99:00'
+>>> conf.L2socket
+<L2Socket: read/write packets at layer 2 using Linux PF_PACKET sockets>
+>>> conf.L3socket
+<L3PacketSocket: read/write packets at layer 3 using Linux PF_PACKET sockets>

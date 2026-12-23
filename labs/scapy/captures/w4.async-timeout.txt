@@ -1,0 +1,22 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
+# src sessions/w4-async-timeout.py 2f357c6653129380d0e5fe74993108e63b7b644450211fc43b27051aeb429659
+# cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w4-async-timeout.py
+>>> from scapy.all import *
+>>> t = AsyncSniffer(iface="s1-e0", filter="ether dst 01:80:c2:00:00:14", timeout=5)
+Traceback (most recent call last):
+  File "<console>", line 1, in <module>
+  File "/opt/venv/lib/python3.12/site-packages/scapy/sendrecv.py", line 1145, in __init__
+    raise ValueError(
+ValueError: 'timeout' isn't supported with AsyncSniffer. Use join(timeout=1)
+>>> t = AsyncSniffer(iface="s1-e0", filter="ether dst 01:80:c2:00:00:14")
+>>> t.start()
+>>> t.join(timeout=4)
+>>> t.running
+True
+>>> pk = t.stop()
+>>> t.running
+False
+>>> pk
+<Sniffed: TCP:0 UDP:0 ICMP:0 Other:2>

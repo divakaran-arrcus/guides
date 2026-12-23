@@ -117,6 +117,7 @@ a1.dissect	areaid += '49\.0001'
 a1.dissect	lspid += '0000\.0000\.0001\.[0-9A-F]{2}-00'
 a1.dissect	neighbourid= '0000\.0000\.0099\.00'
 a1.dissect	lspid += '0000\.0000\.0099\.00-00'
+a1.dissect	lanid += '0000\.0000\.0000\.00'
 a2.nbr-init	ISIS_L1_LAN_Hello'$
 a2.nbr-init	^\['ISIS_ProtocolsSupportedTlv', 'ISIS_AreaTlv', 'ISIS_IpInterfaceAddressTlv'\]$
 a2.nbr-init	^ *0000\.0000\.0099 +r1-e0 +1 +Initializing

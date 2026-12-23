@@ -1,0 +1,22 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
+# src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
+# src speaker/isis_pdus.py 2c0623f41399d3ecab27f52da28a435ca78d33e3de842afb5b5bd1f6d7856a2f
+# src speaker/loop.py 577efecf32fbbff173b323a440d8737f5fe8a332d2397def94535a378bd66742
+# src sessions/a5-before.py bedfc32d6c190f457d299d22fbcc788a7341ab132e7880628540203b0b8ed9ec
+# cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh bg s1 60 python -m speaker.loop --iface s1-e0 --duration 50 --no-flood && ./lab.sh bg-wait s1 '^state Up$' && sleep 4 && { ./lab.sh pcap r1 r1-e1 8 isis >/dev/null & pc=$!; } && sleep 1 && ./lab.sh vtysh r1 'conf t' 'interface r1-e0' 'shutdown' >/dev/null && wait $pc && ./lab.sh py s1 sessions/a5-before.py
+>>> from scapy.all import *
+>>> load_contrib("isis")
+>>> pk = rdpcap("/tmp/r1-r1-e1.pcap")
+>>> purge = next(p for p in pk if p.haslayer(ISIS_L1_LSP) and p[ISIS_L1_LSP].lifetime == 0)
+>>> purge[ISIS_L1_LSP].lspid
+'0000.0000.0001.72-00'
+>>> [type(t).__name__ for t in purge[ISIS_L1_LSP].tlvs]
+['ISIS_GenericTlv', 'ISIS_DynamicHostnameTlv']
+>>> purge[ISIS_GenericTlv].show()
+###[ ISIS Generic TLV ]###
+  type      = 13
+  len       = 7
+  val       = b'\x01\x00\x00\x00\x00\x00\x01'
+

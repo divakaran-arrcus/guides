@@ -1,0 +1,57 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src sessions/m2-layers.py 425895ecc2075654d15a75bde630073413543a1ad3f7e21449fb883279fe223e
+# cmd ./lab.sh up s1 r1 >/dev/null && ./lab.sh py s1 sessions/m2-layers.py
+>>> from scapy.all import *
+>>> p = Ether(src="02:00:00:00:99:00", dst="02:00:00:00:01:00")/IP(dst="203.0.113.2")/UDP(sport=1234, dport=53)
+>>> p
+<Ether  dst=02:00:00:00:01:00 src=02:00:00:00:99:00 type=IPv4 |<IP  frag=0 proto=udp dst=203.0.113.2 |<UDP  sport=1234 dport=domain |>>>
+>>> p[Ether].type
+2048
+>>> p[IP].proto
+17
+>>> p.summary()
+'Ether / IP / UDP 198.51.100.100:1234 > 203.0.113.2:domain'
+>>> dns = DNS(rd=1, qd=DNSQR(qname="lab.example"))
+>>> q = Ether(raw(p/dns))
+>>> q.summary()
+"Ether / IP / UDP / DNS Qry b'lab.example.'"
+>>> odd = Ether(raw(Ether(src="02:00:00:00:99:00", dst="02:00:00:00:01:00")/IP(dst="203.0.113.2")/UDP(sport=1234, dport=9999)/dns))
+>>> odd.summary()
+'Ether / IP / UDP 198.51.100.100:1234 > 203.0.113.2:9999 / Raw'
+>>> odd[UDP].payload
+<Raw  load=b'\x00\x00\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x03lab\x07example\x00\x00\x01\x00\x01' |>
+>>> bind_layers(UDP, DNS, dport=9999)
+>>> odd = Ether(raw(odd))
+>>> odd.summary()
+"Ether / IP / UDP / DNS Qry b'lab.example.'"
+>>> short = Ether(raw(Ether(src="02:00:00:00:99:00", dst="02:00:00:00:01:00")/IP(dst="203.0.113.2")/ICMP()) + b"\x00" * 10)
+>>> short.show()
+###[ Ethernet ]###
+  dst       = 02:00:00:00:01:00
+  src       = 02:00:00:00:99:00
+  type      = IPv4
+###[ IP ]###
+     version   = 4
+     ihl       = 5
+     tos       = 0x0
+     len       = 28
+     id        = 1
+     flags     = 
+     frag      = 0
+     ttl       = 64
+     proto     = icmp
+     chksum    = 0x1446
+     src       = 198.51.100.100
+     dst       = 203.0.113.2
+     \options   \
+###[ ICMP ]###
+        type      = echo-request
+        code      = 0
+        chksum    = 0xf7ff
+        id        = 0x0
+        seq       = 0x0
+        unused    = b''
+###[ Padding ]###
+           load      = b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+

@@ -1,0 +1,61 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src sessions/m4-dissect.py e4a1d2795d5044f22503511d99c182b98e23648986599618b75c6594b4938908
+# cmd ./lab.sh up s1 r1 >/dev/null && ./lab.sh py s1 sessions/m4-dissect.py
+>>> from scapy.all import *
+>>> b = raw(Ether(src="02:00:00:00:99:00", dst="02:00:00:00:01:00")/IP(dst="203.0.113.2")/TCP(dport=8080, flags="S"))
+>>> b[:20]
+b'\x02\x00\x00\x00\x01\x00\x02\x00\x00\x00\x99\x00\x08\x00E\x00\x00(\x00\x01'
+>>> p = Ether(b)
+>>> p.haslayer(TCP)
+True
+>>> p.haslayer(UDP)
+0
+>>> p[TCP].dport
+8080
+>>> p.getlayer(IP).dst
+'203.0.113.2'
+>>> p[UDP]
+Traceback (most recent call last):
+  File "<console>", line 1, in <module>
+  File "/opt/venv/lib/python3.12/site-packages/scapy/packet.py", line 1483, in __getitem__
+    raise IndexError("Layer [%s] not found" % name)
+IndexError: Layer [UDP] not found
+>>> p.summary()
+'Ether / IP / TCP 198.51.100.100:ftp_data > 203.0.113.2:http_alt S'
+>>> p.sprintf("%IP.src% -> %IP.dst% %TCP.flags%")
+'198.51.100.100 -> 203.0.113.2 S'
+>>> cut = Ether(b[:40])
+>>> cut.summary()
+'Ether / 198.51.100.100 > 203.0.113.2 tcp / Raw'
+>>> cut.show()
+###[ Ethernet ]###
+  dst       = 02:00:00:00:01:00
+  src       = 02:00:00:00:99:00
+  type      = IPv4
+###[ IP ]###
+     version   = 4
+     ihl       = 5
+     tos       = 0x0
+     len       = 40
+     id        = 1
+     flags     = 
+     frag      = 0
+     ttl       = 64
+     proto     = tcp
+     chksum    = 0x1435
+     src       = 198.51.100.100
+     dst       = 203.0.113.2
+     \options   \
+###[ Raw ]###
+        load      = b'\x00\x14\x1f\x90\x00\x00'
+
+>>> junk = Ether(b"\xff" * 20)
+>>> junk.show()
+###[ Ethernet ]###
+  dst       = ff:ff:ff:ff:ff:ff
+  src       = ff:ff:ff:ff:ff:ff
+  type      = 0xffff
+###[ Raw ]###
+     load      = b'\xff\xff\xff\xff\xff\xff'
+

@@ -1,0 +1,24 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
+# src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
+# src sessions/w5-offload.py 89ff12b15a8d74b45f1720a7463ff66f50d5c3d59c0fd00bdf196acd85c5b072
+# cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w5-offload.py && echo '--- tcpdump in s1 ---' && { ./lab.sh sh s1 timeout 5 tcpdump -nn -vv -c 1 -i s1-e0 'tcp and src host 203.0.113.2' 2>/dev/null & pc=$!; } && sleep 1 && ./lab.sh sh s1 /opt/venv/bin/python -c 'from scapy.all import *; conf.verb=0; send(IP(dst="203.0.113.2")/TCP(sport=40003, dport=8080, flags="S"))' && wait $pc
+>>> from scapy.all import *
+>>> sa = sr1(IP(dst="203.0.113.2")/TCP(sport=40002, dport=8080, flags="S"), timeout=2)
+Begin emission
+.*.
+Finished sending 1 packets
+
+Received 3 packets, got 1 answers, remaining 0 packets
+>>> hex(sa[TCP].chksum)
+'0x66b9'
+>>> q = sa[IP].copy()
+>>> del q[TCP].chksum
+>>> hex(IP(raw(q))[TCP].chksum)
+'0x8985'
+>>> sa[TCP].chksum == IP(raw(q))[TCP].chksum
+False
+--- tcpdump in s1 ---
+03:36:27.384366 IP (tos 0x0, ttl 63, id 0, offset 0, flags [DF], proto TCP (6), length 44)
+    203.0.113.2.8080 > 198.51.100.100.40003: Flags [S.], cksum 0x66b9 (incorrect -> 0xafc9), seq 3516266838, ack 1, win 64240, options [mss 1460], length 0
