@@ -2,7 +2,7 @@
 # src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
 # src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
 # src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
-# src sessions/w5-rst.py 68ce54dea2ff8e9cb18f39a666a8a23223bf4340449dca8a4b11321a3fd8a85c
+# src sessions/w5-rst.py c96cf4d1aa905af5e2432248a319c721582506cf52a2e69cb3770aa1f639ad31
 # cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w5-rst.py
 >>> from scapy.all import *
 >>> import threading, time
@@ -19,6 +19,7 @@ Finished sending 1 packets
 Received 3 packets, got 1 answers, remaining 0 packets
 >>> sa.summary()
 'IP / TCP 203.0.113.2:http_alt > 198.51.100.100:40000 SA'
+>>> time.sleep(1)               # let the last segments through before stopping the sniffer
 >>> pk = t.stop()
 >>> for p in pk:
 ...     print(p[IP].src, "->", p[IP].dst, p[TCP].flags)

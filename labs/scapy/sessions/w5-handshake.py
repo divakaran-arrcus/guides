@@ -10,7 +10,7 @@ t.start()
 armed.wait(5)
 req = b"GET / HTTP/1.0\r\nHost: 203.0.113.2\r\n\r\n"
 send(ip/TCP(sport=40001, dport=8080, flags="PA", seq=sa.ack, ack=sa.seq + 1)/req)
-time.sleep(2)  # hide
+time.sleep(2)               # let r2's segments arrive before stopping the sniffer
 pk = t.stop()
 for p in pk:
     print(p[TCP].flags, len(p[TCP].payload))
