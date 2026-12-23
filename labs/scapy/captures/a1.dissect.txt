@@ -3,7 +3,7 @@
 # src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
 # src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
 # src speaker/isis_pdus.py 2c0623f41399d3ecab27f52da28a435ca78d33e3de842afb5b5bd1f6d7856a2f
-# src speaker/loop.py 96d5b5b9a68f47f5e600ee249d2eec0b65ac03ec4b4cba5ccfbbff038f60cedd
+# src speaker/loop.py 74b260aa342570c5349533e2d2b1fd8b45935b287c67c3c7f92f2cf8f3a655a4
 # src sessions/a1-dissect.py fde4e3ab96f4f421ec9ab1cffb9c041cadc3efc880ea42b1bfe99dcc7fa36ab2
 # src repl.py ce8cf01f9647bc872e576c0fa5455ba5ff8f4268e4643b3349ec130072b0ce4d
 # cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && { ./lab.sh pcap r1 r1-e0 25 isis >/dev/null & pc=$!; } && sleep 1 && ./lab.sh bg s1 60 python -m speaker.loop --iface s1-e0 --duration 50 && ./lab.sh bg-wait s1 '^state Up$' && wait $pc && ./lab.sh py s1 sessions/a1-dissect.py
@@ -12,6 +12,7 @@
 >>> from collections import Counter
 >>> pk = rdpcap("/tmp/r1-r1-e0.pcap")
 >>> pk.summary()
+802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 802.3 02:00:00:00:99:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
@@ -44,7 +45,7 @@
 1514
 >>> h = hello[ISIS_L1_LAN_Hello].copy()
 >>> Counter(type(t).__name__ for t in h.tlvs)
-Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 1, 'ISIS_IsNeighbourTlv': 1, 'ISIS_IpInterfaceAddressTlv': 1})
+Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 1, 'ISIS_IpInterfaceAddressTlv': 1})
 >>> h.tlvs = [t for t in h.tlvs if not isinstance(t, ISIS_PaddingTlv)]
 >>> h.show()
 ###[ ISIS L1 LAN Hello PDU ]###
@@ -66,10 +67,6 @@ Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 
    |   |###[ ISIS Area Entry ]###
    |   |  arealen   = 3
    |   |  areaid    = '49.0001'
-   |###[ ISIS IS Neighbour TLV ]###
-   |  type      = IS Neighbour TLV
-   |  len       = 6
-   |  neighbours= [02:00:00:00:99:00]
    |###[ ISIS IP Interface Address TLV ]###
    |  type      = IP Interface Address TLV
    |  len       = 4
@@ -80,7 +77,7 @@ Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 
 >>> lsp[ISIS_L1_LSP].show()
 ###[ ISIS L1 Link State PDU ]###
   pdulength = 51
-  lifetime  = 1165
+  lifetime  = 1199
   lspid     = '0000.0000.0001.52-00'
   seqnum    = 0x1
   checksum  = 0x2eb5
@@ -114,17 +111,17 @@ Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 
    |  len       = 64
    |  \entries   \
    |   |###[ ISIS LSP Entry ]###
-   |   |  lifetime  = 1190
+   |   |  lifetime  = 1175
    |   |  lspid     = '0000.0000.0001.00-00'
-   |   |  seqnum    = 0x6
-   |   |  checksum  = 0xf064
+   |   |  seqnum    = 0x5
+   |   |  checksum  = 0xf263
    |   |###[ ISIS LSP Entry ]###
-   |   |  lifetime  = 1156
+   |   |  lifetime  = 1190
    |   |  lspid     = '0000.0000.0001.52-00'
    |   |  seqnum    = 0x1
    |   |  checksum  = 0x2eb5
    |   |###[ ISIS LSP Entry ]###
-   |   |  lifetime  = 1137
+   |   |  lifetime  = 1145
    |   |  lspid     = '0000.0000.0002.00-00'
    |   |  seqnum    = 0x3
    |   |  checksum  = 0x7bc8

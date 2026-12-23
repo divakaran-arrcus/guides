@@ -17,9 +17,9 @@ Received 3 packets, got 1 answers, remaining 0 packets
 >>> q = sa[IP].copy()
 >>> del q[TCP].chksum
 >>> hex(IP(raw(q))[TCP].chksum)
-'0xd36a'
+'0x7fad'
 >>> sa[TCP].chksum == IP(raw(q))[TCP].chksum
 False
 --- tcpdump in s1 ---
-18:33:52.286052 IP (tos 0x0, ttl 63, id 0, offset 0, flags [DF], proto TCP (6), length 44)
-    203.0.113.2.8080 > 198.51.100.100.40003: Flags [S.], cksum 0x66b9 (incorrect -> 0x9614), seq 2179359419, ack 1, win 64240, options [mss 1460], length 0
+19:11:30.262405 IP (tos 0x0, ttl 63, id 0, offset 0, flags [DF], proto TCP (6), length 44)
+    203.0.113.2.8080 > 198.51.100.100.40003: Flags [S.], cksum 0x66b9 (incorrect -> 0xdc29), seq 3100501438, ack 1, win 64240, options [mss 1460], length 0

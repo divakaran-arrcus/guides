@@ -3,7 +3,8 @@
 # usage: ./check.sh [id ...]              (no ids = every id in expect.tsv)
 # Prints PASS <id> or FAIL <id>: <reason> per id; exits 1 on any miss.
 # A capture containing a Python traceback fails unless one of its expect rows starts with ^Traceback.
-# A capture containing a kit error (a lab.sh: or run-capture: line, or a vtysh "Unknown command")
+# A capture containing a kit error (a line starting lab.sh:, run-capture:, wait-converged: or
+# bg-wait:, or a vtysh "% Unknown command")
 # fails unless one of its expect rows starts with ^lab\.sh:.
 # Regexes are POSIX ERE and see only the capture body, never the # src / # cmd header.
 set -u
@@ -39,7 +40,7 @@ for id in ${ids[@]+"${ids[@]}"}; do
     echo "FAIL $id: unexpected traceback (add a ^Traceback expect row if it is the lesson)"; miss=1
   fi
   # A kit error would otherwise pass as long as the shape-only rows still match.
-  if printf '%s\n' "$body" | grep -Eq '^(lab\.sh|run-capture):|% Unknown command' &&
+  if printf '%s\n' "$body" | grep -Eq '^(lab\.sh|run-capture|wait-converged|bg-wait):|% Unknown command' &&
      ! exp | awk -F'\t' -v id="$id" '$1==id && $2 ~ /^\^lab\\\.sh:/{f=1} END{exit !f}'; then
     echo "FAIL $id: kit error in capture (add a ^lab\\.sh: expect row if it is the lesson)"; miss=1
   fi

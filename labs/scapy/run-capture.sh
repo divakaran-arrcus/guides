@@ -18,19 +18,22 @@ TIMEOUT=${CAP_TIMEOUT:-300}   # seconds per capture, so a hung lab cannot stall 
 
 rows() { grep -v -e '^#' -e '^[[:space:]]*$' "$TSV"; }
 
-# Run one row's command in its own process group and kill the whole group after $TIMEOUT
-# seconds. timeout(1) would signal only its direct child, and a forked grandchild still
-# holding the output pipe would stall the run anyway.
+# Run one row's command in its own process group and kill the whole group when the command
+# ends, or after $TIMEOUT seconds, or on Ctrl-C. timeout(1) would signal only its direct child,
+# and a forked grandchild still holding the output pipe would stall the run anyway.
 run_bounded() {
   setsid bash -c "$1" < /dev/null &
   local pid=$! t=0
+  trap "kill -TERM -- -$pid 2>/dev/null; sleep 1; kill -KILL -- -$pid 2>/dev/null; ./lab.sh down >/dev/null 2>&1; exit 130" INT TERM HUP
   while kill -0 "$pid" 2>/dev/null && [ "$t" -lt "$TIMEOUT" ]; do sleep 1; t=$((t + 1)); done
   if kill -0 "$pid" 2>/dev/null; then
-    echo "run-capture: timed out after ${TIMEOUT}s"
+    printf '\nrun-capture: timed out after %ss\n' "$TIMEOUT"
     kill -TERM -- "-$pid" 2>/dev/null; sleep 5; kill -KILL -- "-$pid" 2>/dev/null
     ./lab.sh down >/dev/null 2>&1
   fi
   wait "$pid" 2>/dev/null
+  kill -KILL -- "-$pid" 2>/dev/null   # anything the command left behind still holding the pipe
+  trap - INT TERM HUP
 }
 
 # Reject unknown ids before running anything.

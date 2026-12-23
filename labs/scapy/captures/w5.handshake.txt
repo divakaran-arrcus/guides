@@ -12,9 +12,9 @@
 >>> ip = IP(dst="203.0.113.2")
 >>> sa = sr1(ip/TCP(sport=40001, dport=8080, flags="S", seq=1000), timeout=2)
 Begin emission
-.
+.*
 Finished sending 1 packets
-*
+
 Received 2 packets, got 1 answers, remaining 0 packets
 >>> sa.summary()
 'IP / TCP 203.0.113.2:http_alt > 198.51.100.100:40001 SA'

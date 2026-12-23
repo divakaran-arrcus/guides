@@ -3,7 +3,7 @@
 # src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
 # src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
 # src speaker/isis_pdus.py 2c0623f41399d3ecab27f52da28a435ca78d33e3de842afb5b5bd1f6d7856a2f
-# src speaker/loop.py 96d5b5b9a68f47f5e600ee249d2eec0b65ac03ec4b4cba5ccfbbff038f60cedd
+# src speaker/loop.py 74b260aa342570c5349533e2d2b1fd8b45935b287c67c3c7f92f2cf8f3a655a4
 # src sessions/a3-no-pseudonode.py fb1eba2256774811363c7b66bf6c8d73561d32ddb2d8ebcf1884031ecd47922f
 # src repl.py ce8cf01f9647bc872e576c0fa5455ba5ff8f4268e4643b3349ec130072b0ce4d
 # cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh bg s1 60 python -m speaker.loop --iface s1-e0 --duration 50 --no-flood && ./lab.sh bg-wait s1 '^state Up$' && ./lab.sh py s1 sessions/a3-no-pseudonode.py && sleep 6 && ./lab.sh vtysh r1 'show isis database detail' 'show ip route 203.0.113.99/32' && ./lab.sh vtysh r2 'show ip route 203.0.113.99/32'
@@ -36,11 +36,11 @@ r1.00-00             *    111   0x00000005  0xc57c    1187    0/0/0
   Extended IP Reachability: 198.51.100.0/24 (Metric: 10)
   Extended IP Reachability: 192.0.2.0/31 (Metric: 10)
 
-r1.66-00             *     51   0x00000001  0xa12e    1189    0/0/0
+r1.66-00             *     51   0x00000001  0xa12e    1153    0/0/0
   Extended Reachability: 0000.0000.0001.00 (Metric: 0)
   Extended Reachability: 0000.0000.0099.00 (Metric: 0)
 
-r2.00-00                   92   0x00000003  0x7bc8    1162    0/0/0
+r2.00-00                   92   0x00000003  0x7bc8    1159    0/0/0
   Protocols Supported: IPv4
   Area Address: 49.0001
   Hostname: r2

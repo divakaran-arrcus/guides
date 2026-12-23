@@ -5,7 +5,7 @@
 # cmd ./lab.sh up && ./lab.sh wait-converged && ./lab.sh vtysh r1 'show isis neighbor' && ./lab.sh vtysh r2 'show ip route isis'
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- r2                  r1-e1       1  Up            27       2020.2020.2020
+ r2                  r1-e1       1  Up            28       2020.2020.2020
 Codes: K - kernel route, C - connected, L - local, S - static,
        R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
        T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
@@ -14,6 +14,6 @@ Codes: K - kernel route, C - connected, L - local, S - static,
        t - trapped, o - offload failure
 
 IPv4 unicast VRF default:
-I   192.0.2.0/31 [115/20] via 192.0.2.0, r2-e0 inactive, weight 1, 00:00:07
-I>* 198.51.100.0/24 [115/20] via 192.0.2.0, r2-e0, weight 1, 00:00:07
-I>* 203.0.113.1/32 [115/20] via 192.0.2.0, r2-e0, weight 1, 00:00:07
+I   192.0.2.0/31 [115/20] via 192.0.2.0, r2-e0 inactive, weight 1, 00:00:05
+I>* 198.51.100.0/24 [115/20] via 192.0.2.0, r2-e0, weight 1, 00:00:05
+I>* 203.0.113.1/32 [115/20] via 192.0.2.0, r2-e0, weight 1, 00:00:05

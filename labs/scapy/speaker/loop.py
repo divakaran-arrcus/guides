@@ -29,6 +29,13 @@ from speaker.isis_pdus import (NO_LAN_ID, OWN_LSP, REFRESH_EVERY, SPEAKER, SeqEx
 HELLO_EVERY = 3     # seconds
 HOLDTIME = 10       # what our hellos ask r1 to wait
 BPF = "ether dst 01:80:c2:00:00:14 and not ether src %s" % SPEAKER["mac"]
+OPEN_WAIT = 10      # seconds to wait for the sniffer's socket to open
+
+
+def sniffing(s):
+    """True while the AsyncSniffer's thread is capturing. Scapy 2.8.0 leaves running
+    True if the capture thread died by an exception, so check the thread as well."""
+    return s.running and s.thread is not None and s.thread.is_alive()
 
 
 def say(*words):
@@ -44,13 +51,21 @@ def run(iface, duration, flood=True, stop=None, status=None, prefix=None):
     say("state Down")
     rx = queue.Queue()
     armed = threading.Event()
-    sniffer = AsyncSniffer(iface=iface, filter=BPF, prn=rx.put, store=False, started_callback=armed.set)
+    abandoned = threading.Event()
+
+    def opened():
+        armed.set()
+        if abandoned.is_set():          # opened after run() gave up: end the capture at once
+            sniffer.stop_cb()
+
+    sniffer = AsyncSniffer(iface=iface, filter=BPF, prn=rx.put, store=False, started_callback=opened)
     sniffer.start()
-    if not armed.wait(10):
-        # Same as harness/conftest.py armed_sniffer: give a late open one second, stop it if it opened.
-        sniffer.thread.join(1)
-        if sniffer.running:
-            sniffer.stop()
+    if not armed.wait(OPEN_WAIT):
+        # Whichever of the two threads sees the other's flag ends the capture: a socket that
+        # opens later stops itself in opened(), one that opened just now is stopped here.
+        abandoned.set()
+        if armed.is_set():
+            sniffer.stop_cb()
         raise RuntimeError(f"sniffer did not start: {sniffer.exception!r}")
 
     own = {"cksum": None, "lan_id": None, "seen": 0, "at": 0.0}  # what we flooded, when, and the highest seq seen
@@ -110,7 +125,7 @@ def run(iface, duration, flood=True, stop=None, status=None, prefix=None):
     next_hello = 0.0
     try:
         while time.monotonic() < end and not stop.is_set():
-            if not sniffer.running:             # the interface went away: hellos alone would lie
+            if not sniffing(sniffer):           # the interface went away: hellos alone would lie
                 raise RuntimeError(f"sniffer stopped: {sniffer.exception!r}")
             now = time.monotonic()
             if now >= next_hello:
@@ -163,7 +178,7 @@ def run(iface, duration, flood=True, stop=None, status=None, prefix=None):
             elif pkt.haslayer(ISIS_L1_LSP):
                 check_own(pkt)
     finally:
-        if sniffer.running:                     # stop() on a dead sniffer raises "Not running"
+        if sniffing(sniffer):                   # stop() on a dead sniffer raises "Not running"
             sniffer.stop()
     return dict(st)
 

@@ -3,14 +3,14 @@
 # src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
 # src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
 # src speaker/isis_pdus.py 2c0623f41399d3ecab27f52da28a435ca78d33e3de842afb5b5bd1f6d7856a2f
-# src speaker/loop.py 96d5b5b9a68f47f5e600ee249d2eec0b65ac03ec4b4cba5ccfbbff038f60cedd
+# src speaker/loop.py 74b260aa342570c5349533e2d2b1fd8b45935b287c67c3c7f92f2cf8f3a655a4
 # cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh bg s1 60 python -m speaker.loop --iface s1-e0 --duration 50 && ./lab.sh bg-wait s1 '^state Up$' && sleep 5 && ./lab.sh vtysh r1 'show isis database' 'show isis database detail scapy.00-00'
 Area LAB:
 IS-IS Level-1 link-state database:
 LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
-r1.00-00             *    111   0x00000006  0xa2a6    1161    0/0/0
-r1.5e-00             *     51   0x00000001  0xd9fd    1153    0/0/0
-r2.00-00                   92   0x00000003  0x7bc8    1184    0/0/0
+r1.00-00             *    111   0x00000005  0xa4a5    1154    0/0/0
+r1.5e-00             *     51   0x00000001  0xd9fd    1185    0/0/0
+r2.00-00                   92   0x00000002  0x7dc7    1140    0/0/0
 scapy.00-00                73   0x00000001  0x25bb    1198    0/0/0
     4 LSPs
 

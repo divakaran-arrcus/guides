@@ -82,3 +82,16 @@ test('sessions keep REPL formatting', () => {
     });
   }
 });
+
+// The same rule as check.sh, so a capture copied back without check.sh (remote.sh, a hand edit)
+// still cannot reach the guide carrying a kit error.
+test('no capture contains a kit error unless an expect row marks it as the lesson', () => {
+  const kitError = /^(lab\.sh|run-capture|wait-converged|bg-wait):|% Unknown command/m;
+  const lesson = new Set(tsv('expect.tsv').filter(([, re]) => re.startsWith('^lab\\.sh:')).map(([id]) => id));
+  for (const f of readdirSync(join(LAB, 'captures')).filter((x) => x.endsWith('.txt'))) {
+    const id = f.replace(/\.txt$/, '');
+    const body = read(join('captures', f)).split('\n').filter((l) => !/^# (src|cmd) /.test(l)).join('\n');
+    if (lesson.has(id)) continue;
+    assert.doesNotMatch(body, kitError, `captures/${f}: kit error (add a ^lab\\.sh: expect row if it is the lesson)`);
+  }
+});

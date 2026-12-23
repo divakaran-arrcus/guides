@@ -3,7 +3,7 @@
 # src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
 # src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
 # src speaker/isis_pdus.py 2c0623f41399d3ecab27f52da28a435ca78d33e3de842afb5b5bd1f6d7856a2f
-# src speaker/loop.py 96d5b5b9a68f47f5e600ee249d2eec0b65ac03ec4b4cba5ccfbbff038f60cedd
+# src speaker/loop.py 74b260aa342570c5349533e2d2b1fd8b45935b287c67c3c7f92f2cf8f3a655a4
 # src harness/conftest.py ccb2f7134a1f4262d23a949d11f32a4215e2f0298e07a629db0c55833c5f598a
 # src harness/test_router.py 915bdfe2dc6f3e7db69828e842c63bc74b2ff476d67a2449335f8845e3c52a3b
 # src harness/pytest.ini 3a4e1109ecf0025f1be69d2a400e4312f027f7d26c909ddb7a3462ee78e33fa3
@@ -19,4 +19,4 @@ harness/test_router.py::test_prefix_on_r2 PASSED                         [ 50%]
 harness/test_router.py::test_restart_replaces_stale_lsp PASSED           [ 75%]
 harness/test_router.py::test_sniffer_armed_before_send PASSED            [100%]
 
-========================= 4 passed in 92.71s (0:01:32) =========================
+========================= 4 passed in 95.39s (0:01:35) =========================
