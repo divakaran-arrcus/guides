@@ -18,6 +18,21 @@ TIMEOUT=${CAP_TIMEOUT:-300}   # seconds per capture, so a hung lab cannot stall 
 
 rows() { grep -v -e '^#' -e '^[[:space:]]*$' "$TSV"; }
 
+# Run one row's command in its own process group and kill the whole group after $TIMEOUT
+# seconds. timeout(1) would signal only its direct child, and a forked grandchild still
+# holding the output pipe would stall the run anyway.
+run_bounded() {
+  setsid bash -c "$1" < /dev/null &
+  local pid=$! t=0
+  while kill -0 "$pid" 2>/dev/null && [ "$t" -lt "$TIMEOUT" ]; do sleep 1; t=$((t + 1)); done
+  if kill -0 "$pid" 2>/dev/null; then
+    echo "run-capture: timed out after ${TIMEOUT}s"
+    kill -TERM -- "-$pid" 2>/dev/null; sleep 5; kill -KILL -- "-$pid" 2>/dev/null
+    ./lab.sh down >/dev/null 2>&1
+  fi
+  wait "$pid" 2>/dev/null
+}
+
 # Reject unknown ids before running anything.
 for want in "$@"; do
   rows | cut -f1 | grep -qxF -- "$want" || { echo "run-capture: unknown id: $want" >&2; exit 2; }
@@ -45,7 +60,7 @@ while IFS=$'\t' read -r id srcs cmd; do
       done
     fi
     echo "# cmd $cmd"
-    timeout -k 5 "$TIMEOUT" bash -c "$cmd" < /dev/null 2>&1 | sed "s/$ESC\[[0-9;?]*[A-Za-z]//g" | tr -d '\000-\010\013\014\016-\037'
+    run_bounded "$cmd" 2>&1 | sed "s/$ESC\[[0-9;?]*[A-Za-z]//g" | tr -d '\000-\010\013\014\016-\037'
   } > "$out" || exit 2
   echo "captured $id"
 done < <(rows)

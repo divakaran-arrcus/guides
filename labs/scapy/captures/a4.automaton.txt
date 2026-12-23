@@ -7,7 +7,7 @@
 # cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh bg s1 60 python -m speaker.automaton --iface s1-e0 --duration 25 && ./lab.sh bg-wait s1 '^state Up$' && sleep 6 && ./lab.sh vtysh r1 'show isis neighbor' && ./lab.sh vtysh r2 'show ip route 203.0.113.99/32' && ./lab.sh bg-wait s1 '^summary ' && ./lab.sh bg-log s1
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- scapy               r1-e0       1  Up            9        0200.0000.9900
+ scapy               r1-e0       1  Up            10       0200.0000.9900
  r2                  r1-e1       1  Up            27       2020.2020.2020
 Routing entry for 203.0.113.99/32
   Known via "isis", distance 115, metric 30, best

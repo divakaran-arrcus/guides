@@ -13,6 +13,7 @@
 00-env	^1$
 00.up	^ *r2 +r1-e1 +1 +Up
 00.up	203\.0\.113\.1/32
+t.fresh	^lab\.sh: up: lab already up
 t.fresh	already up
 t.fresh	^rc=2$
 m1.objects	^<IP  dst=203\.0\.113\.2 \|>$

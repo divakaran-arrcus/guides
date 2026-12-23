@@ -114,11 +114,13 @@ Addressing uses documentation ranges only: the LAN `198.51.100.0/24`, the r1–r
 Every command boots a fresh lab, so no capture inherits state from an earlier one.
 
 - `./run-capture.sh [id …]` (in the container) runs `./lab.sh down` and then each row, under a
-  per-capture timeout (300 s; `CAP_TIMEOUT` changes it), and writes `captures/<id>.txt`. Each file
+  per-capture timeout (300 s; `CAP_TIMEOUT` changes it), and writes `captures/<id>.txt`. Each row runs
+  in its own process group; on timeout the whole group is killed and the lab taken down. Each file
   starts with a `# src <file> <sha256>` line per source and a `# cmd <command>` line.
 - `./check.sh [id …]` matches each capture against its regexes in `expect.tsv`. They check shape,
-  never timestamps, ports, sequence numbers, checksums or timers. Prints `PASS <id>` or
-  `FAIL <id>: <reason>`; exits 1 on any miss.
+  never timestamps, ports, sequence numbers, checksums or timers. A capture that holds a kit error
+  (a `lab.sh:` or `run-capture:` line, or a vtysh `% Unknown command`) fails unless one of its rows
+  starts with `^lab\.sh:`. Prints `PASS <id>` or `FAIL <id>: <reason>`; exits 1 on any miss.
 - From the repository root, `node scripts/sync-labs.mjs scapy --check` fails when a capture or
   source embedded in the guide differs from `labs/scapy/`, or when a source changed after its
   capture was taken (the `# src` hash no longer matches). `--write` refreshes the page.

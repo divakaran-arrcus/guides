@@ -68,6 +68,7 @@ test('every sessions/*.py is a source of at least one capture, and every capture
     const listed = c.srcs.filter((s) => s.startsWith('sessions/'));
     assert.equal(listed.length, 1, `${c.id}: lists ${listed.length} session files`);
     assert.ok(c.cmd.includes(listed[0]), `${c.id}: command does not run ${listed[0]}`);
+    assert.ok(c.srcs.includes('repl.py'), `${c.id}: runs a session through repl.py but does not list it as a source`);
   }
 });
 

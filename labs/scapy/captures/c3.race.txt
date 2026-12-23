@@ -2,6 +2,7 @@
 # src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
 # src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
 # src sessions/c3-race.py 6d8e5a3a274b851224f374e21cbc9beed1facc1e454eb176b3086135e9d68d3d
+# src repl.py ce8cf01f9647bc872e576c0fa5455ba5ff8f4268e4643b3349ec130072b0ce4d
 # cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/c3-race.py
 >>> from scapy.all import *
 >>> import threading, time
@@ -29,4 +30,4 @@
 >>> n = sum(naive(i) for i in range(20))
 >>> a = sum(armed(i) for i in range(20))
 >>> print(f"naive {n}/20, armed {a}/20")
-naive 13/20, armed 20/20
+naive 16/20, armed 20/20

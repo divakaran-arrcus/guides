@@ -47,7 +47,11 @@ def run(iface, duration, flood=True, stop=None, status=None, prefix=None):
     sniffer = AsyncSniffer(iface=iface, filter=BPF, prn=rx.put, store=False, started_callback=armed.set)
     sniffer.start()
     if not armed.wait(10):
-        raise RuntimeError("sniffer did not start")
+        # Same as harness/conftest.py armed_sniffer: give a late open one second, stop it if it opened.
+        sniffer.thread.join(1)
+        if sniffer.running:
+            sniffer.stop()
+        raise RuntimeError(f"sniffer did not start: {sniffer.exception!r}")
 
     own = {"cksum": None, "lan_id": None, "seen": 0, "at": 0.0}  # what we flooded, when, and the highest seq seen
     hold_until = 0.0        # when r1's hellos expire
@@ -106,6 +110,8 @@ def run(iface, duration, flood=True, stop=None, status=None, prefix=None):
     next_hello = 0.0
     try:
         while time.monotonic() < end and not stop.is_set():
+            if not sniffer.running:             # the interface went away: hellos alone would lie
+                raise RuntimeError(f"sniffer stopped: {sniffer.exception!r}")
             now = time.monotonic()
             if now >= next_hello:
                 nbrs = [st["neighbor_mac"]] if st["neighbor_mac"] else []
@@ -157,7 +163,8 @@ def run(iface, duration, flood=True, stop=None, status=None, prefix=None):
             elif pkt.haslayer(ISIS_L1_LSP):
                 check_own(pkt)
     finally:
-        sniffer.stop()
+        if sniffer.running:                     # stop() on a dead sniffer raises "Not running"
+            sniffer.stop()
     return dict(st)
 
 

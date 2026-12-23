@@ -4,6 +4,7 @@
 # src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
 # src speaker/isis_pdus.py 2c0623f41399d3ecab27f52da28a435ca78d33e3de842afb5b5bd1f6d7856a2f
 # src sessions/a2-init.py 7d2ca692f2ac125ddfd32d240bbb9f46a5fb572b923182e092216d1e2744c9a7
+# src repl.py ce8cf01f9647bc872e576c0fa5455ba5ff8f4268e4643b3349ec130072b0ce4d
 # cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/a2-init.py && ./lab.sh vtysh r1 'show isis neighbor'
 >>> from scapy.all import *
 >>> import time
@@ -20,5 +21,5 @@
 ...
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
- 0000.0000.0099      r1-e0       1  Initializing  6        0200.0000.9900
+ 0000.0000.0099      r1-e0       1  Initializing  7        0200.0000.9900
  r2                  r1-e1       1  Up            29       2020.2020.2020

@@ -2,6 +2,7 @@
 # src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
 # src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
 # src sessions/w4-async-timeout.py 2f357c6653129380d0e5fe74993108e63b7b644450211fc43b27051aeb429659
+# src repl.py ce8cf01f9647bc872e576c0fa5455ba5ff8f4268e4643b3349ec130072b0ce4d
 # cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/w4-async-timeout.py
 >>> from scapy.all import *
 >>> t = AsyncSniffer(iface="s1-e0", filter="ether dst 01:80:c2:00:00:14", timeout=5)
@@ -19,4 +20,4 @@ True
 >>> t.running
 False
 >>> pk
-<Sniffed: TCP:0 UDP:0 ICMP:0 Other:2>
+<Sniffed: TCP:0 UDP:0 ICMP:0 Other:1>

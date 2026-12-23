@@ -14,7 +14,7 @@ from scapy.all import AsyncSniffer
 from speaker import loop
 
 IFACE = "s1-e0"
-SPEAKER_HOLD = 10       # the holdtime the speaker's hellos ask r1 for
+SPEAKER_HOLD = loop.HOLDTIME    # the holdtime the speaker's hellos ask r1 for
 
 
 def vtysh(router, *cmds):
@@ -67,7 +67,12 @@ class SpeakerHandle:
         self._thread = threading.Thread(
             target=self._run, kwargs=dict(flood=flood, prefix=prefix), daemon=True)
         self._thread.start()
-        if wait and not wait_for(self.up_both, 30):
+        try:
+            up = not wait or wait_for(self.up_both, 30)
+        except BaseException:               # a vtysh error: the caller never gets this handle to stop
+            self._stop.set()
+            raise
+        if not up:
             msg = f"adjacency never Up on both sides: {self.status} {self.error!r}"
             try:
                 self.stop()
