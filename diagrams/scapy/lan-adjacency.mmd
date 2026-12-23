@@ -1,12 +1,12 @@
 sequenceDiagram
   participant S as Scapy speaker (s1)
-  participant R as r1 (DIS)
-  R->>S: LAN IIH every 3 s, lists no one yet (or others), LAN ID r1.xx
-  S->>S: learn r1's MAC and the LAN ID: state Init
+  participant R as r1
+  R->>S: LAN IIH every 3 s, lists no one yet, LAN ID all zeros (no DIS yet)
+  S->>S: learn r1's MAC: state Init
   S->>R: LAN IIH, IS Neighbors TLV 6 lists r1's MAC
-  R->>R: scapy listed r1: r1's adjacency to scapy is Up
-  R->>S: LAN IIH, TLV 6 lists the speaker's MAC
-  S->>S: r1 listed us: state Up
+  R->>R: scapy listed r1: adjacency Up, r1 elects itself DIS of the LAN
+  R->>S: LAN IIH, TLV 6 lists the speaker's MAC, LAN ID r1.xx
+  S->>S: r1 listed us: state Up, copy the LAN ID
   S->>R: LSP scapy.00-00, seq 1 (TLV 22 to the pseudonode r1.xx)
   R->>S: CSNP every 10 s: every LSP ID and seq r1 holds
   S->>R: PSNP asking for the LSPs the speaker lacks

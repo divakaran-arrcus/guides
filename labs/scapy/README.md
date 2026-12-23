@@ -44,7 +44,7 @@ docker run -it --rm --hostname scapy-lab --cap-add NET_ADMIN --cap-add SYS_ADMIN
 |---|---|
 | `--rm` | The container, its namespaces and veths, and every FRR and Scapy process die with it. Nothing is left on the host. |
 | `--hostname scapy-lab` | Fixed, neutral hostname, so captures never show the real machine's name. |
-| `--cap-add NET_ADMIN` | Create veth pairs, set MACs and MTUs, add addresses and routes, and add the one `iptables` rule a TCP lesson needs, all inside the container's namespaces. Scapy's raw sockets need `NET_RAW`, which Docker grants by default. |
+| `--cap-add NET_ADMIN` | Create veth pairs, set MACs, add addresses and routes, and add the one `iptables` rule a TCP lesson needs, all inside the container's namespaces. Scapy's raw sockets need `NET_RAW`, which Docker grants by default. |
 | `--cap-add SYS_ADMIN` | Only for `unshare` and `nsenter`: one network and UTS namespace per node. |
 | `-v "$PWD":/lab -w /lab` | Work on the kit in place; captures land in `captures/`. |
 

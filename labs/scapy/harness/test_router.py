@@ -9,7 +9,7 @@ from conftest import armed_sniffer, neighbor_state, r1_seq_of, vtysh, wait_for
 def test_adjacency_up(start_speaker):
     h = start_speaker(wait=False)
     assert wait_for(lambda: h.status.get("state") == "Up", 30), (h.status, h.error)
-    assert wait_for(lambda: neighbor_state("r1", "scapy") == "Up", 30)
+    assert wait_for(lambda: neighbor_state("r1", "scapy") == "Up", 30), vtysh("r1", "show isis neighbor")
 
 
 def test_prefix_on_r2(start_speaker):
