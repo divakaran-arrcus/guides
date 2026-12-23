@@ -6,4 +6,4 @@ pk = rdpcap("/tmp/r1-r1-e1.pcap")
 purge = next(p for p in pk if p.haslayer(ISIS_L1_LSP) and p[ISIS_L1_LSP].lifetime == 0)
 [type(t).__name__ for t in purge[ISIS_L1_LSP].tlvs]
 purge[poi_tlv.ISIS_PurgeOriginatorTlv].show()
-raw(purge[poi_tlv.ISIS_PurgeOriginatorTlv]).hex()
+raw(poi_tlv.ISIS_PurgeOriginatorTlv(sysids=["0000.0000.0001"])).hex()

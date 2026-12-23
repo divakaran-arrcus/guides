@@ -6,8 +6,8 @@ sequenceDiagram
   U->>R: sr(IP(dst=...)/ICMP(), timeout=2)
   R->>R: open the receive socket
   R->>T: socket open (started_callback): start the send thread
-  T->>N: send every packet of the set
-  T->>T: file each one under its hashret()
+  T->>T: file each packet under its hashret()
+  T->>N: send it
   N-->>R: every frame the socket sees
   R->>R: same hashret() as a request, and reply.answers(request)? then a pair
   T->>T: last packet sent: wait timeout seconds

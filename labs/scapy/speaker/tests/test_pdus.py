@@ -59,8 +59,9 @@ def test_lsp_checksum_and_length():
     again[ISIS_L1_LSP].checksum = None
     again[ISIS_L1_LSP].pdulength = None
     # Setting a field on an inner layer of a dissected packet leaves the outer layers' cached
-    # bytes in place, and ISIS_CommonHdr's post_build (which computes the LSP checksum) then
-    # writes 0x0000. clear_cache() on the whole packet makes it build from the fields again.
+    # bytes in place, and a layer that builds from its cache skips its post_build. The skipped
+    # one is ISIS_CommonHdr's, which computes the LSP checksum, so the checksum goes out as
+    # 0x0000. clear_cache() on the whole packet makes every layer build from its fields again.
     again.clear_cache()
     assert raw(again) == b
 

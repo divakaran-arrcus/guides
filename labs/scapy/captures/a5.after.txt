@@ -5,7 +5,7 @@
 # src speaker/isis_pdus.py 2c0623f41399d3ecab27f52da28a435ca78d33e3de842afb5b5bd1f6d7856a2f
 # src speaker/loop.py 577efecf32fbbff173b323a440d8737f5fe8a332d2397def94535a378bd66742
 # src speaker/poi_tlv.py 9c5f1b3b123325f7f9a82f6a2e82c330e4d12d2d1449a1cb53ec7a530969c5aa
-# src sessions/a5-after.py 49a438e5e35ef4aa2885a2d259821bd8d3481b3ebff71d4e8bef3459a11c95aa
+# src sessions/a5-after.py 52c9e1cc41fadbe4ae46ee41f11f4762ce0a9f9edbd5818ee28b4d1fa2c9f389
 # cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh bg s1 60 python -m speaker.loop --iface s1-e0 --duration 50 --no-flood && ./lab.sh bg-wait s1 '^state Up$' && sleep 4 && { ./lab.sh pcap r1 r1-e1 8 isis >/dev/null & pc=$!; } && sleep 1 && ./lab.sh vtysh r1 'conf t' 'interface r1-e0' 'shutdown' >/dev/null && wait $pc && ./lab.sh py s1 sessions/a5-after.py
 >>> from scapy.all import *
 >>> load_contrib("isis")
@@ -23,5 +23,5 @@
   sysids    = ['0000.0000.0001']
   rest      = b''
 
->>> raw(purge[poi_tlv.ISIS_PurgeOriginatorTlv]).hex()
+>>> raw(poi_tlv.ISIS_PurgeOriginatorTlv(sysids=["0000.0000.0001"])).hex()
 '0d0701000000000001'

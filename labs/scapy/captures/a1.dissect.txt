@@ -4,7 +4,7 @@
 # src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
 # src speaker/isis_pdus.py 2c0623f41399d3ecab27f52da28a435ca78d33e3de842afb5b5bd1f6d7856a2f
 # src speaker/loop.py 577efecf32fbbff173b323a440d8737f5fe8a332d2397def94535a378bd66742
-# src sessions/a1-dissect.py dc1f3e7c05f1ef795c73cafd1d9aae84d9d32641a96b7c96e5a291ec25a8ae2a
+# src sessions/a1-dissect.py fde4e3ab96f4f421ec9ab1cffb9c041cadc3efc880ea42b1bfe99dcc7fa36ab2
 # cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && { ./lab.sh pcap r1 r1-e0 25 isis >/dev/null & pc=$!; } && sleep 1 && ./lab.sh bg s1 60 python -m speaker.loop --iface s1-e0 --duration 50 && ./lab.sh bg-wait s1 '^state Up$' && wait $pc && ./lab.sh py s1 sessions/a1-dissect.py
 >>> from scapy.all import *
 >>> load_contrib("isis")
@@ -36,8 +36,6 @@
 802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 802.3 02:00:00:00:99:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
-802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_CSNP
-802.3 02:00:00:00:99:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 >>> hello = next(p for p in pk if p.haslayer(ISIS_L1_LAN_Hello) and p.src == "02:00:00:00:01:00")
 >>> len(hello)
 1514
@@ -70,14 +68,15 @@ Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 
    |  len       = 4
    |  addresses = [198.51.100.1]
 
->>> lsp = next(p for p in pk if p.haslayer(ISIS_L1_LSP) and p.src == "02:00:00:00:01:00")
+>>> pseudonode = lambda l: l.lspid.startswith("0000.0000.0001.") and not l.lspid.endswith(".00-00")
+>>> lsp = next(p for p in pk if p.haslayer(ISIS_L1_LSP) and pseudonode(p[ISIS_L1_LSP]))
 >>> lsp[ISIS_L1_LSP].show()
 ###[ ISIS L1 Link State PDU ]###
   pdulength = 51
-  lifetime  = 1192
-  lspid     = '0000.0000.0001.52-00'
+  lifetime  = 1169
+  lspid     = '0000.0000.0001.0C-00'
   seqnum    = 0x1
-  checksum  = 0x2eb5
+  checksum  = 0x1a10
   typeblock = L1
   \tlvs      \
    |###[ ISIS Extended IS Reachability TLV ]###
@@ -108,23 +107,23 @@ Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 
    |  len       = 64
    |  \entries   \
    |   |###[ ISIS LSP Entry ]###
-   |   |  lifetime  = 1138
+   |   |  lifetime  = 1158
    |   |  lspid     = '0000.0000.0001.00-00'
-   |   |  seqnum    = 0x5
-   |   |  checksum  = 0xf263
+   |   |  seqnum    = 0x4
+   |   |  checksum  = 0x138a
    |   |###[ ISIS LSP Entry ]###
-   |   |  lifetime  = 1183
-   |   |  lspid     = '0000.0000.0001.52-00'
+   |   |  lifetime  = 1160
+   |   |  lspid     = '0000.0000.0001.0C-00'
    |   |  seqnum    = 0x1
-   |   |  checksum  = 0x2eb5
+   |   |  checksum  = 0x1a10
    |   |###[ ISIS LSP Entry ]###
-   |   |  lifetime  = 1148
+   |   |  lifetime  = 1167
    |   |  lspid     = '0000.0000.0002.00-00'
-   |   |  seqnum    = 0x3
-   |   |  checksum  = 0x7bc8
+   |   |  seqnum    = 0x2
+   |   |  checksum  = 0x7dc7
    |   |###[ ISIS LSP Entry ]###
    |   |  lifetime  = 1191
    |   |  lspid     = '0000.0000.0099.00-00'
    |   |  seqnum    = 0x1
-   |   |  checksum  = 0xa349
+   |   |  checksum  = 0xda58
 
