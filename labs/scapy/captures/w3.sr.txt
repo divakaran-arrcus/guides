@@ -19,10 +19,10 @@ Received 2 packets, got 1 answers, remaining 0 packets
 >>> ans, unans = sr(IP(dst=["203.0.113.2", "198.51.100.77"])/ICMP(id=0x5ca3, seq=[1, 2]), timeout=2)
 Begin emission
 **.WARNING: MAC address to reach destination not found. Using broadcast.
-.WARNING: MAC address to reach destination not found. Using broadcast.
+WARNING: MAC address to reach destination not found. Using broadcast.
 
 Finished sending 4 packets
-..
+...
 Received 6 packets, got 2 answers, remaining 2 packets
 >>> ans
 <Results: TCP:0 UDP:0 ICMP:2 Other:0>
@@ -41,13 +41,13 @@ Begin emission
 .WARNING: MAC address to reach destination not found. Using broadcast.
 
 Finished sending 1 packets
-.Begin emission
-WARNING: MAC address to reach destination not found. Using broadcast.
+Begin emission
+.WARNING: MAC address to reach destination not found. Using broadcast.
 
 Finished sending 1 packets
-.Begin emission
-WARNING: MAC address to reach destination not found. Using broadcast.
+Begin emission
+.WARNING: MAC address to reach destination not found. Using broadcast.
 
 Finished sending 1 packets
-.
-Received 4 packets, got 0 answers, remaining 1 packets
+
+Received 3 packets, got 0 answers, remaining 1 packets

@@ -19,4 +19,4 @@ harness/test_router.py::test_prefix_on_r2 PASSED                         [ 50%]
 harness/test_router.py::test_restart_replaces_stale_lsp PASSED           [ 75%]
 harness/test_router.py::test_sniffer_armed_before_send PASSED            [100%]
 
-========================= 4 passed in 95.39s (0:01:35) =========================
+========================= 4 passed in 92.86s (0:01:32) =========================

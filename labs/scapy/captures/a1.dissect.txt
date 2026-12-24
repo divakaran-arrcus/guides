@@ -12,7 +12,6 @@
 >>> from collections import Counter
 >>> pk = rdpcap("/tmp/r1-r1-e0.pcap")
 >>> pk.summary()
-802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 802.3 02:00:00:00:99:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
@@ -45,7 +44,7 @@
 1514
 >>> h = hello[ISIS_L1_LAN_Hello].copy()
 >>> Counter(type(t).__name__ for t in h.tlvs)
-Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 1, 'ISIS_IpInterfaceAddressTlv': 1})
+Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 1, 'ISIS_IsNeighbourTlv': 1, 'ISIS_IpInterfaceAddressTlv': 1})
 >>> h.tlvs = [t for t in h.tlvs if not isinstance(t, ISIS_PaddingTlv)]
 >>> h.show()
 ###[ ISIS L1 LAN Hello PDU ]###
@@ -67,6 +66,10 @@ Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 
    |   |###[ ISIS Area Entry ]###
    |   |  arealen   = 3
    |   |  areaid    = '49.0001'
+   |###[ ISIS IS Neighbour TLV ]###
+   |  type      = IS Neighbour TLV
+   |  len       = 6
+   |  neighbours= [02:00:00:00:99:00]
    |###[ ISIS IP Interface Address TLV ]###
    |  type      = IP Interface Address TLV
    |  len       = 4
@@ -77,7 +80,7 @@ Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 
 >>> lsp[ISIS_L1_LSP].show()
 ###[ ISIS L1 Link State PDU ]###
   pdulength = 51
-  lifetime  = 1199
+  lifetime  = 1172
   lspid     = '0000.0000.0001.52-00'
   seqnum    = 0x1
   checksum  = 0x2eb5
@@ -111,20 +114,20 @@ Counter({'ISIS_PaddingTlv': 6, 'ISIS_ProtocolsSupportedTlv': 1, 'ISIS_AreaTlv': 
    |  len       = 64
    |  \entries   \
    |   |###[ ISIS LSP Entry ]###
-   |   |  lifetime  = 1175
+   |   |  lifetime  = 1131
    |   |  lspid     = '0000.0000.0001.00-00'
    |   |  seqnum    = 0x5
    |   |  checksum  = 0xf263
    |   |###[ ISIS LSP Entry ]###
-   |   |  lifetime  = 1190
+   |   |  lifetime  = 1163
    |   |  lspid     = '0000.0000.0001.52-00'
    |   |  seqnum    = 0x1
    |   |  checksum  = 0x2eb5
    |   |###[ ISIS LSP Entry ]###
-   |   |  lifetime  = 1145
+   |   |  lifetime  = 1177
    |   |  lspid     = '0000.0000.0002.00-00'
-   |   |  seqnum    = 0x3
-   |   |  checksum  = 0x7bc8
+   |   |  seqnum    = 0x2
+   |   |  checksum  = 0x7dc7
    |   |###[ ISIS LSP Entry ]###
    |   |  lifetime  = 1191
    |   |  lspid     = '0000.0000.0099.00-00'

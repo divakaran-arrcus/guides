@@ -14,9 +14,9 @@
 >>> pkts.summary()
 802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
+802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 Ether / IPv6 / ICMPv6ND_RS / ICMPv6 Neighbor Discovery Option - Source Link-Layer Address 02:00:00:00:01:00
 Ether / IPv6 / ICMPv6ND_RS / ICMPv6 Neighbor Discovery Option - Source Link-Layer Address 02:00:00:00:99:00
-802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
 >>> hellos = pkts.filter(lambda p: p.haslayer(ISIS_L1_LAN_Hello))
 >>> hellos

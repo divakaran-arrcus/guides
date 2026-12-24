@@ -11,19 +11,22 @@ from speaker.tests.test_automaton import R1_MAC, r1_hello
 class FakeSniffer:
     """Stands in for AsyncSniffer, with Scapy 2.8.0's timing: running is True from start(),
     before the socket opens; the thread stays alive while capturing; stop_cb() ends the
-    capture without waiting. open_after delays the open (started_callback) by that many
+    capture without waiting, but does nothing before the socket is open; stop() before the
+    open returns None without waiting; stop() and join() re-raise the capture thread's
+    exception. open_after delays the open (started_callback) by that many
     seconds; dies=True ends the capture right after it opens, as a downed interface does;
     raises=True ends the thread by an exception, which in Scapy leaves running True."""
 
     def __init__(self, frames, dies=False, raises=False, open_after=0, **kw):
         self.prn, self.started_callback = kw["prn"], kw["started_callback"]
         self.frames, self.dies, self.raises, self.open_after = frames, dies, raises, open_after
-        self.running, self.exception, self.stops = False, None, 0
+        self.running, self.exception, self.stops, self.opened = False, None, 0, False
         self._end = threading.Event()
         self.thread = threading.Thread(target=self._capture, daemon=True)
 
     def _capture(self):
         time.sleep(self.open_after)
+        self.opened = True                          # Scapy binds a working stop_cb here
         self.started_callback()
         for f in self.frames:
             self.prn(f)
@@ -41,14 +44,24 @@ class FakeSniffer:
         self.thread.start()
 
     def stop_cb(self):
-        self._end.set()
+        if self.opened:
+            self._end.set()
+
+    def join(self, *a):
+        self.thread.join(*a)
+        if self.exception is not None:
+            raise self.exception
 
     def stop(self):
         if not self.running:
             raise RuntimeError("Not running ! (check .running attr)")   # what Scapy 2.8.0 raises
         self.stops += 1
         self.stop_cb()
-        self.thread.join()
+        if not self.opened:                         # Scapy: no capture yet, nothing to join
+            if self.exception is not None:
+                raise self.exception
+            return None
+        self.join()
 
 
 @pytest.fixture
@@ -89,10 +102,10 @@ def test_run_raises_when_the_sniffer_dies(wire):
 def test_a_sniffer_that_opens_after_run_gave_up_stops_itself(wire, monkeypatch):
     sent, made, sniffer = wire
     monkeypatch.setattr(loop, "OPEN_WAIT", 0.2)
-    sniffer([r1_hello(False)], open_after=0.6)
+    sniffer([r1_hello(False)], open_after=1.5)     # later than OPEN_WAIT plus any grace period
     with pytest.raises(RuntimeError, match="did not start"):
         loop.run("s1-e0", 5.0, flood=False)
-    made[0].thread.join(2)
+    made[0].thread.join(3)
     assert not made[0].thread.is_alive(), "the late sniffer kept capturing"
 
 

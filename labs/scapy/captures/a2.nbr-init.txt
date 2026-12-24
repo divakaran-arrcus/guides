@@ -22,4 +22,4 @@
 Area LAB:
  System Id           Interface   L  State         Holdtime SNPA
  0000.0000.0099      r1-e0       1  Initializing  7        0200.0000.9900
- r2                  r1-e1       1  Up            29       2020.2020.2020
+ r2                  r1-e1       1  Up            30       2020.2020.2020

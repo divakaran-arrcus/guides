@@ -21,7 +21,7 @@ Sent 1 packets.
 Area LAB:
 IS-IS Level-1 link-state database:
 LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
-r1.00-00             *    111   0x00000005  0xc57c    1187    0/0/0
+r1.00-00             *    111   0x00000005  0xc57c    1165    0/0/0
   Protocols Supported: IPv4
   Area Address: 49.0001
   Hostname: r1
@@ -36,11 +36,11 @@ r1.00-00             *    111   0x00000005  0xc57c    1187    0/0/0
   Extended IP Reachability: 198.51.100.0/24 (Metric: 10)
   Extended IP Reachability: 192.0.2.0/31 (Metric: 10)
 
-r1.66-00             *     51   0x00000001  0xa12e    1153    0/0/0
+r1.66-00             *     51   0x00000001  0xa12e    1159    0/0/0
   Extended Reachability: 0000.0000.0001.00 (Metric: 0)
   Extended Reachability: 0000.0000.0099.00 (Metric: 0)
 
-r2.00-00                   92   0x00000003  0x7bc8    1159    0/0/0
+r2.00-00                   92   0x00000003  0x7bc8    1137    0/0/0
   Protocols Supported: IPv4
   Area Address: 49.0001
   Hostname: r2
@@ -62,14 +62,14 @@ scapy.00-00                60   0x00000001  0x115a    1191    0/0/0
 
 Routing entry for 203.0.113.99/32
   Known via "isis", distance 115, metric 20, best
-  Last update 00:00:06 ago
+  Last update 00:00:05 ago
   Flags: Selected 
   Status: Installed 
   * 198.51.100.100, via r1-e0, weight 1
 
 Routing entry for 203.0.113.99/32
   Known via "isis", distance 115, metric 30, best
-  Last update 00:00:06 ago
+  Last update 00:00:05 ago
   Flags: Selected 
   Status: Installed 
   * 192.0.2.0, via r2-e0, weight 1

@@ -13,9 +13,9 @@ True
 2
 >>> r = sr1(IP(dst="198.51.100.1")/ICMP(), timeout=2)
 Begin emission
-.*
+.
 Finished sending 1 packets
-
+*
 Received 2 packets, got 1 answers, remaining 0 packets
 >>> conf.verb = 0
 >>> r = sr1(IP(dst="198.51.100.1")/ICMP(), timeout=2)

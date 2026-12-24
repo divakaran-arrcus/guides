@@ -30,4 +30,4 @@
 >>> n = sum(naive(i) for i in range(20))
 >>> a = sum(armed(i) for i in range(20))
 >>> print(f"naive {n}/20, armed {a}/20")
-naive 13/20, armed 20/20
+naive 16/20, armed 20/20
