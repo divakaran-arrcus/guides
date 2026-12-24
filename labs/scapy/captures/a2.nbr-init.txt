@@ -1,0 +1,25 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
+# src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
+# src speaker/isis_pdus.py 2c0623f41399d3ecab27f52da28a435ca78d33e3de842afb5b5bd1f6d7856a2f
+# src sessions/a2-init.py 7d2ca692f2ac125ddfd32d240bbb9f46a5fb572b923182e092216d1e2744c9a7
+# src repl.py ce8cf01f9647bc872e576c0fa5455ba5ff8f4268e4643b3349ec130072b0ce4d
+# cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh py s1 sessions/a2-init.py && ./lab.sh vtysh r1 'show isis neighbor'
+>>> from scapy.all import *
+>>> import time
+>>> load_contrib("isis")
+>>> from speaker.isis_pdus import iih
+>>> hello = iih([])
+>>> hello.summary()
+'802.3 02:00:00:00:99:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello'
+>>> [type(t).__name__ for t in hello[ISIS_L1_LAN_Hello].tlvs]
+['ISIS_ProtocolsSupportedTlv', 'ISIS_AreaTlv', 'ISIS_IpInterfaceAddressTlv']
+>>> for i in range(4):
+...     sendp(hello, iface="s1-e0", verbose=False)
+...     time.sleep(3)
+...
+Area LAB:
+ System Id           Interface   L  State         Holdtime SNPA
+ 0000.0000.0099      r1-e0       1  Initializing  7        0200.0000.9900
+ r2                  r1-e1       1  Up            30       2020.2020.2020

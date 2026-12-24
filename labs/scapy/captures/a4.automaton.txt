@@ -1,0 +1,23 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
+# src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
+# src speaker/isis_pdus.py 2c0623f41399d3ecab27f52da28a435ca78d33e3de842afb5b5bd1f6d7856a2f
+# src speaker/automaton.py bab918b727afccae308faf5ce736c597e82828e84fca138f05aada32aa80c775
+# cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh bg s1 60 python -m speaker.automaton --iface s1-e0 --duration 25 && ./lab.sh bg-wait s1 '^state Up$' && sleep 6 && ./lab.sh vtysh r1 'show isis neighbor' && ./lab.sh vtysh r2 'show ip route 203.0.113.99/32' && ./lab.sh bg-wait s1 '^summary ' && ./lab.sh bg-log s1
+Area LAB:
+ System Id           Interface   L  State         Holdtime SNPA
+ scapy               r1-e0       1  Up            10       0200.0000.9900
+ r2                  r1-e1       1  Up            29       2020.2020.2020
+Routing entry for 203.0.113.99/32
+  Known via "isis", distance 115, metric 30, best
+  Last update 00:00:02 ago
+  Flags: Selected 
+  Status: Installed 
+  * 192.0.2.0, via r2-e0, weight 1
+
+state Down
+state Up
+lsp seq 1
+psnp req 3
+summary {"lan_id": "0000.0000.0001.6E", "lsp_seq": 1, "lsps_sent": 1, "neighbor_mac": "02:00:00:00:01:00", "state": "Up"}

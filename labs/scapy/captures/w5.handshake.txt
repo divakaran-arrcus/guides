@@ -1,0 +1,55 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
+# src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
+# src sessions/w5-handshake.py d8675e4111597a6380c7242dc54a28f30f4d935f4e0edd76f8a9e7d87e977124
+# src repl.py ce8cf01f9647bc872e576c0fa5455ba5ff8f4268e4643b3349ec130072b0ce4d
+# cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh sh s1 iptables -A OUTPUT -p tcp --tcp-flags RST RST -j DROP && ./lab.sh sh s1 iptables -S OUTPUT && ./lab.sh py s1 sessions/w5-handshake.py
+-P OUTPUT ACCEPT
+-A OUTPUT -p tcp -m tcp --tcp-flags RST RST -j DROP
+>>> from scapy.all import *
+>>> import threading, time
+>>> ip = IP(dst="203.0.113.2")
+>>> sa = sr1(ip/TCP(sport=40001, dport=8080, flags="S", seq=1000), timeout=2)
+Begin emission
+.*
+Finished sending 1 packets
+
+Received 2 packets, got 1 answers, remaining 0 packets
+>>> sa.summary()
+'IP / TCP 203.0.113.2:http_alt > 198.51.100.100:40001 SA'
+>>> send(ip/TCP(sport=40001, dport=8080, flags="A", seq=sa.ack, ack=sa.seq + 1))
+.
+Sent 1 packets.
+>>> armed = threading.Event()
+>>> t = AsyncSniffer(iface="s1-e0", filter="tcp and src host 203.0.113.2 and port 40001", started_callback=armed.set)
+>>> t.start()
+>>> armed.wait(5)
+True
+>>> req = b"GET / HTTP/1.0\r\nHost: 203.0.113.2\r\n\r\n"
+>>> send(ip/TCP(sport=40001, dport=8080, flags="PA", seq=sa.ack, ack=sa.seq + 1)/req)
+.
+Sent 1 packets.
+>>> time.sleep(2)               # let r2's segments arrive before stopping the sniffer
+>>> pk = t.stop()
+>>> for p in pk:
+...     print(p[TCP].flags, len(p[TCP].payload))
+...
+A 0
+PA 186
+FPA 14
+FPA 200
+FPA 200
+FPA 200
+>>> start = sa.seq + 1
+>>> buf = bytearray()
+>>> for p in sorted(pk, key=lambda p: p[TCP].seq):
+...     off = p[TCP].seq - start
+...     buf[off:off + len(p[TCP].payload)] = bytes(p[TCP].payload)
+...
+>>> reply = bytes(buf)
+>>> print(reply.decode().split("\r\n")[0])
+HTTP/1.0 200 OK
+>>> print(reply.decode().split("\r\n\r\n")[1])
+hello from r2
+

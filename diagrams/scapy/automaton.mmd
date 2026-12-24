@@ -1,0 +1,12 @@
+flowchart LR
+  start(("start")) --> DOWN
+  DOWN -- "hello, TLV 6 lacks us" --> INIT
+  DOWN -- "hello, TLV 6 lists us" --> UP
+  INIT -- "hello, TLV 6 lists us" --> UP
+  UP -- "hello, TLV 6 lacks us" --> INIT
+  INIT -- "tick: hold time expired" --> DOWN
+  UP -- "tick: hold time expired" --> DOWN
+  DOWN -- "tick: duration over" --> END
+  INIT -- "tick: duration over" --> END
+  UP -- "tick: duration over" --> END
+  END(["END: return the status"])

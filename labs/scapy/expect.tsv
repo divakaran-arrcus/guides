@@ -1,0 +1,169 @@
+# id<TAB>POSIX ERE, matched against the capture body (the # src / # cmd header is skipped).
+# One or more lines per id; every regex must match somewhere in captures/<id>.txt.
+# Timestamps, IP IDs, ports, TCP sequence numbers, LSP checksums and sequence numbers, holdtimes and
+# packet counts vary between runs, so these check shape, never volatile numbers.
+# A capture containing a Python traceback fails check.sh unless one of its rows starts with ^Traceback.
+00-env	^FRRouting 10\.7\.1
+00-env	^TShark
+00-env	^scapy 2\.8\.0$
+00-env	^pytest 9\.2\.0
+00-env	^s1-e0@
+00-env	^default via 198\.51\.100\.1 dev s1-e0
+00-env	^198\.51\.100\.0/24 dev s1-e0
+00-env	^1$
+00.up	^ *r2 +r1-e1 +1 +Up
+00.up	203\.0\.113\.1/32
+t.fresh	^lab\.sh: up: lab already up
+t.fresh	already up
+t.fresh	^rc=2$
+m1.objects	^<IP  dst=203\.0\.113\.2 \|>$
+m1.objects	^<IP  ttl=32 dst=203\.0\.113\.2 \|>$
+m1.objects	^chksum +: XShortField +=
+m1.objects	^###\[ IP \]###
+m1.objects	^ +chksum += None$
+m1.objects	^ +src += 198\.51\.100\.100$
+m2.layers	type=IPv4 \|<IP .*proto=udp
+m2.layers	^2048$
+m2.layers	^17$
+m2.layers	UDP 198\.51\.100\.100:1234 > 203\.0\.113\.2:9999 / Raw'$
+m2.layers	^<Raw  load=
+m2.layers	DNS Qry b'lab\.example\.'
+m2.layers	^###\[ Padding \]###
+m3.show-vs-show2	^###\[ TCP \]###
+m3.show-vs-show2	^ +flags += S$
+m3.show-vs-show2	^ +chksum += None$
+m3.show-vs-show2	^ +len += None$
+m3.show-vs-show2	^ +len += 45$
+m3.show-vs-show2	^ +chksum += 0x[0-9a-f]+$
+m3.show-vs-show2	^\(99, '0x1234'\)$
+m3.hexdump	^59$
+m3.hexdump	^0000  02 00 00 00 01 00 02 00 00 00 99 00 08 00 45 00 
+m3.hexdump	^0010  00 2D 00 01 00 00 40 06 14 30 C6 33 64 64 CB 00 
+m3.hexdump	^0030  20 00 25 B8 00 00 68 65 6C 6C 6F 
+m3.layer-offsets	^Ether 0 14$
+m3.layer-offsets	^IP 14 20$
+m3.layer-offsets	^TCP 34 20$
+m3.layer-offsets	^Raw 54 5$
+m4.dissect	^True$
+m4.dissect	^0$
+m4.dissect	^8080$
+m4.dissect	^Traceback
+m4.dissect	^IndexError: Layer \[UDP\] not found$
+m4.dissect	198\.51\.100\.100 -> 203\.0\.113\.2 S'$
+m4.dissect	^'Ether / 198\.51\.100\.100 > 203\.0\.113\.2 tcp / Raw'$
+m4.dissect	type += 0xffff$
+m5.sets	^8$
+m5.sets	^203\.0\.113\.3 2$
+m5.sets	^<PacketList: TCP:0 UDP:0 ICMP:8 Other:0>$
+m6.pcap	^/tmp/r1-r1-e0\.pcap$
+m6.pcap	LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello$
+m6.pcap	^<filtered r1-r1-e0\.pcap: TCP:0 UDP:0 ICMP:0 Other:[1-9]
+m6.pcap	^02:00:00:00:01:00 0000\.0000\.0001 1514$
+w1.where	^<NetworkInterface s1-e0 
+w1.where	^0\.0\.0\.0 +0\.0\.0\.0 +198\.51\.100\.1 +s1-e0 
+w1.where	^\('s1-e0', '198\.51\.100\.100', '198\.51\.100\.1'\)$
+w1.where	^'02:00:00:00:99:00'$
+w1.where	^<L2Socket: 
+w1.where	^<L3PacketSocket: 
+w2.send	^Sent 1 packets\.$
+w2.send	^'02:00:00:00:01:00'$
+w2.send	got 1 answers, remaining 0 packets$
+w2.send	ARP is at 02:00:00:00:01:00 says 198\.51\.100\.1'$
+w2.send	^--- on r1-e0 ---$
+w2.send	Echo \(ping\) request  id=0x5ca1, seq=1/
+w2.send	Echo \(ping\) request  id=0x5ca1, seq=2/
+w2.send	Echo \(ping\) reply +id=0x5ca1, seq=2/
+w3.sr	got 1 answers, remaining 0 packets$
+w3.sr	^'IP / ICMP 203\.0\.113\.2 > 198\.51\.100\.100 echo-reply 0'$
+w3.sr	^\('203\.0\.113\.2', 0\)$
+w3.sr	^<Results: TCP:0 UDP:0 ICMP:2 Other:0>$
+w3.sr	^<Unanswered: TCP:0 UDP:0 ICMP:2 Other:0>$
+w3.sr	^203\.0\.113\.2 1 -> 203\.0\.113\.2 1 1$
+w3.sr	^True$
+w3.sr	MAC address to reach destination not found
+w3.sr	got 0 answers, remaining 1 packets$
+w3.traceroute	^1 198\.51\.100\.1 +11 
+w3.traceroute	^2 203\.0\.113\.2 +SA 
+w4.sniff	^<Sniffed: TCP:0 UDP:0 ICMP:0 Other:2>$
+w4.sniff	^802\.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / Raw$
+w4.sniff	^hello from 02:00:00:00:01:00$
+w4.sniff	^<Sniffed: TCP:0 UDP:0 ICMP:0 Other:0>$
+w4.race	^<Sniffed: TCP:0 UDP:0 ICMP:0 Other:0>$
+w4.race	^True$
+w4.race	^<Sniffed: TCP:0 UDP:0 ICMP:1 Other:0>$
+w4.race	198\.51\.100\.1 > 198\.51\.100\.100 echo-reply 0'$
+w4.async-timeout	^Traceback
+w4.async-timeout	^ValueError: 'timeout' isn't supported with AsyncSniffer
+w4.async-timeout	^True$
+w4.async-timeout	^False$
+w4.async-timeout	^<Sniffed: TCP:0 UDP:0 ICMP:0 Other:[1-9]
+w5.rst	:40000 SA'$
+w5.rst	^198\.51\.100\.100 -> 203\.0\.113\.2 S$
+w5.rst	^203\.0\.113\.2 -> 198\.51\.100\.100 SA$
+w5.rst	^198\.51\.100\.100 -> 203\.0\.113\.2 R$
+w5.handshake	^-A OUTPUT -p tcp -m tcp --tcp-flags RST RST -j DROP$
+w5.handshake	:40001 SA'$
+w5.handshake	^HTTP/1\.0 200 OK$
+w5.handshake	^hello from r2$
+w5.offload	^False$
+w5.offload	cksum 0x[0-9a-f]+ \(incorrect -> 0x[0-9a-f]+\)
+a1.dissect	/ ISIS_L1_LAN_Hello$
+a1.dissect	/ ISIS_L1_CSNP$
+a1.dissect	^802\.3 02:00:00:00:99:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_PSNP$
+a1.dissect	^1514$
+a1.dissect	'ISIS_PaddingTlv': [0-9]+
+a1.dissect	^  circuittype= L1$
+a1.dissect	^  priority  = 64$
+a1.dissect	areaid += '49\.0001'
+a1.dissect	lspid += '0000\.0000\.0001\.[0-9A-F]{2}-00'
+a1.dissect	neighbourid= '0000\.0000\.0099\.00'
+a1.dissect	lspid += '0000\.0000\.0099\.00-00'
+a1.dissect	lanid += '0000\.0000\.0000\.00'
+a2.nbr-init	ISIS_L1_LAN_Hello'$
+a2.nbr-init	^\['ISIS_ProtocolsSupportedTlv', 'ISIS_AreaTlv', 'ISIS_IpInterfaceAddressTlv'\]$
+a2.nbr-init	^ *0000\.0000\.0099 +r1-e0 +1 +Initializing
+a2.nbr-up	^ *scapy +r1-e0 +1 +Up
+a2.nbr-up	^state Up$
+a2.nbr-up	^lsp seq 1$
+a3.lsdb	^scapy\.00-00 
+a3.lsdb	Hostname: scapy$
+a3.lsdb	Extended Reachability: 0000\.0000\.0001\.[0-9a-f]{2} \(Metric: 10\)
+a3.lsdb	Extended IP Reachability: 203\.0\.113\.99/32 \(Metric: 10\)
+a3.route	^I>\* 203\.0\.113\.99/32 \[115/20\] via 198\.51\.100\.100, r1-e0
+a3.route	^I>\* 203\.0\.113\.99/32 \[115/30\] via 192\.0\.2\.0, r2-e0
+a3.no-pseudonode	^\['ISIS_AreaTlv', 'ISIS_ProtocolsSupportedTlv', 'ISIS_DynamicHostnameTlv', 'ISIS_IpInterfaceAddressTlv', 'ISIS_ExtendedIpReachabilityTlv'\]$
+a3.no-pseudonode	^scapy\.00-00 
+a3.no-pseudonode	^  Extended Reachability: 0000\.0000\.0099\.00 \(Metric: 0\)$
+a3.no-pseudonode	^Routing entry for 203\.0\.113\.99/32$
+a3.no-pseudonode	Known via "isis", distance 115, metric 30
+a3.psnp	^02:00:00:00:01:00[[:space:]]L1 CSNP, Source-ID: 0000\.0000\.0001\.00
+a3.psnp	^02:00:00:00:99:00[[:space:]]L1 PSNP, Source-ID: 0000\.0000\.0099\.00
+a3.psnp	^02:00:00:00:01:00[[:space:]]L1 LSP, LSP-ID: 0000\.0000\.0002\.00-00
+a3.psnp	^psnp req [1-9]
+a4.automaton	^ *scapy +r1-e0 +1 +Up
+a4.automaton	^Routing entry for 203\.0\.113\.99/32$
+a4.automaton	^state Down$
+a4.automaton	^state Up$
+a4.automaton	^lsp seq 1$
+a4.automaton	^psnp req [1-9]$
+a4.automaton	^summary \{.*"state": "Up"
+a5.before	^'0000\.0000\.0001\.[0-9A-F]{2}-00'$
+a5.before	^\['ISIS_GenericTlv', 'ISIS_DynamicHostnameTlv'\]$
+a5.before	^  type      = 13$
+a5.before	^  val       = b'\\x01\\x00\\x00\\x00\\x00\\x00\\x01'$
+a5.after	^\['ISIS_PurgeOriginatorTlv', 'ISIS_DynamicHostnameTlv'\]$
+a5.after	^  type      = Purge Originator Identification TLV$
+a5.after	^  count     = 1$
+a5.after	^  sysids    = \['0000\.0000\.0001'\]$
+a5.after	^'0d0701000000000001'$
+c1.library	^True$
+c1.library	^2$
+c1.library	^Begin emission
+c1.library	^Received [0-9]+ packets, got 1 answers
+c1.library	^'IP / ICMP 198\.51\.100\.1 > 198\.51\.100\.100 echo-reply 0'$
+c2.pytest	^harness/test_router\.py::test_adjacency_up PASSED
+c2.pytest	^harness/test_router\.py::test_prefix_on_r2 PASSED
+c2.pytest	^harness/test_router\.py::test_restart_replaces_stale_lsp PASSED
+c2.pytest	^harness/test_router\.py::test_sniffer_armed_before_send PASSED
+c2.pytest	^=+ 4 passed in
+c3.race	^naive ([0-9]|1[0-9])/20, armed 20/20$

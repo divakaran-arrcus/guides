@@ -1,0 +1,4 @@
+# Python and pytest caches from running the kit in place (/lab is this directory), and packet captures.
+__pycache__/
+.pytest_cache/
+*.pcap

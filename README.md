@@ -50,6 +50,16 @@ Finding memory bugs and slowdowns in C daemons: from a live process, from only a
 
 The runnable lab kits behind every terminal block live in [labs/memory-debugging/](labs/memory-debugging/) and [labs/perf-tracing/](labs/perf-tracing/) — see each README for building, capturing and re-checking the labs.
 
+### Packet Crafting & Testing
+
+Building, sending and dissecting packets by hand, and testing a router with them.
+
+| Guide | File | Description |
+|-------|------|-------------|
+| Scapy from First Principles | [scapy-guide.html](scapy-guide.html) | Scapy for network engineers who know the protocols — packets as Python objects, layers and `bind_layers`, fields computed at build time (`show()` vs `show2()`, an interactive byte map), dissection, packet sets and pcaps; `send` vs `sendp`, how `sr()` matches replies, sniffing and the send-before-sniff race, a TCP handshake by hand; then an IS-IS speaker built with `contrib.isis` that FRR accepts as a neighbor and installs a prefix from, written as a plain loop and as a Scapy `Automaton`, a new TLV layer, and a pytest suite against the live router. Every terminal block is a real capture |
+
+The runnable lab kit behind every terminal block lives in [labs/scapy/](labs/scapy/) — see its README for building, capturing and re-checking the lab.
+
 ### Gen AI
 
 From AI fundamentals to the modern agentic coding stack.

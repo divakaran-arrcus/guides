@@ -1,0 +1,32 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# src topo.tsv 4a5de48a09a1ba98920e055f2df2666e114f6f8d91e723a0c0497866ceb05851
+# src configs/r1.conf 43092597a30e22c0d99f4ea650069f58262472c532d43b608fdc521b0b28c720
+# src configs/r2.conf e7a49511ac851e02314ce478645b47cdbfbf5e9c2ee6c3bf6506a01da7e14473
+# src sessions/m6-pcap.py 8aa1d58a5197f2e24852b6623b6b4374828f72ff0d433b870b617ecfed38774e
+# src repl.py ce8cf01f9647bc872e576c0fa5455ba5ff8f4268e4643b3349ec130072b0ce4d
+# cmd ./lab.sh up >/dev/null && ./lab.sh wait-converged && ./lab.sh pcap r1 r1-e0 12 && ./lab.sh py s1 sessions/m6-pcap.py
+/tmp/r1-r1-e0.pcap
+>>> from scapy.all import *
+>>> load_contrib("isis")
+>>> pkts = rdpcap("/tmp/r1-r1-e0.pcap")
+>>> pkts
+<r1-r1-e0.pcap: TCP:0 UDP:0 ICMP:0 Other:6>
+>>> pkts.summary()
+802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
+802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
+802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
+Ether / IPv6 / ICMPv6ND_RS / ICMPv6 Neighbor Discovery Option - Source Link-Layer Address 02:00:00:00:01:00
+Ether / IPv6 / ICMPv6ND_RS / ICMPv6 Neighbor Discovery Option - Source Link-Layer Address 02:00:00:00:99:00
+802.3 02:00:00:00:01:00 > 01:80:c2:00:00:14 / LLC / ISIS_CommonHdr / ISIS_L1_LAN_Hello
+>>> hellos = pkts.filter(lambda p: p.haslayer(ISIS_L1_LAN_Hello))
+>>> hellos
+<filtered r1-r1-e0.pcap: TCP:0 UDP:0 ICMP:0 Other:4>
+>>> wrpcap("/tmp/hellos.pcap", hellos)
+>>> with PcapReader("/tmp/hellos.pcap") as r:
+...     for p in r:
+...         print(p.src, p[ISIS_L1_LAN_Hello].sourceid, len(p))
+...
+02:00:00:00:01:00 0000.0000.0001 1514
+02:00:00:00:01:00 0000.0000.0001 1514
+02:00:00:00:01:00 0000.0000.0001 1514
+02:00:00:00:01:00 0000.0000.0001 1514

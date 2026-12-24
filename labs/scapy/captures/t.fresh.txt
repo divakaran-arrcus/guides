@@ -1,0 +1,4 @@
+# src lab.sh 903f40f9506d7b4c649597be14594a8450bef8083a97175e57d59a49e28f2bbd
+# cmd ./lab.sh up >/dev/null && ./lab.sh up; echo rc=$?
+lab.sh: up: lab already up (run ./lab.sh down first)
+rc=2
